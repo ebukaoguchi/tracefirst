@@ -1868,7 +1868,7 @@
             <li><button class="route-step" type="button" data-route="tracer" data-step="3"><span class="route-num" aria-hidden="true">3</span><span class="route-text"><strong>Prediction Tracer, Exercises 1 to 5</strong><span>The core ideas.</span><span class="route-detail" data-detail="3"></span></span><span class="route-state" data-state="3">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="bridge" data-step="4"><span class="route-num" aria-hidden="true">4</span><span class="route-text"><strong>Bridge, first two activities</strong><span>Order code, then write a line.</span><span class="route-detail" data-detail="4"></span></span><span class="route-state" data-state="4">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="gym" data-step="5"><span class="route-num" aria-hidden="true">5</span><span class="route-text"><strong>Debugging Gym, Round 1</strong><span>Find and fix faults.</span><span class="route-detail" data-detail="5"></span></span><span class="route-state" data-state="5">Not yet</span></button></li>
-            <li><button class="route-step" type="button" data-route="tracer" data-step="6"><span class="route-num" aria-hidden="true">6</span><span class="route-text"><strong>Prediction Tracer, Exercises 6 to 155</strong><span>The rest of the course, plus the optional Going Further pack at the end.</span><span class="route-detail" data-detail="6"></span></span><span class="route-state" data-state="6">Not yet</span></button></li>
+            <li><button class="route-step" type="button" data-route="tracer" data-step="6"><span class="route-num" aria-hidden="true">6</span><span class="route-text"><strong>Prediction Tracer, Exercises 6 to 161</strong><span>The rest of the course, plus the optional Going Further pack at the end.</span><span class="route-detail" data-detail="6"></span></span><span class="route-state" data-state="6">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="make" data-step="7"><span class="route-num" aria-hidden="true">7</span><span class="route-text"><strong>Make, Prompts 1 to 3</strong><span>Write your own programs.</span><span class="route-detail" data-detail="7"></span></span><span class="route-state" data-state="7">Not yet</span></button></li>
             <li class="route-open"><span class="route-num" aria-hidden="true">8</span><span class="route-text"><strong>Then explore</strong><span>Everything else, in any order.</span></span><span class="route-state">Open</span></li>
           </ol>
@@ -1964,6 +1964,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg>
           Trace your own code
         </button>
+        <button class="mode-btn" type="button" id="mode-spot" role="tab" aria-controls="spot-mode" aria-selected="false" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M12 4v16"/><path d="M6.5 9h3M6.5 13h3M14.5 9h3"/></svg>
+          Spot the difference
+        </button>
 
         </div>
         <div class="mode-cluster">
@@ -2056,6 +2060,7 @@
           <button class="drawer-row" type="button" data-drawer-mode="match" aria-current="false"><span class="drawer-row-name">Which line printed that?</span><span class="drawer-hint" data-hint="match"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="perr" aria-current="false"><span class="drawer-row-name">Predict the error</span><span class="drawer-hint" data-hint="perr"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="owncode" aria-current="false"><span class="drawer-row-name">Trace your own code</span><span class="drawer-hint" data-hint="owncode"></span></button>
+          <button class="drawer-row" type="button" data-drawer-mode="spot" aria-current="false"><span class="drawer-row-name">Spot the difference</span><span class="drawer-hint" data-hint="spot"></span></button>
           <div class="drawer-group-label">Write and author</div>
           <button class="drawer-row" type="button" data-drawer-mode="make" aria-current="false"><span class="drawer-row-name">Make</span><span class="drawer-hint" data-hint="make"></span></button>
         </nav>
@@ -2235,7 +2240,7 @@ for (int i = 0; i < 3; i++) {
             <select class="lecture-select" id="lecture-ex-select" aria-label="Choose an exercise to project"></select>
             <button class="btn" type="button" id="lecture-project-btn">Project this exercise</button>
           </div>
-          <p class="lecture-pick-note">Any of the 155 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
+          <p class="lecture-pick-note">Any of the 161 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
         </div>
 
         <div id="lecture-project" hidden>
@@ -3516,6 +3521,27 @@ int main() {
         <p class="foot"><strong>On this device only:</strong> your program and prediction are never uploaded, and this mode keeps no score — it writes nothing to your saved progress. A program the runner cannot handle is told to you plainly, with the construct named; that is a limit of this small runner, not a mark against your code.</p>
       </div><!-- /owncode-mode -->
 
+      <div id="spot-mode" role="tabpanel" tabindex="0" hidden>
+        <section class="bridge-intro">
+          <h2>Spot the difference: two programs, one line between them.</h2>
+          <p>Each round shows two programs that are identical except for <strong>one line</strong> — sometimes one token. Your job is to predict <strong>what each program prints</strong> and to name <strong>the line where they part</strong>. The outputs are where the difference lands; the line is where it starts.</p>
+        </section>
+        <section class="toolbar" id="spot-rounds" aria-label="Choose a Spot the difference round">
+          <div>
+            <div class="tlabel">Rounds — nine program pairs, in order</div>
+            <div class="exnav" id="spotnav"></div>
+          </div>
+          <div class="scorebar" id="spot-scorebar" aria-label="Your Spot the difference progress"></div>
+        </section>
+        <section class="card" id="spot-card" style="margin-top:18px;" aria-labelledby="spot-title">
+          <span class="concept-tag" id="spot-tag"></span>
+          <h2 id="spot-title" style="font-size:1.25rem;"></h2>
+          <p class="ch-prompt" id="spot-task"></p>
+          <div id="spot-body"></div>
+          <div class="make-msg info show" id="spot-msg" role="status">Predict both outputs and the parting line, then press Check my predictions.</div>
+        </section>
+        <p class="foot"><strong>How this mode fits:</strong> the Prediction Tracer asks what one program does; Order the Lines and Which line printed that? work a single program from other angles. This mode puts two programs side by side and asks the question debugging actually asks: these two runs differ — where, exactly, do they part? Reading precisely enough to find one changed token is the skill that finds the changed line in your own code.</p>
+      </div><!-- /spot-mode -->
 
       <div id="make-mode" role="tabpanel" tabindex="0" hidden>
         <section class="make-intro">
@@ -3605,12 +3631,12 @@ int main() {
         <div id="instructors-body" hidden>
           <div class="lecture-inst-entry">
             <h4>Lecture mode — run a tracer exercise in front of the class</h4>
-            <p>A single projected screen: pick any of the 155 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
+            <p>A single projected screen: pick any of the 161 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
             <div class="journal-actions"><button class="btn small" type="button" id="lecture-open-btn-2">Open Lecture mode</button></div>
           </div>
                     <div class="studio" id="inst-studio">
             <h4>Instructor exercise studio</h4>
-            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 155 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
+            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 161 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
             <div class="authored-field">
               <label for="inst-title">Exercise title</label>
               <input class="authored-input" type="text" id="inst-title" maxlength="80" placeholder="e.g. The average that is not an average" autocomplete="off">
@@ -12987,6 +13013,276 @@ int main() {
           correct: 0,
           explain: "The first loop still changes only its copies; the reference loop adds ten to each element itself: 2 + 10 and 4 + 10 = <b>12 14</b>."
         }
+      },
+      {
+        concept: "Types — enum and enum class",
+        topic: "Variables and assignments",
+        title: "Names with numbers underneath",
+        goal: "An <b>unscoped enum</b> gives names to small whole numbers: the enumerators are numbered from <b>0</b> in order, and a value converts to its <b>int</b> silently wherever a number is needed.",
+        stories: {
+          health:   "A triage app labels each patient with one of three named bands: <strong>Red</strong>, <strong>Green</strong>, <strong>Blue</strong>. One patient is marked Green, the band is copied into a plain number box, and the program prints that box.",
+          psych:    "A mood app labels each day with one of three named bands: <strong>Red</strong>, <strong>Green</strong>, <strong>Blue</strong>. One day is marked Green, the band is copied into a plain number box, and the program prints that box.",
+          business: "An order app labels each order with one of three named bands: <strong>Red</strong>, <strong>Green</strong>, <strong>Blue</strong>. One order is marked Green, the band is copied into a plain number box, and the program prints that box.",
+          arts:     "A lighting app labels each scene with one of three named colours: <strong>Red</strong>, <strong>Green</strong>, <strong>Blue</strong>. One scene is marked Green, the colour is copied into a plain number box, and the program prints that box."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "enum Color { Red, Green, Blue };",
+          "int main() {",
+          "    Color c = Green;",
+          "    int n = c;",
+          "    cout << n;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["1", "Green", "0", "2"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: an enum prints its name.</b> The name is for the reader; the box underneath holds a number. The parting step is the copy into <b>n</b>: what crosses is the number under Green, <b>1</b> — the word Green never reaches the print." },
+          2: { step: 1, text: "0 is <b>Red's</b> number — the first enumerator in the list. c was filled with <b>Green</b>, the second, whose number is 1." },
+          3: { step: 1, text: "2 is <b>Blue's</b> number — the last enumerator in the list. c holds Green, the middle one, numbered 1." }
+        },
+        steps: [
+          { line: 5, vars: { c: ["Color", "Green (= 1)"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }], out: "", note: "The enum line above main hands out numbers in order: <b>Red is 0, Green is 1, Blue is 2</b>. <b>c</b> is filled with Green — the box shows the name with its number beside it." },
+          { line: 6, vars: { c: ["Color", "Green (= 1)"], n: ["int", "1"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }, { name: "n", type: "int", value: "1" }], out: "", note: "<b>The parting step.</b> <b>int n = c;</b> — no cast, no complaint: an unscoped enum value <b>converts to int on its own</b>. n receives the number underneath Green: <b>1</b>." },
+          { line: 7, vars: { c: ["Color", "Green (= 1)"], n: ["int", "1"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }, { name: "n", type: "int", value: "1" }], out: "1", note: "The program prints <b>n</b>: <b>1</b> — the number that was underneath the name all along." },
+          { line: 8, vars: { c: ["Color", "Green (= 1)"], n: ["int", "1"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }, { name: "n", type: "int", value: "1" }], out: "1", note: "The program ends. Final answer: <b>1</b>." }
+        ],
+        modify: {
+          prompt: "c is filled with Blue instead of Green. Nothing else changes. What prints now?",
+          code: 'enum Color { Red, Green, Blue };\nColor c = <mark>Blue</mark>;\nint n = c;\ncout << n;',
+          options: ["2", "1", "Blue", "0"],
+          correct: 0,
+          explain: "Blue is the third enumerator, numbered <b>2</b>, and the silent conversion carries that number into n: the program prints <b>2</b>."
+        }
+      },
+      {
+        concept: "Types — enum and enum class",
+        topic: "Variables and assignments",
+        title: "The names leak out",
+        goal: "Enumerators of an <b>unscoped enum</b> are not kept inside the enum: they are declared in the <b>surrounding scope</b>, usable bare — which is also why two unscoped enums may not reuse the same name there.",
+        stories: {
+          health:   "A clinic app keeps two lists of names: three status colours, <strong>Red, Green, Blue</strong>, and three fruits for the meal tray, <strong>Apple, Pear, Plum</strong>. The program takes one name from each list, bare, adds the two as numbers, and prints the sum.",
+          psych:    "A study app keeps two lists of names: three marker colours, <strong>Red, Green, Blue</strong>, and three break snacks, <strong>Apple, Pear, Plum</strong>. The program takes one name from each list, bare, adds the two as numbers, and prints the sum.",
+          business: "A shop app keeps two lists of names: three tag colours, <strong>Red, Green, Blue</strong>, and three fruit products, <strong>Apple, Pear, Plum</strong>. The program takes one name from each list, bare, adds the two as numbers, and prints the sum.",
+          arts:     "A gallery app keeps two lists of names: three paint colours, <strong>Red, Green, Blue</strong>, and three still-life fruits, <strong>Apple, Pear, Plum</strong>. The program takes one name from each list, bare, adds the two as numbers, and prints the sum."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "enum Color { Red, Green, Blue };",
+          "enum Fruit { Apple, Pear, Plum };",
+          "int main() {",
+          "    int a = Green;",
+          "    int b = Pear;",
+          "    cout << a + b;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["2", "It does not compile — the names need Color:: and Fruit::", "1", "3"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: unscoped enumerators stay inside their enum.</b> They do not — they <b>leak</b> into the scope around the enum, so bare <b>Green</b> and bare <b>Pear</b> are ordinary names here. Qualification is the enum class rule, not this one." },
+          2: { step: 2, text: "That counts only one of the two fills. Both names convert: Green is 1 and Pear is 1, and the print adds them — the second fill is the parting step your trace skipped." },
+          3: { step: 1, text: "3 needs Green to be 2 — but 2 is <b>Blue's</b> number. Green is the second enumerator in its list, numbered 1, and Pear is 1 as well: 1 + 1." }
+        },
+        steps: [
+          { line: 6, vars: { a: ["int", "1"] }, boxes: [{ name: "a", type: "int", value: "1" }], out: "", note: "<b>Green</b> is used <b>bare</b> — no Color:: in front of it — and the compiler accepts it: an unscoped enum's names <b>leak into the surrounding scope</b>. Green is the second enumerator, so <b>a</b> receives <b>1</b>." },
+          { line: 7, vars: { a: ["int", "1"], b: ["int", "1"] }, boxes: [{ name: "a", type: "int", value: "1" }, { name: "b", type: "int", value: "1" }], out: "", note: "<b>Pear</b> leaks the same way from the Fruit list. It is the second enumerator there, so <b>b</b> also receives <b>1</b>. Two enums, two leaked names, no qualification anywhere." },
+          { line: 8, vars: { a: ["int", "1"], b: ["int", "1"] }, boxes: [{ name: "a", type: "int", value: "1" }, { name: "b", type: "int", value: "1" }], out: "2", note: "The print adds the two numbers the names carried: 1 + 1 = <b>2</b>." },
+          { line: 9, vars: { a: ["int", "1"], b: ["int", "1"] }, boxes: [{ name: "a", type: "int", value: "1" }, { name: "b", type: "int", value: "1" }], out: "2", note: "The program ends. Final answer: <b>2</b> — and the leak is also the hazard: had Fruit also listed a Green, the two leaked names would have collided and refused to compile." }
+        ],
+        modify: {
+          prompt: "The first fill changes: int a = Blue; instead of int a = Green;. Nothing else changes. What prints now?",
+          code: 'int a = <mark>Blue</mark>;\nint b = Pear;\ncout << a + b;',
+          options: ["3", "2", "1", "It does not compile"],
+          correct: 0,
+          explain: "Blue is the third enumerator in its list, numbered <b>2</b>, and Pear is still 1: the sum is <b>3</b>."
+        }
+      },
+      {
+        concept: "Types — enum and enum class",
+        topic: "Variables and assignments",
+        title: "An int cannot walk in",
+        goal: "The silent conversion runs <b>one way only</b>: an unscoped enum value becomes an int freely, but an <b>int never becomes an enum</b> without an explicit cast.",
+        stories: {
+          health:   "A clinic app stores a patient's band as a plain number, <strong>2</strong>, read from a form. Further down, a line tries to pour that number straight into a band box, and then the app goes to print the band.",
+          psych:    "A survey app stores a day's band as a plain number, <strong>2</strong>, read from a form. Further down, a line tries to pour that number straight into a band box, and then the program goes to print the band.",
+          business: "An order app stores an order's band as a plain number, <strong>2</strong>, read from a form. Further down, a line tries to pour that number straight into a band box, and then the program goes to print the band.",
+          arts:     "A lighting app stores a scene's colour as a plain number, <strong>2</strong>, read from a form. Further down, a line tries to pour that number straight into a colour box, and then the program goes to print the colour."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "enum Color { Red, Green, Blue };",
+          "int main() {",
+          "    int n = 2;",
+          "    Color c = n;",
+          "    cout << c;",
+          "    return 0;",
+          "}"
+        ],
+        question: "Will this program compile? If it does, what does it print?",
+        options: ["It does not compile — nothing prints", "2", "Blue", "0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: the conversion runs both ways.</b> It does not. Enum-to-int is silent and free; int-to-enum is refused, because any int at all — 2, 7, -40 — would otherwise pour into a box that promises only three values. The parting step is the fill itself: <b>Color c = n;</b> never becomes legal." },
+          2: { step: 2, text: "Two faults are stacked in that answer. The fill is refused, so nothing runs at all — and even in a legal program, printing an enum value shows its <b>number</b>, never its name." },
+          3: { step: 2, text: "0 would be Red's number if some default had been applied. No default exists here: the fill is the fault, and a refused fill rejects the whole program rather than substituting a value." }
+        },
+        steps: [
+          { line: 5, vars: { n: ["int", "2"] }, boxes: [{ name: "n", type: "int", value: "2" }], out: "", note: "The compiler reads the whole program <em>before anything runs</em>. <b>n</b> is a plain int holding <b>2</b> — a legal line, noted and passed." },
+          { line: 6, vars: { n: ["int", "2"] }, boxes: [{ name: "n", type: "int", value: "2" }], out: "", note: "<b>The parting step.</b> <b>Color c = n;</b> asks for an int-to-enum conversion, and C++ has no silent one in this direction. The compiler stops here and <b>rejects the whole program</b>: the legal line above was only ever checked, never run. Nothing prints." },
+          { line: 7, vars: { n: ["int", "2"] }, boxes: [{ name: "n", type: "int", value: "2" }], out: "", note: "The print line is never reached — a rejected program has no runs. Had the fill been legal, it would have printed the number under the enumerator, not a name." },
+          { line: 8, vars: { n: ["int", "2"] }, boxes: [{ name: "n", type: "int", value: "2" }], out: "", note: "The program ends — on paper. Final answer: <b>it does not compile, and nothing prints</b>. The deliberate way in is a cast: <b>static_cast&lt;Color&gt;(n)</b>, which the Modify stage tries." }
+        ],
+        modify: {
+          prompt: "One change: the fill becomes Color c = static_cast<Color>(n);. Everything else is untouched. Will it compile now, and if so, what prints?",
+          code: 'int n = 2;\nColor c = <mark>static_cast&lt;Color&gt;(n)</mark>;\ncout << c;',
+          options: ["2", "It still does not compile", "Blue", "0"],
+          correct: 0,
+          explain: "The cast makes the conversion deliberate, so the fill is legal: c holds the enumerator numbered 2, and printing an enum value prints its number: <b>2</b>."
+        }
+      },
+      {
+        concept: "Types — enum and enum class",
+        topic: "Variables and assignments",
+        title: "The class keeps its names home",
+        goal: "An <b>enum class</b> keeps its enumerators <b>inside the enum</b>: they are named with the enum's name in front, and the value <b>never converts to int silently</b> — printing one takes a cast.",
+        stories: {
+          health:   "A triage app labels each patient with one of three named bands kept in a scoped list: <strong>Red</strong>, <strong>Green</strong>, <strong>Blue</strong>. One patient is marked Green, reached through the list's name, and the program prints the band's number, asking for it with a cast.",
+          psych:    "A mood app labels each day with one of three named bands kept in a scoped list: <strong>Red</strong>, <strong>Green</strong>, <strong>Blue</strong>. One day is marked Green, reached through the list's name, and the program prints the band's number, asking for it with a cast.",
+          business: "An order app labels each order with one of three named bands kept in a scoped list: <strong>Red</strong>, <strong>Green</strong>, <strong>Blue</strong>. One order is marked Green, reached through the list's name, and the program prints the band's number, asking for it with a cast.",
+          arts:     "A lighting app labels each scene with one of three named colours kept in a scoped list: <strong>Red</strong>, <strong>Green</strong>, <strong>Blue</strong>. One scene is marked Green, reached through the list's name, and the program prints the colour's number, asking for it with a cast."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "enum class Color { Red, Green, Blue };",
+          "int main() {",
+          "    Color c = Color::Green;",
+          "    cout << static_cast<int>(c);",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["1", "Green", "It does not compile — an enum class value cannot be printed", "0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: an enum prints its name.</b> Scoped or not, no enum value prints as a word. The cast hands the print a plain int — the number under Green — and numbers are all cout ever shows here." },
+          2: { step: 2, text: "That would be the verdict on a bare <b>cout &lt;&lt; c;</b> — refused, because the value will not convert silently. This program does not ask it to: the <b>static_cast</b> is the deliberate conversion, and it is exactly what makes the print legal." },
+          3: { step: 1, text: "0 is <b>Red's</b> number — the first enumerator. c was filled with <b>Color::Green</b>, the second, whose number is 1." }
+        },
+        steps: [
+          { line: 5, vars: { c: ["Color", "Green (= 1)"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }], out: "", note: "The fill must be <b>qualified</b>: <b>Color::Green</b>. Bare Green names nothing here — an enum class keeps its names inside, and each is reached through the enum's name. The box shows the name with its number beside it: Green is <b>1</b>." },
+          { line: 6, vars: { c: ["Color", "Green (= 1)"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }], out: "1", note: "<b>The parting step.</b> A bare <b>cout &lt;&lt; c;</b> would be refused — this value converts to nothing silently. The <b>static_cast&lt;int&gt;</b> asks for the number deliberately, and <b>1</b> prints." },
+          { line: 7, vars: { c: ["Color", "Green (= 1)"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }], out: "1", note: "The program ends. Final answer: <b>1</b> — the same number the unscoped version printed for free, here paid for with a cast." }
+        ],
+        modify: {
+          prompt: "The fill changes: Color c = Color::Blue; instead of Color::Green;. Nothing else changes. What prints now?",
+          code: 'Color c = <mark>Color::Blue</mark>;\ncout << static_cast&lt;int&gt;(c);',
+          options: ["2", "1", "Blue", "0"],
+          correct: 0,
+          explain: "Blue is the third enumerator in the list, numbered <b>2</b>, and the cast carries that number to the print: <b>2</b>."
+        }
+      },
+      {
+        concept: "Types — enum and enum class",
+        topic: "Variables and assignments",
+        title: "Arithmetic refused",
+        goal: "Scoped enums refuse <b>arithmetic</b> as firmly as they refuse printing: <b>l + 1</b> is an error, because the + would need the silent conversion that enum class exists to prevent.",
+        stories: {
+          health:   "A clinic app grades each ward with one of three named levels kept in a scoped list: <strong>Low</strong>, <strong>Med</strong>, <strong>High</strong>. A ward starts at Med, a line tries to raise it by adding one, and then the app goes to print the level's number.",
+          psych:    "A study app grades each session with one of three named levels kept in a scoped list: <strong>Low</strong>, <strong>Med</strong>, <strong>High</strong>. A session starts at Med, a line tries to raise it by adding one, and then the program goes to print the level's number.",
+          business: "A support app grades each ticket with one of three named levels kept in a scoped list: <strong>Low</strong>, <strong>Med</strong>, <strong>High</strong>. A ticket starts at Med, a line tries to raise it by adding one, and then the program goes to print the level's number.",
+          arts:     "A rehearsal app grades each run with one of three named levels kept in a scoped list: <strong>Low</strong>, <strong>Med</strong>, <strong>High</strong>. A run starts at Med, a line tries to raise it by adding one, and then the program goes to print the level's number."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "enum class Level { Low, Med, High };",
+          "int main() {",
+          "    Level l = Level::Med;",
+          "    l = l + 1;",
+          "    cout << static_cast<int>(l);",
+          "    return 0;",
+          "}"
+        ],
+        question: "Will this program compile? If it does, what does it print?",
+        options: ["It does not compile — nothing prints", "2", "1", "High"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: an enum class is an int with nicer names.</b> The + needs numbers on both sides, and l will not silently become one — that refusal is the entire point of the scoped form. And the result, an int, could not be assigned back into l either. The parting step is the addition itself." },
+          2: { step: 2, text: "<b>Named misconception: the compiler skips the bad line.</b> Your answer keeps l at Med and lets the print run. Compilers do not edit programs: one refused line rejects the <em>whole</em> program, so the print never runs and nothing at all prints." },
+          3: { step: 2, text: "High stacks two assumptions, and both fail: the addition is refused, so l never moves — and even a legal print of an enum value shows its <b>number</b>, never its name." }
+        },
+        steps: [
+          { line: 5, vars: { l: ["Level", "Med (= 1)"] }, boxes: [{ name: "l", type: "Level", value: "Med (= 1)" }], out: "", note: "The compiler reads the whole program <em>before anything runs</em>. The fill is legal: <b>l</b> holds <b>Med</b>, reached by its qualified name, numbered 1 underneath." },
+          { line: 6, vars: { l: ["Level", "Med (= 1)"] }, boxes: [{ name: "l", type: "Level", value: "Med (= 1)" }], out: "", note: "<b>The parting step.</b> <b>l + 1</b> asks l to become a number so the + can run — the silent conversion enum class refuses. The compiler stops here and <b>rejects the whole program</b>: nothing runs, nothing prints." },
+          { line: 7, vars: { l: ["Level", "Med (= 1)"] }, boxes: [{ name: "l", type: "Level", value: "Med (= 1)" }], out: "", note: "The print line is itself legal — its cast is the deliberate conversion. It changes nothing: a rejected program has no runs, so this line is never reached." },
+          { line: 8, vars: { l: ["Level", "Med (= 1)"] }, boxes: [{ name: "l", type: "Level", value: "Med (= 1)" }], out: "", note: "The program ends — on paper. Final answer: <b>it does not compile, and nothing prints</b>. To move a scoped enum, convert out, do the arithmetic, and convert back — the Modify stage does exactly that." }
+        ],
+        modify: {
+          prompt: "One change: the middle line becomes l = static_cast<Level>(static_cast<int>(l) + 1);. Everything else is untouched. Will it compile now, and if so, what prints?",
+          code: 'Level l = Level::Med;\nl = <mark>static_cast&lt;Level&gt;(static_cast&lt;int&gt;(l) + 1)</mark>;\ncout << static_cast&lt;int&gt;(l);',
+          options: ["2", "It still does not compile", "1", "High"],
+          correct: 0,
+          explain: "Both conversions are now deliberate: cast out to <b>1</b>, add one to get 2, cast back to the enumerator numbered 2. The print's own cast shows the number: <b>2</b>."
+        }
+      },
+      {
+        concept: "Types — enum and enum class",
+        topic: "Variables and assignments",
+        title: "Same name, two homes",
+        goal: "Two <b>enum classes</b> may reuse the same enumerator name without collision: each name lives inside its own enum, reached through the enum's name, and each enum numbers its own list from <b>0</b>.",
+        stories: {
+          health:   "A clinic app keeps two scoped lists that happen to share a name: three status colours, <strong>Red, Green, Blue</strong>, and three ward pets, <strong>Cat, Dog, Green</strong>. The program takes Green from each list and prints the two numbers side by side.",
+          psych:    "A study app keeps two scoped lists that happen to share a name: three marker colours, <strong>Red, Green, Blue</strong>, and three group mascots, <strong>Cat, Dog, Green</strong>. The program takes Green from each list and prints the two numbers side by side.",
+          business: "A shop app keeps two scoped lists that happen to share a name: three tag colours, <strong>Red, Green, Blue</strong>, and three store pets, <strong>Cat, Dog, Green</strong>. The program takes Green from each list and prints the two numbers side by side.",
+          arts:     "A gallery app keeps two scoped lists that happen to share a name: three paint colours, <strong>Red, Green, Blue</strong>, and three studio pets, <strong>Cat, Dog, Green</strong>. The program takes Green from each list and prints the two numbers side by side."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "enum class Color { Red, Green, Blue };",
+          "enum class Pet { Cat, Dog, Green };",
+          "int main() {",
+          "    Color c = Color::Green;",
+          "    Pet p = Pet::Green;",
+          "    cout << static_cast<int>(c) << \" \" << static_cast<int>(p);",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["1 2", "It does not compile — Green is declared twice", "1 1", "Green Green"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: one name can only be declared once.</b> That is the unscoped rule, where leaked names collide in one scope. Scoped names live in separate homes — <b>Color::Green</b> and <b>Pet::Green</b> are different names that happen to share a last part, and both fills are legal." },
+          2: { step: 2, text: "That answer gives both Greens the same number, as if one list numbered them. Each enum numbers <b>its own</b> list from 0: in Pet, Green is the <em>third</em> name — Cat 0, Dog 1, Green <b>2</b>. The parting step is the second fill." },
+          3: { step: 3, text: "<b>Named misconception: an enum prints its name.</b> Both prints go through casts, so both show numbers. No enum value, scoped or not, ever prints as a word." }
+        },
+        steps: [
+          { line: 6, vars: { c: ["Color", "Green (= 1)"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }], out: "", note: "<b>c</b> takes <b>Color::Green</b>: the second name in Color's list, numbered <b>1</b>." },
+          { line: 7, vars: { c: ["Color", "Green (= 1)"], p: ["Pet", "Green (= 2)"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }, { name: "p", type: "Pet", value: "Green (= 2)" }], out: "", note: "<b>The parting step.</b> <b>p</b> takes <b>Pet::Green</b> — also legal, because the two Greens live in different enums and never meet. Pet numbers its own list from 0: Cat 0, Dog 1, Green <b>2</b>." },
+          { line: 8, vars: { c: ["Color", "Green (= 1)"], p: ["Pet", "Green (= 2)"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }, { name: "p", type: "Pet", value: "Green (= 2)" }], out: "1 2", note: "The casts hand the print the two numbers: <b>1 2</b> — one name, two homes, two different numbers." },
+          { line: 9, vars: { c: ["Color", "Green (= 1)"], p: ["Pet", "Green (= 2)"] }, boxes: [{ name: "c", type: "Color", value: "Green (= 1)" }, { name: "p", type: "Pet", value: "Green (= 2)" }], out: "1 2", note: "The program ends. Final answer: <b>1 2</b>." }
+        ],
+        modify: {
+          prompt: "The second fill changes: Pet p = Pet::Dog; instead of Pet::Green;. Nothing else changes. What prints now?",
+          code: 'Color c = Color::Green;\nPet p = <mark>Pet::Dog</mark>;\ncout << static_cast&lt;int&gt;(c) << " " << static_cast&lt;int&gt;(p);',
+          options: ["1 1", "1 2", "0 1", "It does not compile"],
+          correct: 0,
+          explain: "Dog is the second name in Pet's list, numbered <b>1</b> — the same number as Color's Green, reached from a different home: the program prints <b>1 1</b>."
+        }
       }
 
     ];
@@ -13220,7 +13516,8 @@ int main() {
       { name: "Operators — increments & compound assignment", list: [128, 129, 130, 131, 132, 133] },
       { name: "Decisions — ternary conditional", list: [137, 138, 139, 140, 141, 142] },
       { name: "Loops — do-while", list: [143, 144, 145, 146, 147, 148] },
-      { name: "Vectors — range-based for", list: [149, 150, 151, 152, 153, 154] }
+      { name: "Vectors — range-based for", list: [149, 150, 151, 152, 153, 154] },
+      { name: "Types — enum and enum class", list: [155, 156, 157, 158, 159, 160] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -24725,8 +25022,9 @@ int main() {
       $("match-mode").hidden = mode !== "match";
       $("perr-mode").hidden = mode !== "perr";
       $("owncode-mode").hidden = mode !== "owncode";
+      $("spot-mode").hidden = mode !== "spot";
       $("make-mode").hidden = mode !== "make";
-      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","make"].forEach(function(m){
+      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","make"].forEach(function(m){
         var b = $("mode-" + m);
         b.setAttribute("aria-selected", mode === m ? "true" : "false");
         b.setAttribute("aria-pressed", mode === m ? "true" : "false");
@@ -24742,6 +25040,7 @@ int main() {
       if (mode === "match") renderMatch();
       if (mode === "perr") renderPerr();
       if (mode === "owncode") renderOwn();
+      if (mode === "spot") renderSpot();
       if (mode === "make") renderMake();
       if (typeof renderRoute === "function") { routeLastSig = ""; renderRoute(); }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -24757,12 +25056,13 @@ int main() {
     $("mode-match").addEventListener("click", function () { setMode("match"); });
     $("mode-perr").addEventListener("click", function () { setMode("perr"); });
     $("mode-owncode").addEventListener("click", function () { setMode("owncode"); });
+    $("mode-spot").addEventListener("click", function () { setMode("spot"); });
     $("mode-make").addEventListener("click", function () { setMode("make"); });
 
 
     /* ---------------- Mode tabs: arrow-key navigation ---------------- */
     (function(){
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","make"];
       var tablist = document.getElementById("mode-tablist");
       if (tablist) tablist.addEventListener("keydown", function(e){
         if (!(e.target.classList && e.target.classList.contains("mode-btn"))) return;
@@ -24783,12 +25083,12 @@ int main() {
        and the tab bar is untouched. */
     var MODE_NAMES = {
       bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", make: "Make"
+      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", make: "Make"
     };
     var drawerIsOpen = false;
     var drawerHideTimer = null;
     function currentModeKey() {
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","make"];
       for (var i = 0; i < order.length; i++) {
         var b = $("mode-" + order[i]);
         if (b && b.getAttribute("aria-selected") === "true") return order[i];
@@ -24805,6 +25105,7 @@ int main() {
         if (mode === "order" && typeof orderDoneCount === "function") return orderDoneCount() + " / " + ORDER_ROUNDS.length;
         if (mode === "match" && typeof matchDoneCount === "function") return matchDoneCount() + " / " + MATCH_ROUNDS.length;
         if (mode === "perr" && typeof perrDoneCount === "function") return perrDoneCount() + " / " + PERR_ROUNDS.length;
+        if (mode === "spot" && typeof spotDoneCount === "function") return spotDoneCount() + " / " + SPOT_ROUNDS.length;
         if (mode === "make" && typeof makeDoneCount === "function") return makeDoneCount() + " / " + MAKE_PROMPTS.length;
       } catch (e) {}
       return "";
@@ -24992,15 +25293,23 @@ int main() {
        tfHydrate path applies it field by field (unknown fields are ignored
        by that hydration and dropped by the next tfCollect save; missing
        optional sections default the same way an older save's would). */
-    var TF_PROGRESS_ARRAY_KEYS = ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "make", "authoredExercises", "instructorExercises", "assignments"];
-    var TF_PROGRESS_KNOWN_KEYS = ["v", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes"];
+    var TF_PROGRESS_ARRAY_KEYS = ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "make", "authoredExercises", "instructorExercises", "assignments"];
+    /* Account-ready schema marker (2026-11-29): every progress object
+       tfCollect() produces — the local save and the exported file alike —
+       carries `schema` naming the format and its version, so a future
+       account system can recognise and import the file on sight. The
+       marker is strictly additive: older saves and files without it
+       still validate, load, and merge exactly as before. */
+    var TF_PROGRESS_SCHEMA = "tracefirst-progress/1";
+    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes"];
     function tfIsPlainObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
     function tfCloneJson(x) { return JSON.parse(JSON.stringify(x)); }
     function tfValidateProgressFile(d) {
       if (!tfIsPlainObj(d)) return false;
       if (d.v !== 1) return false;
+      if (d.schema !== undefined && typeof d.schema !== "string") return false;
       if (!Array.isArray(d.tracer)) return false;
-      var arrayKeys = ["gym", "refactor", "bridge", "order", "match", "perr", "make", "authoredExercises", "instructorExercises", "assignments"];
+      var arrayKeys = ["gym", "refactor", "bridge", "order", "match", "perr", "spot", "make", "authoredExercises", "instructorExercises", "assignments"];
       for (var i = 0; i < arrayKeys.length; i++) {
         if (d[arrayKeys[i]] !== undefined && !Array.isArray(d[arrayKeys[i]])) return false;
       }
@@ -25127,9 +25436,10 @@ int main() {
       var imp = tfSanitizeProgressFile(impRaw);
       var out = tfCloneJson(cur);
       out.v = 1;
+      out.schema = TF_PROGRESS_SCHEMA;
       // Indexed activity lists: keep the current record per item; take the
       // file's item only where the current progress has nothing there.
-      ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "make"].forEach(function (k) {
+      ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "make"].forEach(function (k) {
         if (imp[k] !== undefined) out[k] = tfMergeListSection(k, cur[k], imp[k]);
       });
       // Free-standing collections: keep everything current, add file items
@@ -29200,6 +29510,120 @@ int main() {
     var perrState = { current: 0, rounds: PERR_ROUNDS.map(function () { return perrFreshRound(); }) };
     function perrDoneCount() { return perrState.rounds.filter(function (r) { return r && r.done; }).length; }
 
+    /* ---------------- Spot the difference (2026-11-29) ----------------
+       Two programs that differ on exactly one line. The student predicts
+       BOTH outputs and names the line where the two programs part.
+       Outputs below are authored data, verified against the page's own
+       Make interpreter (makeRunProgram) at build time. Persistence is
+       the additive `spot` field, sibling to `perr`: completed rounds
+       only; older saves simply lack it. */
+    var SPOT_ROUNDS = [
+      { concept: "Loops · the boundary test", title: "One pass more",
+        task: "Two programs, identical but for one line. Predict what each one prints, and name the line where they part.",
+        codeA: ["#include <iostream>", "using namespace std;", "int main() {", "    int total = 0;", "    for (int i = 1; i < 4; i++) {", "        total += i;", "    }", "    cout << total;", "    return 0;", "}"],
+        codeB: ["#include <iostream>", "using namespace std;", "int main() {", "    int total = 0;", "    for (int i = 1; i <= 4; i++) {", "        total += i;", "    }", "    cout << total;", "    return 0;", "}"],
+        diff: 4,
+        optsA: ["6", "10", "3", "4"], correctA: 0,
+        fbA: { 1: "10 is what the other program prints — the one whose test lets i reach 4. This program's test stops the loop before i is ever 4.", 2: "3 is the last value added, not the total. The additions are 1, then 2, then 3, and total keeps all of them.", 3: "4 is the number in the test, not a value the loop reaches: i < 4 fails the moment i becomes 4, so 4 is never added." },
+        optsB: ["10", "6", "15", "4"], correctB: 0,
+        fbB: { 1: "6 is the other program's total — its test stops before 4. This test is <=, so i runs 1, 2, 3, 4 and every one is added.", 2: "15 would need a fifth pass adding 5. The test i <= 4 lets i reach 4 and no further.", 3: "4 is only the last value added. total holds the whole sum: 1 + 2 + 3 + 4." },
+        lineWhy: "That line is word-for-word the same in both programs — running it cannot explain two different totals. Look for the line whose text actually differs.",
+        explain: "The only difference is the loop test: <b>i &lt; 4</b> runs i = 1, 2, 3 and totals <b>6</b>; <b>i &lt;= 4</b> admits one pass more, i = 4, and totals <b>10</b>. A boundary test is a decision about whether the last value is in or out." },
+      { concept: "Operators · increment timing", title: "Before or after",
+        task: "Two programs, identical but for one line. Predict what each one prints, and name the line where they part.",
+        codeA: ["#include <iostream>", "using namespace std;", "int main() {", "    int n = 5;", "    cout << ++n;", "    return 0;", "}"],
+        codeB: ["#include <iostream>", "using namespace std;", "int main() {", "    int n = 5;", "    cout << n++;", "    return 0;", "}"],
+        diff: 4,
+        optsA: ["6", "5", "7", "4"], correctA: 0,
+        fbA: { 1: "5 is the other program's answer. Here the ++ stands before n: the box is raised first, and the raised value, 6, is what reaches the print.", 2: "Only one increment happens, so n can rise by one, not two. ++n takes 5 to 6 and stops there.", 3: "Nothing subtracts here. The ++ raises n; it never lowers it." },
+        optsB: ["5", "6", "7", "4"], correctB: 0,
+        fbB: { 1: "6 is where n ends up, and it is the other program's print. Here the ++ stands after n: the print takes the old value, 5, and the raise lands afterwards, unseen.", 2: "Only one increment happens: n rises once, from 5 to 6 — and the print has already taken the 5.", 3: "Nothing subtracts here. The ++ raises n after the print; it never lowers it." },
+        lineWhy: "That line is identical in both programs. The ++ sits on the print line — that is the line whose text differs.",
+        explain: "Prefix and postfix both raise n to 6, but they hand the print different values: <b>++n</b> raises first and prints <b>6</b>; <b>n++</b> prints the old value, <b>5</b>, and raises n afterwards. The position of the ++ is the whole difference." },
+      { concept: "Division · int or double", title: "The point that changes everything",
+        task: "Two programs, identical but for one line. Predict what each one prints, and name the line where they part.",
+        codeA: ["#include <iostream>", "using namespace std;", "int main() {", "    cout << 7 / 2;", "    return 0;", "}"],
+        codeB: ["#include <iostream>", "using namespace std;", "int main() {", "    cout << 7.0 / 2;", "    return 0;", "}"],
+        diff: 3,
+        optsA: ["3", "3.5", "4", "2"], correctA: 0,
+        fbA: { 1: "3.5 is the other program's answer — the one with a double operand. Here both operands are int, so the division is int division and the fraction is discarded.", 2: "Integer division never rounds up. 7 / 2 is 3 with a remainder of 1, and the remainder is thrown away, not added back.", 3: "2 is the divisor, not the result. The division runs: 7 / 2, and its whole-number part is 3." },
+        optsB: ["3.5", "3", "4", "3.0"], correctB: 0,
+        fbB: { 1: "3 is the other program's answer, where both operands are int. The .0 makes 7.0 a double, and one double operand makes the whole division double: nothing is discarded.", 2: "No rounding is involved: 7.0 / 2 is exactly 3.5, and the print shows it whole.", 3: "3.0 would be the answer to a division whose exact result is a whole number, like 6.0 / 2. Here the exact result is 3.5." },
+        lineWhy: "That line is the same in both programs. The difference is a single token on the print line: 7 against 7.0.",
+        explain: "One token decides the arithmetic: <b>7 / 2</b> is int division and prints <b>3</b>; <b>7.0 / 2</b> is double division and prints <b>3.5</b>. The .0 is small on the page and total in effect." },
+      { concept: "Loops · leaving early", title: "Stop or skip",
+        task: "Two programs, identical but for one line. Predict what each one prints, and name the line where they part.",
+        codeA: ["#include <iostream>", "using namespace std;", "int main() {", "    int count = 0;", "    for (int i = 0; i < 6; i++) {", "        if (i == 3) {", "            break;", "        }", "        count++;", "    }", "    cout << count;", "    return 0;", "}"],
+        codeB: ["#include <iostream>", "using namespace std;", "int main() {", "    int count = 0;", "    for (int i = 0; i < 6; i++) {", "        if (i == 3) {", "            continue;", "        }", "        count++;", "    }", "    cout << count;", "    return 0;", "}"],
+        diff: 6,
+        optsA: ["3", "5", "6", "2"], correctA: 0,
+        fbA: { 1: "5 is the other program's count. Here the word is break: at i == 3 the loop ends outright, so the passes for 4 and 5 never happen.", 2: "6 would need every pass to count. The break at i == 3 ends the loop after three counts.", 3: "The count rises on the passes i = 0, 1, 2 — three passes — before the break fires at i == 3." },
+        optsB: ["5", "3", "6", "4"], correctB: 0,
+        fbB: { 1: "3 is the other program's count, where break ends the loop. Continue only skips the rest of one pass: the passes for 4 and 5 still run and still count.", 2: "6 would need every pass to count. The pass at i == 3 is skipped by the continue, so one count is lost.", 3: "Four counts would mean two passes lost. Only one pass is skipped — i == 3 — so five of the six passes count." },
+        lineWhy: "That line appears, identical, in both programs. The parting line is the single word inside the if: break against continue.",
+        explain: "<b>break</b> leaves the loop for good: the count stops at <b>3</b>. <b>continue</b> leaves only the current pass: i = 4 and i = 5 still count, for <b>5</b>. Both words sit in the same line and do opposite amounts of leaving." },
+      { concept: "Strings · which end grows", title: "The word grows at one end",
+        task: "Two programs, identical but for one line. Predict what each one prints, and name the line where they part.",
+        codeA: ["#include <iostream>", "using namespace std;", "int main() {", "    string word = \"cat\";", "    word = word + \"s\";", "    cout << word;", "    return 0;", "}"],
+        codeB: ["#include <iostream>", "using namespace std;", "int main() {", "    string word = \"cat\";", "    word = \"s\" + word;", "    cout << word;", "    return 0;", "}"],
+        diff: 4,
+        optsA: ["cats", "scat", "cat", "s"], correctA: 0,
+        fbA: { 1: "scat is the other program's word, where the s is glued on the front. Here the + reads left to right: word first, then the s, so the s lands at the end.", 2: "cat is the word before the line runs. The + joins the s onto it; the joined result replaces the old word.", 3: "s alone is only the added piece. The assignment stores the whole joined string, not just the new letter." },
+        optsB: ["scat", "cats", "cat", "s"], correctB: 0,
+        fbB: { 1: "cats is the other program's word, where the s is appended. Here the s is written first in the expression, so it lands at the front of the joined string.", 2: "cat is the word before the line runs. The + joins the s onto its front; the joined result replaces the old word.", 3: "s alone is only the added piece. The assignment stores the whole joined string, not just the new letter." },
+        lineWhy: "That line is identical in both programs. The difference is the order of the two pieces on the assignment line.",
+        explain: "String + keeps the order it is written in: <b>word + \"s\"</b> appends, giving <b>cats</b>; <b>\"s\" + word</b> prepends, giving <b>scat</b>. Same pieces, same operator — the order is the program." },
+      { concept: "Loops · where counting starts", title: "One head start",
+        task: "Two programs, identical but for one line. Predict what each one prints, and name the line where they part.",
+        codeA: ["#include <iostream>", "using namespace std;", "int main() {", "    int i = 0;", "    int passes = 0;", "    while (i < 4) {", "        passes++;", "        i++;", "    }", "    cout << passes;", "    return 0;", "}"],
+        codeB: ["#include <iostream>", "using namespace std;", "int main() {", "    int i = 1;", "    int passes = 0;", "    while (i < 4) {", "        passes++;", "        i++;", "    }", "    cout << passes;", "    return 0;", "}"],
+        diff: 3,
+        optsA: ["4", "3", "5", "0"], correctA: 0,
+        fbA: { 1: "3 is the other program's count — it starts i at 1, one step nearer the exit. This one starts at 0 and needs four passes to reach 4.", 2: "5 would need the test to pass at i == 4 as well. i < 4 fails there, so the loop stops after four passes.", 3: "passes counts every pass, and the loop does run: i climbs 0, 1, 2, 3 — four passes before the test fails." },
+        optsB: ["3", "4", "5", "2"], correctB: 0,
+        fbB: { 1: "4 is the other program's count, starting from 0. Starting at 1 removes the first pass: i climbs 1, 2, 3 — three passes.", 2: "5 would need the test to pass at i == 4 as well, and a pass more besides. i < 4 fails at 4; from 1 there are three passes.", 3: "Two passes would stop at i == 3. The test still passes at 3, so a third pass runs before i reaches 4." },
+        lineWhy: "That line is the same in both programs. The parting line is the one that fills i before the loop starts.",
+        explain: "The loop body is identical; the starting line is not. From <b>i = 0</b> the test passes four times; from <b>i = 1</b>, three times. A loop's count is decided as much by where it starts as by where it stops." },
+      { concept: "Branches · and against or", title: "Both, or either",
+        task: "Two programs, identical but for one line. Predict what each one prints, and name the line where they part.",
+        codeA: ["#include <iostream>", "using namespace std;", "int main() {", "    int a = 5;", "    int b = -2;", "    if (a > 0 && b > 0) {", "        cout << \"both\";", "    } else {", "        cout << \"not both\";", "    }", "    return 0;", "}"],
+        codeB: ["#include <iostream>", "using namespace std;", "int main() {", "    int a = 5;", "    int b = -2;", "    if (a > 0 || b > 0) {", "        cout << \"both\";", "    } else {", "        cout << \"not both\";", "    }", "    return 0;", "}"],
+        diff: 5,
+        optsA: ["not both", "both", "5", "-2"], correctA: 0,
+        fbA: { 1: "both is the other program's print. With &&, every side must be true: b > 0 is false (b is -2), so the whole condition is false and the else branch prints.", 2: "5 is a's value, and nothing prints a. The print lines carry words, and the branch taken here is the else.", 3: "-2 is b's value, and nothing prints b. The branch taken is the else, which prints its word." },
+        optsB: ["both", "not both", "5", "-2"], correctB: 0,
+        fbB: { 1: "not both is the other program's print. With ||, one true side is enough: a > 0 is true, so the condition holds and the first branch prints.", 2: "5 is a's value, and nothing prints a. The print lines carry words, and the branch taken here is the first.", 3: "-2 is b's value, and nothing prints b. The branch taken is the first, which prints its word." },
+        lineWhy: "That line is identical in both programs. The parting line is the if itself: one operator inside it differs.",
+        explain: "a is positive and b is not, so the two operators split: <b>&amp;&amp;</b> demands both sides and fails, printing <b>not both</b>; <b>||</b> needs only one side and succeeds, printing <b>both</b>. Two characters choose the branch." },
+      { concept: "Accumulators · the starting value", title: "Starting from nothing",
+        task: "Two programs, identical but for one line. Predict what each one prints, and name the line where they part.",
+        codeA: ["#include <iostream>", "using namespace std;", "int main() {", "    int prod = 1;", "    for (int i = 1; i <= 3; i++) {", "        prod *= i;", "    }", "    cout << prod;", "    return 0;", "}"],
+        codeB: ["#include <iostream>", "using namespace std;", "int main() {", "    int prod = 0;", "    for (int i = 1; i <= 3; i++) {", "        prod *= i;", "    }", "    cout << prod;", "    return 0;", "}"],
+        diff: 3,
+        optsA: ["6", "0", "3", "9"], correctA: 0,
+        fbA: { 1: "0 is the other program's answer, where prod starts at 0. Here it starts at 1, the one start a product can survive: 1 × 1 × 2 × 3.", 2: "3 is only the last multiplier. prod keeps every multiplication: it ends at 1 × 2 × 3 after starting from 1.", 3: "9 would be 3 × 3 — one multiplication, repeated wrongly. The loop multiplies by 1, then 2, then 3." },
+        optsB: ["0", "6", "1", "3"], correctB: 0,
+        fbB: { 1: "6 is the other program's answer, where prod starts at 1. A product that starts at 0 is 0 forever: every multiplication by it stays 0.", 2: "1 would be prod before the loop — but the loop runs, and its first multiplication, 0 × 1, fixes prod at 0.", 3: "3 is only the last multiplier. Multiplied into 0, it changes nothing: the product is 0 from the first pass on." },
+        lineWhy: "That line is the same in both programs. The parting line is the declaration that fills prod before the loop starts.",
+        explain: "A product accumulator lives or dies by its start: from <b>1</b> it grows through 1 × 2 × 3 to <b>6</b>; from <b>0</b> every multiplication returns 0 and it prints <b>0</b>. Sums start at 0 safely; products cannot." },
+      { concept: "Loops · the step size", title: "Bigger steps",
+        task: "Two programs, identical but for one line. Predict what each one prints, and name the line where they part.",
+        codeA: ["#include <iostream>", "using namespace std;", "int main() {", "    int hits = 0;", "    for (int i = 0; i < 10; i++) {", "        hits++;", "    }", "    cout << hits;", "    return 0;", "}"],
+        codeB: ["#include <iostream>", "using namespace std;", "int main() {", "    int hits = 0;", "    for (int i = 0; i < 10; i += 2) {", "        hits++;", "    }", "    cout << hits;", "    return 0;", "}"],
+        diff: 4,
+        optsA: ["10", "5", "9", "11"], correctA: 0,
+        fbA: { 1: "5 is the other program's count, where i climbs by 2. Here i climbs by 1: 0 through 9 is ten passes.", 2: "9 is the last value of i, not the number of passes. i takes ten values — 0 to 9 — and hits counts each one.", 3: "11 would need the test to pass at i == 10. i < 10 fails there, so the passes stop at ten." },
+        optsB: ["5", "10", "4", "20"], correctB: 0,
+        fbB: { 1: "10 is the other program's count, stepping by 1. Stepping by 2, i takes only the even values — 0, 2, 4, 6, 8 — five passes.", 2: "4 would leave out one of the even values. i reaches 0, 2, 4, 6, 8 before the test fails at 10: five passes.", 3: "20 would need i to climb more slowly, not faster. Doubling the step halves the passes; it cannot double them." },
+        lineWhy: "That line is identical in both programs. The parting line is the for header itself: the step written inside it differs.",
+        explain: "The body never changes; the header's step does. <b>i++</b> visits ten values and prints <b>10</b>; <b>i += 2</b> visits only the even ones and prints <b>5</b>. How far a loop travels is set in its header, not its body." }
+    ];
+    function spotFreshRound() {
+      return { a: -1, b: -1, line: -1, checks: 0, done: false, perfect: false, msg: "", msgKind: "info", aFb: "", bFb: "", lineFb: "" };
+    }
+    var spotState = { current: 0, rounds: SPOT_ROUNDS.map(function () { return spotFreshRound(); }) };
+    function spotDoneCount() { return spotState.rounds.filter(function (r) { return r && r.done; }).length; }
+
 
     var TF_KEY = "tracefirst-progress-v1";
     var catalogueImports = [];
@@ -29248,7 +29672,7 @@ int main() {
       return out;
     }
     function tfCollect() {
-      var data = { v: 1, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
+      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
         lastTracer: (typeof tfLastTracer === "number" ? tfLastTracer : -1),
         testOut: (typeof testOut !== "undefined" && testOut)
           ? { passed: !!testOut.passed, score: (typeof testOut.score === "number" ? testOut.score : 0), via: (Array.isArray(testOut.via) ? testOut.via.slice() : [false, false, false]) }
@@ -29325,6 +29749,13 @@ int main() {
       try {
         perrState.rounds.forEach(function (r) {
           data.perr.push(r && r.done ? { done: true, perfect: r.perfect === true } : null);
+        });
+      } catch (e) {}
+      // Spot the difference: completed rounds only (additive field,
+      // sibling to perr; older saves simply lack it).
+      try {
+        spotState.rounds.forEach(function (r) {
+          data.spot.push(r && r.done ? { done: true, perfect: r.perfect === true } : null);
         });
       } catch (e) {}
       try {
@@ -29577,6 +30008,19 @@ int main() {
             r.done = true;
             r.perfect = sv.perfect === true;
             perrState.rounds[i] = r;
+          });
+        }
+      } catch (e) {}
+      // Spot the difference: completed rounds only (additive field;
+      // absent in older saves, which then start every round fresh).
+      try {
+        if (Array.isArray(d.spot)) {
+          d.spot.forEach(function (sv, i) {
+            if (!sv || !SPOT_ROUNDS[i] || !sv.done) return;
+            var r = spotFreshRound();
+            r.done = true;
+            r.perfect = sv.perfect === true;
+            spotState.rounds[i] = r;
           });
         }
       } catch (e) {}
@@ -32128,6 +32572,147 @@ int main() {
       if (nx) nx.addEventListener('click', function () { perrState.current++; renderPerr(); });
       perrSetMsg(r);
     }
+    function spotRoundDef() { return SPOT_ROUNDS[spotState.current]; }
+    function spotRt() { return spotState.rounds[spotState.current]; }
+    function spotSetMsg(r) {
+      var m = $('spot-msg'); if (!m) return;
+      if (r.msg) { m.className = 'make-msg show ' + (r.msgKind || 'info'); m.innerHTML = r.msg; }
+    }
+    function renderSpotNav() {
+      var box = $('spotnav'); if (!box) return;
+      box.innerHTML = '';
+      SPOT_ROUNDS.forEach(function (rd, i) {
+        var r = spotState.rounds[i];
+        var st = r.done ? (r.perfect ? 'complete · all three first try' : 'complete') : 'not started';
+        var b = document.createElement('button');
+        b.className = 'ex-btn ex-row'; b.type = 'button';
+        b.setAttribute('aria-current', spotState.current === i ? 'true' : 'false');
+        b.setAttribute('aria-label', 'Round ' + (i + 1) + ': ' + rd.title + ' (' + st + ')');
+        b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="ex-row-title">' + esc(rd.title) + ' · ' + esc(rd.concept) + '</span><span class="status' + (r.done ? ' good' : '') + '">' + esc(st) + '</span>';
+        b.addEventListener('click', function () { spotState.current = i; renderSpot(); });
+        box.appendChild(b);
+      });
+      var sb = $('spot-scorebar');
+      if (sb) {
+        var doneN = spotDoneCount();
+        var perfN = spotState.rounds.filter(function (r) { return r && r.done && r.perfect; }).length;
+        sb.innerHTML = '<span class="metric"><strong>' + doneN + ' / ' + SPOT_ROUNDS.length + '</strong> <span>rounds complete</span></span>' +
+          '<span class="metric"><strong>' + perfN + ' / ' + doneN + '</strong> <span>spotted perfectly first try</span></span>';
+      }
+    }
+    function renderSpot() {
+      var panel = $('spot-mode'); if (!panel) return;
+      var d = spotRoundDef();
+      renderSpotNav();
+      $('spot-tag').textContent = 'Round ' + (spotState.current + 1) + ' of ' + SPOT_ROUNDS.length + ' · ' + d.concept;
+      $('spot-title').textContent = d.title;
+      $('spot-task').textContent = d.task;
+      renderSpotBody();
+    }
+    function renderSpotBody() {
+      var body = $('spot-body'); if (!body) return;
+      var d = spotRoundDef(), r = spotRt();
+      if (r.done && r.a < 0) {
+        body.innerHTML =
+          '<p class="otl-stage-tag">Round complete</p>' +
+          '<div class="otl-verdict good" style="margin-top:10px;">' +
+          '<strong>You predicted both outputs and found the parting line' + (r.perfect ? ', on the first check' : '') + '.</strong>' +
+          '<p>' + d.explain + '</p></div>' +
+          '<div class="lockrow" style="margin-top:14px;">' +
+          '<button class="btn ghost" type="button" id="spot-again">Do this round again</button>' +
+          (spotState.current < SPOT_ROUNDS.length - 1 ? '<button class="btn" type="button" id="spot-next">Next round →</button>' : '') +
+          '</div>';
+        var again = $('spot-again');
+        if (again) again.addEventListener('click', function () {
+          var keep = { done: r.done, perfect: r.perfect };
+          spotState.rounds[spotState.current] = spotFreshRound();
+          spotState.rounds[spotState.current].done = keep.done;
+          spotState.rounds[spotState.current].perfect = keep.perfect;
+          spotRt().msg = 'Round reset. Your earlier completion stays recorded until you finish the round again.';
+          spotRt().msgKind = 'info';
+          renderSpot();
+          announce('Round ' + (spotState.current + 1) + ' reset.');
+        });
+        var next = $('spot-next');
+        if (next) next.addEventListener('click', function () { spotState.current++; renderSpot(); });
+        spotSetMsg(r);
+        return;
+      }
+      var html = '<p class="otl-stage-tag">The two programs</p>';
+      html += '<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;">' +
+        '<div style="flex:1 1 320px;min-width:280px;"><div class="codebox"><div class="codehead"><span>program-a.cpp</span><span>C++</span></div><div style="padding:10px 0;">' + orderCodeHtml(d.codeA, -1) + '</div></div></div>' +
+        '<div style="flex:1 1 320px;min-width:280px;"><div class="codebox"><div class="codehead"><span>program-b.cpp</span><span>C++</span></div><div style="padding:10px 0;">' + orderCodeHtml(d.codeB, -1) + '</div></div></div>' +
+        '</div>';
+      html += '<p class="otl-stage-tag" style="margin-top:16px;">Predict both outputs, then name the parting line</p>';
+      function selHtml(id, label, opts, cur, fb, fbGood) {
+        var fbHtml = fb ? '<p class="match-fb ' + (fbGood ? 'good' : 'bad') + '" style="margin-top:6px;">' + fb + '</p>' : '';
+        return '<div class="match-row" style="margin-top:12px;">' +
+          '<label class="match-sel-label" for="' + id + '">' + label + '</label>' +
+          '<select class="digest-textarea match-sel" id="' + id + '" style="min-height:0;padding:9px 11px;font-family:\'IBM Plex Mono\',monospace;font-size:.9rem;margin-top:6px;width:100%;">' +
+          '<option value="-1">Choose…</option>' +
+          opts.map(function (o, oi) { return '<option value="' + oi + '"' + (cur === oi ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+          '</select>' + fbHtml + '</div>';
+      }
+      html += selHtml('spot-a-sel', 'Program A prints', d.optsA, r.a, r.aFb, r.a === d.correctA);
+      html += selHtml('spot-b-sel', 'Program B prints', d.optsB, r.b, r.bFb, r.b === d.correctB);
+      var lineOpts = d.codeA.map(function (l, li) {
+        var t = l.trim(); if (t.length > 52) t = t.slice(0, 52) + '…';
+        return 'Line ' + (li + 1) + ': ' + t;
+      });
+      html += '<div class="match-row" style="margin-top:12px;">' +
+        '<label class="match-sel-label" for="spot-line-sel">The line where they part</label>' +
+        '<select class="digest-textarea match-sel" id="spot-line-sel" style="min-height:0;padding:9px 11px;font-family:\'IBM Plex Mono\',monospace;font-size:.9rem;margin-top:6px;width:100%;">' +
+        '<option value="-1">Choose the line…</option>' +
+        lineOpts.map(function (o, oi) { return '<option value="' + oi + '"' + (r.line === oi ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') +
+        '</select>' + (r.lineFb ? '<p class="match-fb ' + (r.line === d.diff ? 'good' : 'bad') + '" style="margin-top:6px;">' + r.lineFb + '</p>' : '') + '</div>';
+      html += '<div class="lockrow" style="margin-top:16px;"><button class="btn" type="button" id="spot-check">Check my predictions</button>' +
+        (spotState.current < SPOT_ROUNDS.length - 1 ? '<button class="btn ghost" type="button" id="spot-next2">Next round →</button>' : '') + '</div>';
+      if (r.done) {
+        html += '<div class="otl-verdict good" style="margin-top:12px;"><strong>Difference spotted.</strong><p>' + d.explain + '</p></div>';
+      }
+      body.innerHTML = html;
+      function wireSel(id, key, fbKey) {
+        var sel = $(id);
+        if (sel) sel.addEventListener('change', function () {
+          var v = parseInt(sel.value, 10);
+          r[key] = isNaN(v) ? -1 : v;
+          r[fbKey] = '';
+          renderSpotBody();
+        });
+      }
+      wireSel('spot-a-sel', 'a', 'aFb');
+      wireSel('spot-b-sel', 'b', 'bFb');
+      wireSel('spot-line-sel', 'line', 'lineFb');
+      var chk = $('spot-check');
+      if (chk) chk.addEventListener('click', function () {
+        if (r.a < 0 || r.b < 0 || r.line < 0) {
+          r.msg = 'Make all three calls first — Program A\'s output, Program B\'s output, and the line where they part.';
+          r.msgKind = 'info';
+          renderSpotBody(); spotSetMsg(r);
+          return;
+        }
+        r.checks++;
+        var aOk = r.a === d.correctA, bOk = r.b === d.correctB, lineOk = r.line === d.diff;
+        r.aFb = aOk ? '<b>Correct.</b> Program A prints ' + esc(d.optsA[d.correctA]) + '.' : '<b>Not A\'s output.</b> ' + (d.fbA[r.a] || '');
+        r.bFb = bOk ? '<b>Correct.</b> Program B prints ' + esc(d.optsB[d.correctB]) + '.' : '<b>Not B\'s output.</b> ' + (d.fbB[r.b] || '');
+        r.lineFb = lineOk ? '<b>Correct.</b> Line ' + (d.diff + 1) + ' is the only line whose text differs.' : '<b>Not that line.</b> ' + d.lineWhy;
+        if (aOk && bOk && lineOk) {
+          r.done = true;
+          r.perfect = r.checks === 1;
+          r.msg = r.perfect ? 'Difference spotted on the first check — both outputs and the parting line right.' : 'Difference spotted: both outputs and the parting line right.';
+          r.msgKind = 'good';
+          if (typeof tfSave === 'function') tfSave();
+        } else {
+          r.msg = 'Part of the call parts from the machine. The notes under each choice say why — adjust those and check again.';
+          r.msgKind = 'bad';
+        }
+        renderSpot();
+        announce(aOk && bOk && lineOk ? 'Difference spotted correctly.' : 'Part of the prediction is not right yet.');
+      });
+      var nx = $('spot-next2');
+      if (nx) nx.addEventListener('click', function () { spotState.current++; renderSpot(); });
+      spotSetMsg(r);
+    }
     function renderOrderNav() {
       var box = $("ordernav"); if (!box) return;
       box.innerHTML = "";
@@ -32459,7 +33044,7 @@ int main() {
       function byId(id) { return document.getElementById(id); }
       var MODE_LABELS = {
         bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", make: "Make"
+        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", make: "Make"
       };
       /* Declutter: primary sections first in every dropdown; secondary
          entries carry more:true and fold behind one "More sections"
@@ -32530,6 +33115,10 @@ int main() {
           { label: "Your program", target: "own-card" },
           { label: "Predict the output", target: "own-predict-card" }
         ] },
+        { mode: "spot", items: [
+          { label: "Rounds — nine program pairs, in order", target: "spot-rounds" },
+          { label: "Predict both outputs, name the parting line", target: "spot-card" }
+        ] },
         { mode: "make", items: [
           { label: "Prompts \u2014 thirty programs to write, in order", target: "make-prompts" },
           { label: "Editor & test bench", target: "make-editor-card" },
@@ -32546,7 +33135,7 @@ int main() {
       try { reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
 
       function currentMode() {
-        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "make"];
+        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "make"];
         for (var i = 0; i < order.length; i++) {
           var b = byId("mode-" + order[i]);
           if (b && b.getAttribute("aria-selected") === "true") return order[i];
