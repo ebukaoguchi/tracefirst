@@ -1431,6 +1431,29 @@
       .ws-outbox { border: 1.8px solid #000; border-radius: 6px; min-height: 34px; padding: 6px 9px; margin-top: 8px; font-family: "IBM Plex Mono", monospace; font-size: 11pt; white-space: pre-wrap; }
       .ws-key { page-break-before: always; break-before: page; }
       .ws-note { font-size: 10pt; margin-top: 6px; }
+      /* ---------- Weekly digest handout (print) ----------
+         A one-page instructor handout rendered from the built digest:
+         traps fired, muddiest lines, and discussion prompts for the
+         next lecture. Print-stylesheet driven like the worksheet:
+         body.dg-printing shows only #digest-handout. */
+      #digest-handout { display: none; }
+      @media print {
+        body.dg-printing #digest-handout { display: block; position: absolute; left: 0; right: 0; top: 0; }
+        body.dg-printing #digest-handout, body.dg-printing #digest-handout * { visibility: visible; }
+        body.dg-printing #refcard { display: none !important; }
+      }
+      .dg-page { color: #000; background: #fff; font-size: 10.5pt; line-height: 1.42; max-width: 700px; margin: 0 auto; }
+      .dg-kicker { font-family: "IBM Plex Mono", monospace; font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; color: #444; }
+      .dg-title { font-size: 17pt; font-weight: 800; margin: 3px 0 2px; }
+      .dg-meta { font-size: 10pt; color: #333; margin-bottom: 8px; }
+      .dg-sec { margin-top: 10px; }
+      .dg-sec h3 { font-size: 11.5pt; font-weight: 800; border-bottom: 1.6px solid #000; padding-bottom: 2px; margin: 0 0 5px; }
+      .dg-page ul { margin: 0; padding-left: 16px; }
+      .dg-page li { margin: 2.5px 0; }
+      .dg-mono { font-family: "IBM Plex Mono", monospace; }
+      .dg-prompt { margin: 4px 0; }
+      .dg-foot { margin-top: 12px; font-size: 9pt; color: #444; border-top: 1px solid #999; padding-top: 5px; }
+
 
       /* ---------- Anywhere reference panel (slide-over) ---------- */
       .ref-open-btn{
@@ -1868,7 +1891,7 @@
             <li><button class="route-step" type="button" data-route="tracer" data-step="3"><span class="route-num" aria-hidden="true">3</span><span class="route-text"><strong>Prediction Tracer, Exercises 1 to 5</strong><span>The core ideas.</span><span class="route-detail" data-detail="3"></span></span><span class="route-state" data-state="3">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="bridge" data-step="4"><span class="route-num" aria-hidden="true">4</span><span class="route-text"><strong>Bridge, first two activities</strong><span>Order code, then write a line.</span><span class="route-detail" data-detail="4"></span></span><span class="route-state" data-state="4">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="gym" data-step="5"><span class="route-num" aria-hidden="true">5</span><span class="route-text"><strong>Debugging Gym, Round 1</strong><span>Find and fix faults.</span><span class="route-detail" data-detail="5"></span></span><span class="route-state" data-state="5">Not yet</span></button></li>
-            <li><button class="route-step" type="button" data-route="tracer" data-step="6"><span class="route-num" aria-hidden="true">6</span><span class="route-text"><strong>Prediction Tracer, Exercises 6 to 161</strong><span>The rest of the course, plus the optional Going Further pack at the end.</span><span class="route-detail" data-detail="6"></span></span><span class="route-state" data-state="6">Not yet</span></button></li>
+            <li><button class="route-step" type="button" data-route="tracer" data-step="6"><span class="route-num" aria-hidden="true">6</span><span class="route-text"><strong>Prediction Tracer, Exercises 6 to 167</strong><span>The rest of the course, plus the optional Going Further pack at the end.</span><span class="route-detail" data-detail="6"></span></span><span class="route-state" data-state="6">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="make" data-step="7"><span class="route-num" aria-hidden="true">7</span><span class="route-text"><strong>Make, Prompts 1 to 3</strong><span>Write your own programs.</span><span class="route-detail" data-detail="7"></span></span><span class="route-state" data-state="7">Not yet</span></button></li>
             <li class="route-open"><span class="route-num" aria-hidden="true">8</span><span class="route-text"><strong>Then explore</strong><span>Everything else, in any order.</span></span><span class="route-state">Open</span></li>
           </ol>
@@ -1968,6 +1991,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M12 4v16"/><path d="M6.5 9h3M6.5 13h3M14.5 9h3"/></svg>
           Spot the difference
         </button>
+        <button class="mode-btn" type="button" id="mode-pinv" role="tab" aria-controls="pinv-mode" aria-selected="false" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10"/></svg>
+          Predict the input
+        </button>
 
         </div>
         <div class="mode-cluster">
@@ -2061,6 +2088,7 @@
           <button class="drawer-row" type="button" data-drawer-mode="perr" aria-current="false"><span class="drawer-row-name">Predict the error</span><span class="drawer-hint" data-hint="perr"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="owncode" aria-current="false"><span class="drawer-row-name">Trace your own code</span><span class="drawer-hint" data-hint="owncode"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="spot" aria-current="false"><span class="drawer-row-name">Spot the difference</span><span class="drawer-hint" data-hint="spot"></span></button>
+          <button class="drawer-row" type="button" data-drawer-mode="pinv" aria-current="false"><span class="drawer-row-name">Predict the input</span><span class="drawer-hint" data-hint="pinv"></span></button>
           <div class="drawer-group-label">Write and author</div>
           <button class="drawer-row" type="button" data-drawer-mode="make" aria-current="false"><span class="drawer-row-name">Make</span><span class="drawer-hint" data-hint="make"></span></button>
         </nav>
@@ -2240,7 +2268,7 @@ for (int i = 0; i < 3; i++) {
             <select class="lecture-select" id="lecture-ex-select" aria-label="Choose an exercise to project"></select>
             <button class="btn" type="button" id="lecture-project-btn">Project this exercise</button>
           </div>
-          <p class="lecture-pick-note">Any of the 161 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
+          <p class="lecture-pick-note">Any of the 167 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
         </div>
 
         <div id="lecture-project" hidden>
@@ -3543,6 +3571,28 @@ int main() {
         <p class="foot"><strong>How this mode fits:</strong> the Prediction Tracer asks what one program does; Order the Lines and Which line printed that? work a single program from other angles. This mode puts two programs side by side and asks the question debugging actually asks: these two runs differ — where, exactly, do they part? Reading precisely enough to find one changed token is the skill that finds the changed line in your own code.</p>
       </div><!-- /spot-mode -->
 
+<div id="pinv-mode" role="tabpanel" tabindex="0" hidden>
+        <section class="bridge-intro">
+          <h2>Predict the input: run the prediction backwards.</h2>
+          <p>Everywhere else on this page you are given a program and an input and asked for the output. Here the output is given and the input is missing: <strong>which typed input makes the program print exactly this?</strong> Work the machine backwards: decide what the reads must have taken, in order, and what must never have been read at all.</p>
+        </section>
+        <section class="toolbar" id="pinv-rounds" aria-label="Choose a Predict the input round">
+          <div>
+            <div class="tlabel">Rounds — nine programs, in order</div>
+            <div class="exnav" id="pinvnav"></div>
+          </div>
+          <div class="scorebar" id="pinv-scorebar" aria-label="Your Predict the input progress"></div>
+        </section>
+        <section class="card" id="pinv-card" style="margin-top:18px;" aria-labelledby="pinv-title">
+          <span class="concept-tag" id="pinv-tag"></span>
+          <h2 id="pinv-title" style="font-size:1.25rem;"></h2>
+          <p class="ch-prompt" id="pinv-task"></p>
+          <div id="pinv-body"></div>
+          <div class="make-msg info show" id="pinv-msg" role="status">Choose the input that produces the target output, then press Check my input.</div>
+        </section>
+        <p class="foot"><strong>How this mode fits:</strong> the Prediction Tracer runs programs forwards, and Trace your own code runs yours. This mode runs the same machine in reverse — from a required output back to the input that forces it — which is the shape of testing: pick the input that reaches the behaviour you need to see, including the input that makes the program fail.</p>
+      </div><!-- /pinv-mode -->
+
       <div id="make-mode" role="tabpanel" tabindex="0" hidden>
         <section class="make-intro">
           <h2>Make: write and run your own C++</h2>
@@ -3631,12 +3681,12 @@ int main() {
         <div id="instructors-body" hidden>
           <div class="lecture-inst-entry">
             <h4>Lecture mode — run a tracer exercise in front of the class</h4>
-            <p>A single projected screen: pick any of the 161 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
+            <p>A single projected screen: pick any of the 167 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
             <div class="journal-actions"><button class="btn small" type="button" id="lecture-open-btn-2">Open Lecture mode</button></div>
           </div>
                     <div class="studio" id="inst-studio">
             <h4>Instructor exercise studio</h4>
-            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 161 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
+            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 167 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
             <div class="authored-field">
               <label for="inst-title">Exercise title</label>
               <input class="authored-input" type="text" id="inst-title" maxlength="80" placeholder="e.g. The average that is not an average" autocomplete="off">
@@ -3742,6 +3792,7 @@ int main() {
 
       <div class="sr-live" aria-live="polite" id="live"></div>
       <div id="worksheet-print" aria-hidden="true"></div>
+      <div id="digest-handout" aria-hidden="true"></div>
     </main>
     <script>
     "use strict";
@@ -13283,6 +13334,319 @@ int main() {
           correct: 0,
           explain: "Dog is the second name in Pet's list, numbered <b>1</b> — the same number as Color's Green, reached from a different home: the program prints <b>1 1</b>."
         }
+      },
+{
+        concept: "Loops — input validation",
+        topic: "Loops",
+        title: "The loop that asks until it gets a number",
+        goal: "A <b>validation loop</b> tests the read itself: while the read fails, the body runs. The body's job is repair in two halves: <code>cin.clear()</code> resets the jammed stream, and <code>cin.ignore(...)</code> throws the bad entry away. Both halves, in that order, and the next read has a clean buffer to meet.",
+        stories: {
+          health: "A clinic intake app asks for a patient's age. A flustered patient types 'abc' instead of a number; the app must not crash or accept nonsense — it has to clear the jam and ask again until a real number arrives.",
+          psych: "A survey app asks participants to type their age for a demographics screen. One participant types the word 'abc' at the prompt. The app has to recover and keep asking until it gets a number it can store.",
+          business: "A point-of-sale terminal asks how many items are being returned. A scanner glitch sends letters instead of a count. The terminal must clear the bad entry and ask again rather than ringing up a wrong total.",
+          arts: "A box-office kiosk asks a patron's age for a ticket discount. A child at the kiosk types 'abc' instead of a number. The kiosk has to recover gracefully and ask again until a number arrives."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int age = 0;",
+          "    cout << \"Age? \";",
+          "    while (!(cin >> age)) {",
+          "        cin.clear();",
+          "        cin.ignore(1000, '\\n');",
+          "        cout << \"Numbers only. Age? \";",
+          "    }",
+          "    cout << \"Age is \" << age;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The user types abc, presses Enter, then types 25 and presses Enter. What does the program print?",
+        options: ["Age? Numbers only. Age? Age is 25", "Age? Age is 25", "Age? Numbers only. Age? Age is 0", "Age? Age is 0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: bad input is skipped on its own.</b> Nothing skips the abc. The first read fails on it, so the body runs once: clear the jam, throw the abc away, print the second prompt. Only then does a read meet the 25. The 'Numbers only' prompt in the real output is the receipt for that repair pass." },
+          2: { step: 6, text: "<b>Named misconception: the 0 from a failed read is the final answer.</b> The failed read does hand age a 0 — but the loop exists to replace it. The body repairs the stream, the header tests a fresh read, and that read stores 25 over the 0 before anything prints. The parting step is the second read in the header." },
+          3: { step: 2, text: "This needs the loop never to run and the value never to change — the opposite of what happens. The first read fails, which is exactly the condition that runs the body; the body repairs the stream and the next read takes the 25. Watch the header line: the test is the read itself, not the value sitting in age." }
+        },
+        steps: [
+          { line: 4, vars: { age: ["int", "0"], cin: ["istream", "keyboard · unread: \"abc\", then \"25\" · good"] }, out: "", note: "age starts at 0. The keyboard holds the two entries the user will make: first <b>abc</b>, then <b>25</b>. Nothing has been read yet, and the stream is healthy." },
+          { line: 5, vars: { age: ["int", "0"], cin: ["istream", "keyboard · unread: \"abc\", then \"25\" · good"] }, out: "Age? ", note: "The prompt prints, with no newline: the user is being asked. Printing changes nothing in the boxes." },
+          { line: 6, vars: { age: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"abc\", then \"25\""] }, out: "Age? ", note: "The loop test <em>is</em> a read. It needs a number and finds <b>abc</b>: the extraction fails, age is handed 0, the abc stays unread, and the stream jams into its fail state. !(failed) is true, so the body runs." },
+          { line: 7, vars: { age: ["int", "0"], cin: ["istream", "keyboard · unread: \"abc\", then \"25\" · good"] }, out: "Age? ", note: "<code>cin.clear()</code> resets the stream's state to good. That is all it does: the abc is still sitting in the buffer, unread. Clearing is permission to try again, not a cleanup." },
+          { line: 8, vars: { age: ["int", "0"], cin: ["istream", "keyboard · unread: \"25\" · good"] }, out: "Age? ", note: "<code>cin.ignore(1000, '\\n')</code> discards characters until it has thrown away 1000 of them or passed a newline: the abc and its Enter go in the bin. The next thing in the buffer is now the 25. This is the step clear() could not do." },
+          { line: 9, vars: { age: ["int", "0"], cin: ["istream", "keyboard · unread: \"25\" · good"] }, out: "Age? Numbers only. Age? ", note: "The body ends with a fresh prompt. Control returns to the header, whose test is another read." },
+          { line: 6, vars: { age: ["int", "25"], cin: ["istream", "keyboard · good · buffer empty"] }, out: "Age? Numbers only. Age? ", note: "The header's read runs again, and this time the buffer offers a number: 25 is stored in age. !(succeeded) is false, so the loop ends without another pass." },
+          { line: 11, vars: { age: ["int", "25"], cin: ["istream", "keyboard · good · buffer empty"] }, out: "Age? Numbers only. Age? Age is 25", note: "The print after the loop runs once, with the repaired value: the 25 the loop held out for." },
+          { line: 12, vars: { age: ["int", "25"], cin: ["istream", "keyboard · good · buffer empty"] }, out: "Age? Numbers only. Age? Age is 25", note: "The program ends. One bad entry cost one repair pass: fail, clear, ignore, ask again, succeed." }
+        ],
+        modify: {
+          prompt: "Now the user behaves: they type 25 and press Enter, with no bad entry first. What does the program print?",
+          code: "    int age = 0;\n    cout << \"Age? \";\n<mark>    while (!(cin >> age)) {</mark>\n        cin.clear();\n        cin.ignore(1000, '\\n');\n        cout << \"Numbers only. Age? \";\n    }\n    cout << \"Age is \" << age;",
+          options: ["Age? Age is 25", "Age? Numbers only. Age? Age is 25", "Age? Age is 0", "Age? Numbers only. Age? Age is 0"],
+          correct: 0,
+          explain: "The test is checked before the body, and the test is a read: the first read takes the 25 and succeeds, so !(succeeded) is false and the body never runs at all — no clear, no ignore, no second prompt. A validation loop with good input is invisible: it costs exactly one read."
+        }
+      },
+      {
+        concept: "Loops — input validation",
+        topic: "Loops",
+        title: "Clear is not enough",
+        goal: "<code>cin.clear()</code> resets the stream's state, but it does not remove a single character. A validation loop that clears without ignoring asks again — and meets the very same bad characters, on every pass, forever.",
+        stories: {
+          health: "A pharmacy app asks for a prescription refill count. Someone types 'xyz' at the prompt. The app clears the error and asks again, but never throws the bad entry away — so it asks, and asks, and asks.",
+          psych: "A lab sign-in app asks for a participant code number. A participant types letters. The app resets its error flag and re-asks, but the letters are still waiting in the buffer, so every retry fails the same way.",
+          business: "A stockroom terminal asks for a crate count. A barcode mis-scan sends 'xyz' instead of a number. The terminal clears its error state and retries — against the same unread 'xyz', endlessly.",
+          arts: "A gallery's audio-guide kiosk asks for an exhibit number. A visitor types 'xyz'. The kiosk clears the error and asks again, but the bad entry was never discarded, so the question loops forever."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int code = 0;",
+          "    while (!(cin >> code)) {",
+          "        cin.clear();",
+          "        cout << \"Again: \";",
+          "    }",
+          "    cout << \"Code \" << code;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The user types xyz, presses Enter, then types 7 and presses Enter. What does the program print?",
+        options: ["Again: Again: Again: ... — it never stops", "Again: Code 7", "Code 0", "Again: Code 0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 4, text: "<b>Named misconception: clear() skips the bad input.</b> clear() resets the stream's state and nothing else: after it runs, the xyz is still the next thing in the buffer, so the header's next read fails on it again. Only ignore() removes input. With an ignore line this answer would be right; without one, the 7 is never reached." },
+          2: { step: 1, text: "This is the output if the first read had quietly stored something and no prompt ever printed — but the first read fails on xyz, and a failed read is exactly what sends control into the body. The 'Again: ' prompt is unavoidable here, and once it starts it never stops." },
+          3: { step: 4, text: "One prompt, then giving up with the 0: that treats the loop like a single retry. The header tests a read, not a counter — nothing counts the passes, and every pass fails identically, so there is no last pass. The parting step is the second failure on the same xyz: from there the cycle can only repeat." }
+        },
+        steps: [
+          { line: 4, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"xyz\", then \"7\" · good"] }, out: "", note: "code starts at 0. The user will type <b>xyz</b>, then <b>7</b>. Notice what this body does <em>not</em> contain: there is no ignore() anywhere in the program." },
+          { line: 5, vars: { code: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"xyz\", then \"7\""] }, out: "", note: "The header's read finds xyz where a number must go: it fails, code is handed 0, the xyz stays in the buffer, and the stream jams. !(failed) is true, so the body runs." },
+          { line: 6, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"xyz\", then \"7\" · good"] }, out: "", note: "<code>cin.clear()</code> does its one job: the stream is healthy again. But look at the buffer: the xyz is still next in line. Nothing has been thrown away." },
+          { line: 7, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"xyz\", then \"7\" · good"] }, out: "Again: ", note: "The prompt prints and the pass ends. Back to the header, whose test is a fresh read." },
+          { line: 5, vars: { code: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"xyz\", then \"7\""] }, out: "Again: ", note: "The fresh read meets the same xyz — it never left. It fails in exactly the same way, and the stream jams again. <b>This is the parting step:</b> from here, every pass is this pass." },
+          { line: 7, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"xyz\", then \"7\" · good"] }, out: "Again: Again: ", note: "Clear, prompt, fail, clear, prompt, fail. The 7 sits in the buffer behind the xyz the whole time, permanently out of reach." },
+          { line: 5, vars: { code: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"xyz\", then \"7\""] }, out: "Again: Again: ", note: "Third verse, same as the first — and there is no last verse. The loop never ends, the 'Code' print is never reached, and the screen fills with 'Again: ' until someone kills the program. The missing line was ignore(): the only repair that removes anything." }
+        ],
+        modify: {
+          prompt: "One line is added to the body: cin.ignore(1000, '\\n'); goes right after the cin.clear(); line. The user types xyz, then 7, as before. What does the program print now?",
+          code: "    int code = 0;\n    while (!(cin >> code)) {\n        cin.clear();\n<mark>        cin.ignore(1000, '\\n');</mark>\n        cout << \"Again: \";\n    }\n    cout << \"Code \" << code;",
+          options: ["Again: Code 7", "Code 7", "Again: Again: Code 7", "Again: Code 0"],
+          correct: 0,
+          explain: "The added line does the removal clear() cannot: after the failed read, clear unjams the stream and ignore throws the xyz and its Enter away. One prompt prints, the header's next read meets the 7, and the loop ends. One repair pass, then success — the difference a single discard line makes."
+        }
+      },
+      {
+        concept: "Loops — input validation",
+        topic: "Loops",
+        title: "Ignore cannot run on a jammed stream",
+        goal: "<code>cin.ignore()</code> is itself an input operation — and a jammed stream refuses all input operations. A validation loop that ignores without clearing first never discards anything: the repair line is present, and it never gets to run.",
+        stories: {
+          health: "A hospital check-in tablet asks for a patient ID number. A visitor types 'abc'. The tablet tries to throw the entry away and ask again — but it never resets the error first, so the throw-away never happens and the question repeats forever.",
+          psych: "A study app asks for a response code. A participant types 'abc'. The app calls ignore to discard it, but the stream is still jammed from the failed read, and a jammed stream will not even discard.",
+          business: "A warehouse scanner app asks for a shelf number. A smudged label sends 'abc'. The app tries to ignore the bad entry without clearing the error state first, so the entry survives every pass.",
+          arts: "A museum membership kiosk asks for a member number. Someone types 'abc'. The kiosk's discard step is refused by its own jammed input stream, and the prompt loops without progress."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int pin = 0;",
+          "    while (!(cin >> pin)) {",
+          "        cin.ignore(1000, '\\n');",
+          "        cout << \"Again: \";",
+          "    }",
+          "    cout << \"PIN \" << pin;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The user types abc, presses Enter, then types 1234 and presses Enter. What does the program print?",
+        options: ["Again: Again: Again: ... — it never stops", "Again: PIN 1234", "PIN 0", "Again: PIN 0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: ignore() works whenever it is called.</b> Discarding is an input operation, and a stream in its fail state refuses every input operation — reads and discards alike — until clear() resets it. Here ignore() is refused on every pass, the abc never leaves the buffer, and no read can ever reach the 1234." },
+          2: { step: 1, text: "For this, the first read would have to succeed and the body never run — but the first read fails on abc, which is precisely the condition that runs the body. And inside the body, the one line that could help (a clear) is missing, so the PIN print stays unreachable behind an endless prompt." },
+          3: { step: 2, text: "This picture has the loop retrying once and then settling for the 0 the failed read handed pin. Nothing in the header counts passes or accepts failure: the test is a read, the read is refused by the jammed stream, and a refused read is a failed read — so the body runs again, and again. The parting step is the refused ignore: the repair that could not run." }
+        },
+        steps: [
+          { line: 4, vars: { pin: ["int", "0"], cin: ["istream", "keyboard · unread: \"abc\", then \"1234\" · good"] }, out: "", note: "pin starts at 0. The user will type <b>abc</b>, then <b>1234</b>. This body has the discard line — watch whether it ever gets to do its job without a clear() in front of it." },
+          { line: 5, vars: { pin: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"abc\", then \"1234\""] }, out: "", note: "The header's read fails on abc: pin is handed 0, the abc stays in the buffer, and the stream jams into its fail state. The body runs." },
+          { line: 6, vars: { pin: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"abc\", then \"1234\""] }, out: "", note: "<code>cin.ignore(1000, '\\n')</code> is called — and refused. A jammed stream performs no input operation at all, not even throwing input away. Nothing is discarded; nothing changes. <b>This is the parting step.</b>" },
+          { line: 7, vars: { pin: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"abc\", then \"1234\""] }, out: "Again: ", note: "The prompt prints. The pass changed nothing: stream still jammed, abc still next in the buffer." },
+          { line: 5, vars: { pin: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"abc\", then \"1234\""] }, out: "Again: ", note: "The header's read is refused outright — the stream is still in its fail state, so the extraction does not even look at the buffer. A refused read is a failed read: !(failed) is true, and the body runs again." },
+          { line: 7, vars: { pin: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"abc\", then \"1234\""] }, out: "Again: Again: ", note: "Ignore refused, prompt printed, read refused, prompt printed. The abc cannot be discarded by a stream that will not run the discarding — and only clear() unjams a stream. There is no clear()." },
+          { line: 5, vars: { pin: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"abc\", then \"1234\""] }, out: "Again: Again: ", note: "The cycle is permanent. The 1234 waits behind the abc forever, the 'PIN' print is never reached, and the screen fills with 'Again: '. The repair lines have an order: reset first, then discard." }
+        ],
+        modify: {
+          prompt: "One line is added to the body: cin.clear(); goes immediately BEFORE the cin.ignore line. The user types abc, then 1234, as before. What does the program print now?",
+          code: "    int pin = 0;\n    while (!(cin >> pin)) {\n<mark>        cin.clear();</mark>\n        cin.ignore(1000, '\\n');\n        cout << \"Again: \";\n    }\n    cout << \"PIN \" << pin;",
+          options: ["Again: PIN 1234", "PIN 1234", "Again: Again: PIN 1234", "Again: PIN 0"],
+          correct: 0,
+          explain: "Order restored, repair works: the failed read jams the stream, clear() resets it, and only then can ignore() run — the abc is discarded, one prompt prints, and the header's next read takes the 1234. The two lines are a pair, and clear() is the first half of it."
+        }
+      }
+,
+      {
+        concept: "Loops — input validation",
+        topic: "Loops",
+        title: "Both repair lines, in the wrong order",
+        goal: "The validation repair is a pair with an order: <code>clear()</code> first, then <code>ignore()</code>. Swap them and both lines are present, both lines run — and nothing is repaired, because the discard is attempted while the stream is still jammed.",
+        stories: {
+          health: "A clinic app asks for a dosage count. A nurse types 'nope' by mistake. The app does try to discard the entry and does reset its error — but it discards first and resets second, so the discard is refused every time and the prompt never moves on.",
+          psych: "A questionnaire app asks for an age in years. A participant types 'nope'. The app's repair runs its two steps in the wrong order: the discard is attempted on a jammed stream, the reset comes too late, and the same word fails every retry.",
+          business: "An invoicing app asks for a quantity. A clerk types 'nope'. Both repair lines are in the code — discard, then reset — but in that order the discard never lands, and the app asks the same question forever.",
+          arts: "A theatre's seat-booking app asks for a row number. A patron types 'nope'. The app attempts its cleanup backwards, the bad entry survives, and the booking stalls on the same prompt."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int n = 0;",
+          "    while (!(cin >> n)) {",
+          "        cin.ignore(1000, '\\n');",
+          "        cin.clear();",
+          "        cout << \"Again: \";",
+          "    }",
+          "    cout << \"Got \" << n;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The user types nope, presses Enter, then types 3 and presses Enter. What does the program print?",
+        options: ["Again: Again: Again: ... — it never stops", "Again: Got 3", "Got 0", "Again: Got 0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: having both repair lines is enough, in any order.</b> ignore() is an input operation, and on a jammed stream it is refused — so on every pass the discard happens <em>before</em> the reset that would have allowed it, the nope survives, and the next read fails on it again. The pair only works clear-first." },
+          2: { step: 1, text: "This needs the first read to succeed — it fails on nope, which is exactly what runs the body. The body then runs both its repair lines and still repairs nothing, because the discard is attempted one line too early. Presence of the lines is not the same as a working order." },
+          3: { step: 2, text: "One prompt and out with the 0: a loop that tries once and gives up. This loop has no give-up in it — the header re-tests a read each pass, and each pass fails on the same surviving nope. The parting step is the refused ignore on the first pass: everything after it is repetition." }
+        },
+        steps: [
+          { line: 4, vars: { n: ["int", "0"], cin: ["istream", "keyboard · unread: \"nope\", then \"3\" · good"] }, out: "", note: "n starts at 0. The user will type <b>nope</b>, then <b>3</b>. Both repair lines are in this body — the trap is subtler than a missing line. Watch their order." },
+          { line: 5, vars: { n: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"nope\", then \"3\""] }, out: "", note: "The header's read fails on nope: n is handed 0, the nope stays in the buffer, and the stream jams. The body runs." },
+          { line: 6, vars: { n: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"nope\", then \"3\""] }, out: "", note: "First repair line: <code>cin.ignore(1000, '\\n')</code> tries to discard the bad entry — and is refused, because the stream is still jammed. Input operations do not run on a failed stream. The nope survives. <b>This is the parting step.</b>" },
+          { line: 7, vars: { n: ["int", "0"], cin: ["istream", "keyboard · unread: \"nope\", then \"3\" · good"] }, out: "", note: "Second repair line: <code>cin.clear()</code> resets the stream to good. It works — but it has arrived one line too late. The discard for this pass has already been refused, and the nope is still next in the buffer." },
+          { line: 8, vars: { n: ["int", "0"], cin: ["istream", "keyboard · unread: \"nope\", then \"3\" · good"] }, out: "Again: ", note: "The prompt prints. The pass repaired the stream's state and nothing else — the half of the repair that mattered was skipped by the jam." },
+          { line: 5, vars: { n: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"nope\", then \"3\""] }, out: "Again: ", note: "The header's read meets the same nope and fails again. Back in the body, ignore will be refused again — the jam from <em>this</em> failure is already in place before the body starts." },
+          { line: 8, vars: { n: ["int", "0"], cin: ["istream", "keyboard · unread: \"nope\", then \"3\" · good"] }, out: "Again: Again: ", note: "Every pass runs both lines; every pass repairs nothing. The 3 waits behind the nope forever and the 'Got' print is never reached. Swapping the two lines is the whole fix — order is not a detail in this pattern, it is the pattern." }
+        ],
+        modify: {
+          prompt: "The two repair lines are swapped, so cin.clear(); runs before cin.ignore(1000, '\\n');. The user types nope, then 3, as before. What does the program print now?",
+          code: "    int n = 0;\n    while (!(cin >> n)) {\n<mark>        cin.clear();\n        cin.ignore(1000, '\\n');</mark>\n        cout << \"Again: \";\n    }\n    cout << \"Got \" << n;",
+          options: ["Again: Got 3", "Got 3", "Again: Again: Got 3", "Again: Got 0"],
+          correct: 0,
+          explain: "Clear-first is the working order: the reset unjams the stream, the discard — now legal — throws the nope away, one prompt prints, and the header's next read takes the 3. Same two lines, same program otherwise: the order was the entire bug."
+        }
+      },
+      {
+        concept: "Loops — input validation",
+        topic: "Loops",
+        title: "Two characters is not the line",
+        goal: "<code>cin.ignore(n, '\\n')</code> discards <em>at most</em> n characters, stopping early only at the newline. A small n against a longer bad entry leaves a remainder behind — and the remainder fails the next read all by itself.",
+        stories: {
+          health: "A triage app asks for a ward number. Someone types 'abc' at the prompt. The app's cleanup discards only two characters at a time, so the leftover 'c' fails the next read too, and the app has to ask twice before a real number gets through.",
+          psych: "A reaction-time app asks for a trial count. A participant types 'abc'. The app discards the bad entry two characters per pass — not enough for a three-letter word — so one stray letter survives to fail a second read.",
+          business: "A returns desk app asks for an item count. A mistyped 'abc' arrives. The cleanup's discard limit is two characters, so the entry takes two repair passes to clear, and the customer is asked twice before '42' is accepted.",
+          arts: "A print-shop kiosk asks how many copies to make. A customer types 'abc'. The kiosk throws away only two characters per retry, so the final 'c' breaks one more read before the real count arrives."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int code = 0;",
+          "    cout << \"Code? \";",
+          "    while (!(cin >> code)) {",
+          "        cin.clear();",
+          "        cin.ignore(2, '\\n');",
+          "        cout << \"Again: \";",
+          "    }",
+          "    cout << \"Code \" << code;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The user types abc, presses Enter, then types 42 and presses Enter. What does the program print?",
+        options: ["Code? Again: Again: Code 42", "Code? Again: Code 42", "Code? Code 42", "Code? Again: Again: Again: Code 42"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 4, text: "<b>Named misconception: ignore() always throws away the whole line.</b> ignore(2, '\\n') discards at most two characters before it stops: 'a' and 'b' go, but 'c' stays — and a single letter is enough to fail the next read. The second 'Again: ' is the receipt for the leftover c. Only a count at least as long as the entry (or a plain large count like 1000) clears a line in one pass." },
+          2: { step: 2, text: "This is the output if the first read had succeeded — it fails on abc, and the failure is what runs the body. The prompts in the real output count the repair passes, and there are two of them, not zero." },
+          3: { step: 8, text: "Three prompts means three failed reads. There are only two: the abc fails once, its leftover c fails once, and the second discard removes c <em>and</em> the Enter after it — exactly two characters — leaving the buffer clean for the 42. The parting step is the second discard: count the characters it removes." }
+        },
+        steps: [
+          { line: 4, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"abc\", then \"42\" · good"] }, out: "", note: "code starts at 0. The user will type <b>abc</b>, then <b>42</b>. The repair pair is present and in the right order — the trap this time is a number: the 2 in ignore(2, '\\n')." },
+          { line: 5, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"abc\", then \"42\" · good"] }, out: "Code? ", note: "The prompt prints before the loop, once." },
+          { line: 6, vars: { code: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"abc\", then \"42\""] }, out: "Code? ", note: "The header's read fails on abc: code is handed 0, the whole entry stays in the buffer, and the stream jams. The body runs." },
+          { line: 7, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"abc\", then \"42\" · good"] }, out: "Code? ", note: "clear() resets the stream. The buffer still holds the full entry: a, b, c, and the Enter after them." },
+          { line: 8, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"c\", then \"42\" · good"] }, out: "Code? ", note: "<code>cin.ignore(2, '\\n')</code> discards <em>at most two</em> characters: 'a' and 'b' are thrown away, then the count runs out and it stops — before the newline, and before the 'c'. The buffer's next character is now the leftover c. <b>This is the parting step.</b>" },
+          { line: 9, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"c\", then \"42\" · good"] }, out: "Code? Again: ", note: "The prompt prints and the pass ends. One character of the bad entry is still in the buffer." },
+          { line: 6, vars: { code: ["int", "0"], cin: ["istream", "keyboard · FAIL · unread: \"c\", then \"42\""] }, out: "Code? Again: ", note: "The header's read meets the leftover c and fails again — one character is all a failed read needs. The body runs a second time." },
+          { line: 7, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"c\", then \"42\" · good"] }, out: "Code? Again: ", note: "clear() resets the stream again. The buffer holds just the c and its Enter, then the 42." },
+          { line: 8, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"42\" · good"] }, out: "Code? Again: ", note: "ignore(2, '\\n') discards the c and then the newline — two characters, and the newline is its stop signal anyway. This time the whole remainder goes: the buffer's next entry is the 42." },
+          { line: 9, vars: { code: ["int", "0"], cin: ["istream", "keyboard · unread: \"42\" · good"] }, out: "Code? Again: Again: ", note: "The second prompt prints. Back to the header for a third read." },
+          { line: 6, vars: { code: ["int", "42"], cin: ["istream", "keyboard · good · buffer empty"] }, out: "Code? Again: Again: ", note: "The read finally meets a number and stores 42. !(succeeded) is false: the loop ends after two repair passes — one for 'ab', one for 'c'." },
+          { line: 11, vars: { code: ["int", "42"], cin: ["istream", "keyboard · good · buffer empty"] }, out: "Code? Again: Again: Code 42", note: "The closing print runs with the value the loop held out for. A bigger discard count — the usual 1000 — would have cleared the whole entry in the first pass." }
+        ],
+        modify: {
+          prompt: "The discard line is changed to cin.ignore(1000, '\\n');. The user types abc, then 42, as before. What does the program print now?",
+          code: "    int code = 0;\n    cout << \"Code? \";\n    while (!(cin >> code)) {\n        cin.clear();\n<mark>        cin.ignore(1000, '\\n');</mark>\n        cout << \"Again: \";\n    }\n    cout << \"Code \" << code;",
+          options: ["Code? Again: Code 42", "Code? Again: Again: Code 42", "Code? Code 42", "Code? Again: Code 0"],
+          correct: 0,
+          explain: "With a count far longer than any entry, the first discard runs to the newline: the whole abc and its Enter go in one pass. One failure, one prompt, and the next read takes the 42. That is why the idiom uses a big number — 1000 is not magic, it is just 'more than a line can hold'."
+        }
+      },
+      {
+        concept: "Loops — input validation",
+        topic: "Loops",
+        title: "Accepted on the first ask",
+        goal: "A validation loop is a <b>while</b> loop: its test — the read itself — runs before the body. When the first entry is already valid, the body never runs at all: no clear, no ignore, no second prompt. The repair machinery exists only for entries that fail.",
+        stories: {
+          health: "A physiotherapy clinic's app asks how many sessions to book. The patient types 4 straight away — a clean, valid entry — and the app should simply take it, with no error messages about an error that never happened.",
+          psych: "A study-booking app asks how many lab sessions a participant wants. The participant types 4 at the first prompt. The app accepts it on the spot; its error-recovery code never wakes up.",
+          business: "A training provider's booking app asks how many seats a company wants. The office manager types 4, a valid number, first try. The booking goes through immediately — the retry machinery stays unused.",
+          arts: "A theatre box-office app asks how many seats to reserve. The patron types 4. It is a number, it is accepted, and the app moves on without a single complaint."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int seats = 0;",
+          "    cout << \"Seats? \";",
+          "    while (!(cin >> seats)) {",
+          "        cin.clear();",
+          "        cin.ignore(1000, '\\n');",
+          "        cout << \"Numbers only. Seats? \";",
+          "    }",
+          "    cout << \"Booked \" << seats;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The user types 4 and presses Enter. What does the program print?",
+        options: ["Seats? Booked 4", "Seats? Numbers only. Seats? Booked 4", "Seats? Booked 0", "Seats? Numbers only. Seats? Booked 0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: a validation loop's body always runs at least once.</b> That is do-while thinking. This test is a read, checked before the body: the read takes the 4 and succeeds, !(succeeded) is false, and the body — clear, ignore, second prompt and all — is skipped whole. The 'Numbers only' prompt only ever prints after a failure, and there was none." },
+          2: { step: 2, text: "This needs the read to leave seats at its starting 0 — a failed or refused read. The buffer offered a clean number and the extraction took it: seats holds 4 from the header's test onwards. A successful read is the normal case, not the exception." },
+          3: { step: 2, text: "Both halves wrong at once: a repair pass that never happened, and a 0 that was overwritten by the successful read before the loop even decided anything. The parting step is the header itself: one read, success, no body." }
+        },
+        steps: [
+          { line: 4, vars: { seats: ["int", "0"], cin: ["istream", "keyboard · unread: \"4\" · good"] }, out: "", note: "seats starts at 0. The user will type just one entry: <b>4</b>. The full repair machinery is in the body — the question is whether any of it runs." },
+          { line: 5, vars: { seats: ["int", "0"], cin: ["istream", "keyboard · unread: \"4\" · good"] }, out: "Seats? ", note: "The prompt prints. Now the header's test — which is a read — runs." },
+          { line: 6, vars: { seats: ["int", "4"], cin: ["istream", "keyboard · good · buffer empty"] }, out: "Seats? ", note: "The read takes the 4 and succeeds: seats becomes 4. !(succeeded) is false, so the loop body is skipped entirely — no clear, no ignore, no second prompt. <b>This is the parting step:</b> a while loop can run zero times." },
+          { line: 11, vars: { seats: ["int", "4"], cin: ["istream", "keyboard · good · buffer empty"] }, out: "Seats? Booked 4", note: "Control lands on the print after the loop, carrying the value from the one and only read." },
+          { line: 12, vars: { seats: ["int", "4"], cin: ["istream", "keyboard · good · buffer empty"] }, out: "Seats? Booked 4", note: "The program ends. Validation loops are invisible when the input behaves: their whole cost, and their whole value, shows only on a bad entry." }
+        ],
+        modify: {
+          prompt: "Now the user types four (the word), presses Enter, then types 4 and presses Enter. What does the program print?",
+          code: "    int seats = 0;\n    cout << \"Seats? \";\n<mark>    while (!(cin >> seats)) {</mark>\n        cin.clear();\n        cin.ignore(1000, '\\n');\n        cout << \"Numbers only. Seats? \";\n    }\n    cout << \"Booked \" << seats;",
+          options: ["Seats? Numbers only. Seats? Booked 4", "Seats? Booked 4", "Seats? Numbers only. Seats? Booked 0", "Seats? Booked 0"],
+          correct: 0,
+          explain: "The word 'four' fails the read exactly as 'abc' did in the earlier exercises of this group: jam, clear, ignore, second prompt — one repair pass — and then the 4 succeeds. The body runs precisely when a read fails: zero times for good input, once per bad entry."
+        }
       }
 
     ];
@@ -13517,7 +13881,8 @@ int main() {
       { name: "Decisions — ternary conditional", list: [137, 138, 139, 140, 141, 142] },
       { name: "Loops — do-while", list: [143, 144, 145, 146, 147, 148] },
       { name: "Vectors — range-based for", list: [149, 150, 151, 152, 153, 154] },
-      { name: "Types — enum and enum class", list: [155, 156, 157, 158, 159, 160] }
+      { name: "Types — enum and enum class", list: [155, 156, 157, 158, 159, 160] },
+      { name: "Loops — input validation", list: [161, 162, 163, 164, 165, 166] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -25023,8 +25388,9 @@ int main() {
       $("perr-mode").hidden = mode !== "perr";
       $("owncode-mode").hidden = mode !== "owncode";
       $("spot-mode").hidden = mode !== "spot";
+      $("pinv-mode").hidden = mode !== "pinv";
       $("make-mode").hidden = mode !== "make";
-      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","make"].forEach(function(m){
+      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","make"].forEach(function(m){
         var b = $("mode-" + m);
         b.setAttribute("aria-selected", mode === m ? "true" : "false");
         b.setAttribute("aria-pressed", mode === m ? "true" : "false");
@@ -25041,6 +25407,7 @@ int main() {
       if (mode === "perr") renderPerr();
       if (mode === "owncode") renderOwn();
       if (mode === "spot") renderSpot();
+      if (mode === "pinv") renderPinv();
       if (mode === "make") renderMake();
       if (typeof renderRoute === "function") { routeLastSig = ""; renderRoute(); }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -25057,12 +25424,13 @@ int main() {
     $("mode-perr").addEventListener("click", function () { setMode("perr"); });
     $("mode-owncode").addEventListener("click", function () { setMode("owncode"); });
     $("mode-spot").addEventListener("click", function () { setMode("spot"); });
+    $("mode-pinv").addEventListener("click", function () { setMode("pinv"); });
     $("mode-make").addEventListener("click", function () { setMode("make"); });
 
 
     /* ---------------- Mode tabs: arrow-key navigation ---------------- */
     (function(){
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","make"];
       var tablist = document.getElementById("mode-tablist");
       if (tablist) tablist.addEventListener("keydown", function(e){
         if (!(e.target.classList && e.target.classList.contains("mode-btn"))) return;
@@ -25083,12 +25451,12 @@ int main() {
        and the tab bar is untouched. */
     var MODE_NAMES = {
       bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", make: "Make"
+      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", make: "Make"
     };
     var drawerIsOpen = false;
     var drawerHideTimer = null;
     function currentModeKey() {
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","make"];
       for (var i = 0; i < order.length; i++) {
         var b = $("mode-" + order[i]);
         if (b && b.getAttribute("aria-selected") === "true") return order[i];
@@ -25106,6 +25474,7 @@ int main() {
         if (mode === "match" && typeof matchDoneCount === "function") return matchDoneCount() + " / " + MATCH_ROUNDS.length;
         if (mode === "perr" && typeof perrDoneCount === "function") return perrDoneCount() + " / " + PERR_ROUNDS.length;
         if (mode === "spot" && typeof spotDoneCount === "function") return spotDoneCount() + " / " + SPOT_ROUNDS.length;
+        if (mode === "pinv" && typeof pinvDoneCount === "function") return pinvDoneCount() + " / " + PINV_ROUNDS.length;
         if (mode === "make" && typeof makeDoneCount === "function") return makeDoneCount() + " / " + MAKE_PROMPTS.length;
       } catch (e) {}
       return "";
@@ -25293,7 +25662,7 @@ int main() {
        tfHydrate path applies it field by field (unknown fields are ignored
        by that hydration and dropped by the next tfCollect save; missing
        optional sections default the same way an older save's would). */
-    var TF_PROGRESS_ARRAY_KEYS = ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "make", "authoredExercises", "instructorExercises", "assignments"];
+    var TF_PROGRESS_ARRAY_KEYS = ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make", "authoredExercises", "instructorExercises", "assignments"];
     /* Account-ready schema marker (2026-11-29): every progress object
        tfCollect() produces — the local save and the exported file alike —
        carries `schema` naming the format and its version, so a future
@@ -25301,7 +25670,7 @@ int main() {
        marker is strictly additive: older saves and files without it
        still validate, load, and merge exactly as before. */
     var TF_PROGRESS_SCHEMA = "tracefirst-progress/1";
-    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes"];
+    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes"];
     function tfIsPlainObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
     function tfCloneJson(x) { return JSON.parse(JSON.stringify(x)); }
     function tfValidateProgressFile(d) {
@@ -25309,7 +25678,7 @@ int main() {
       if (d.v !== 1) return false;
       if (d.schema !== undefined && typeof d.schema !== "string") return false;
       if (!Array.isArray(d.tracer)) return false;
-      var arrayKeys = ["gym", "refactor", "bridge", "order", "match", "perr", "spot", "make", "authoredExercises", "instructorExercises", "assignments"];
+      var arrayKeys = ["gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make", "authoredExercises", "instructorExercises", "assignments"];
       for (var i = 0; i < arrayKeys.length; i++) {
         if (d[arrayKeys[i]] !== undefined && !Array.isArray(d[arrayKeys[i]])) return false;
       }
@@ -25439,7 +25808,7 @@ int main() {
       out.schema = TF_PROGRESS_SCHEMA;
       // Indexed activity lists: keep the current record per item; take the
       // file's item only where the current progress has nothing there.
-      ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "make"].forEach(function (k) {
+      ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make"].forEach(function (k) {
         if (imp[k] !== undefined) out[k] = tfMergeListSection(k, cur[k], imp[k]);
       });
       // Free-standing collections: keep everything current, add file items
@@ -25811,6 +26180,8 @@ int main() {
       var __preDigestExit = (typeof exitDigestHtml === "function") ? exitDigestHtml() : "";
       var __preDigestPre = (typeof preDigestHtml === "function") ? preDigestHtml() : "";
       if (__preDigestExit || __preDigestPre) html = __preDigestExit + __preDigestPre + html;
+      try { window.__tfHandout = buildDigestHandoutData(parsed, nums); } catch (e) { window.__tfHandout = null; }
+      html += '<div class="journal-actions" style="margin-top:16px;"><button class="btn ghost" type="button" id="digest-handout-btn">Print the weekly handout</button><span class="assign-note">One page for the next lecture: the traps that fired, the muddiest lines, and discussion prompts.</span></div>';
       resultBox.innerHTML = html;
       // Store plain text for copy + wire button
       resultBox._cardsText = cardsText;
@@ -25838,14 +26209,119 @@ int main() {
           } catch (e) { done(false); }
         }
       });
+      var handoutBtn = $("digest-handout-btn");
+      if (handoutBtn) handoutBtn.addEventListener("click", function () { printDigestHandout(); });
       announce("Digest built from " + parsed.journalCount + " journals.");
     });
     var clearBtn = $("clear-digest-btn");
     if (clearBtn) clearBtn.addEventListener("click", function(){
       $("digest-input").value = ""; $("digest-result").innerHTML = ""; $("digest-count").textContent = "";
       window.__tfCardsText = "";
+      window.__tfHandout = null;
       if (filesInput) filesInput.value = ""; digestFileTexts = [];
     });
+
+/* ---------------- Weekly digest handout (print) ----------------
+       The digest above gains a one-page printable handout for the
+       next lecture: headline confident-wrong rate, the misconception
+       families that fired (the digest's traps), the most-missed
+       exercises, the muddiest lines, and discussion prompts built
+       from the class's own wrong predictions and parting lines.
+       Rendered on demand into #digest-handout and printed through
+       the print stylesheet (body.dg-printing), the same mechanism
+       as the per-exercise student worksheet — nothing is uploaded
+       and nothing leaves this browser. */
+    function buildDigestHandoutData(parsed, nums) {
+      try {
+        var totAtt = 0, totWrong = 0, totCw = 0, totUw = 0;
+        nums.forEach(function (n) { var a = parsed.agg[n]; totAtt += a.attempts; totWrong += a.wrong; totCw += a.cw; totUw += a.uw; });
+        var missed = nums.filter(function (n) { return parsed.agg[n].wrong > 0; }).sort(function (a, b) {
+          var d = parsed.agg[b].wrong - parsed.agg[a].wrong; return d !== 0 ? d : a - b;
+        }).slice(0, 3).map(function (n) {
+          var a = parsed.agg[n]; var ex = EXERCISES[n - 1] || null;
+          return { num: n, title: a.title || (ex ? ex.title : ""), attempts: a.attempts, wrong: a.wrong,
+            topPred: mostCommon(a.wrongPred) || "—", actual: ex ? ex.options[ex.correct] : "—",
+            parting: mostCommon(a.parting) || "" };
+        });
+        var famMap = {};
+        nums.forEach(function (n) {
+          var a = parsed.agg[n]; var ex = EXERCISES[n - 1] || null; if (!ex) return;
+          Object.keys(a.wrongPred || {}).forEach(function (pred) {
+            var cnt = a.wrongPred[pred] || 0; if (!cnt) return;
+            var oi = ex.options.indexOf(pred); if (oi < 0 || oi === ex.correct) return;
+            var dg = ex.diagnoses && ex.diagnoses[oi]; if (!dg || !dg.text) return;
+            var fu = null; try { fu = followFor(ex, String(dg.text).replace(/<[^>]+>/g, "")); } catch (e) {}
+            if (fu && fu.fam && fu.fam.label) {
+              if (!famMap[fu.fam.label]) famMap[fu.fam.label] = { count: 0, exs: {} };
+              famMap[fu.fam.label].count += cnt; famMap[fu.fam.label].exs[n] = true;
+            }
+          });
+        });
+        var traps = Object.keys(famMap).map(function (k) {
+          return { label: k, count: famMap[k].count, exs: Object.keys(famMap[k].exs).map(function (x) { return parseInt(x, 10); }).sort(function (a, b) { return a - b; }) };
+        }).sort(function (a, b) { return b.count - a.count || (a.label < b.label ? -1 : 1); }).slice(0, 5);
+        var mudRows = [];
+        nums.forEach(function (n) {
+          var a = parsed.agg[n];
+          Object.keys(a.muddy || {}).forEach(function (k) {
+            var p = k.split("|");
+            mudRows.push({ num: n, line: p[0], text: p.slice(1).join("|"), count: a.muddy[k] || 0 });
+          });
+        });
+        var muddy = mudRows.sort(function (a, b) { return b.count - a.count || a.num - b.num; }).slice(0, 3);
+        return { journals: parsed.journalCount, attempts: totAtt, wrong: totWrong, cw: totCw, uw: totUw,
+          cwPct: totWrong > 0 ? Math.round(100 * totCw / totWrong) : 0,
+          missed: missed, traps: traps, muddy: muddy,
+          dateStr: new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) };
+      } catch (e) { return null; }
+    }
+    function renderDigestHandout(d) {
+      var h = '<div class="dg-page">';
+      h += '<div class="dg-kicker">TraceFirst · Instructor handout</div>';
+      h += '<div class="dg-title">Weekly digest — for the next lecture</div>';
+      h += '<div class="dg-meta">' + esc(d.dateStr) + ' · Built from ' + d.journals + ' student journal' + (d.journals === 1 ? '' : 's') + ' · ' + d.attempts + ' predictions with a verdict, ' + d.wrong + ' wrong.</div>';
+      h += '<div class="dg-sec"><h3>The headline</h3>';
+      h += '<p style="margin:0;">Confidently wrong: <strong>' + d.cw + ' of ' + d.wrong + ' wrong predictions (' + d.cwPct + '%)</strong> were marked “Sure” — the models to surface first, because the class does not know it holds them.</p></div>';
+      if (d.traps.length) {
+        h += '<div class="dg-sec"><h3>Traps that fired</h3><ul>' + d.traps.map(function (t) {
+          return '<li><strong>' + esc(t.label) + '</strong> — ' + t.count + ' wrong prediction' + (t.count === 1 ? '' : 's') + ' (Exercise' + (t.exs.length === 1 ? ' ' : 's ') + t.exs.join(', ') + ')</li>';
+        }).join('') + '</ul></div>';
+      }
+      if (d.missed.length) {
+        h += '<div class="dg-sec"><h3>Most missed</h3><ul>' + d.missed.map(function (m) {
+          return '<li><strong>Exercise ' + m.num + (m.title ? ' — ' + esc(m.title) : '') + ':</strong> missed ' + m.wrong + ' of ' + m.attempts + '. Most common prediction: <span class="dg-mono">' + esc(m.topPred) + '</span>. The program actually prints: <span class="dg-mono">' + esc(m.actual) + '</span>.</li>';
+        }).join('') + '</ul></div>';
+      }
+      if (d.muddy.length) {
+        h += '<div class="dg-sec"><h3>Muddiest lines</h3><ul>' + d.muddy.map(function (m) {
+          var t = EXERCISES[m.num - 1] ? EXERCISES[m.num - 1].title : '';
+          return '<li><strong>Exercise ' + m.num + (t ? ' — ' + esc(t) : '') + ', Line ' + esc(m.line) + ':</strong> <span class="dg-mono">' + esc(m.text) + '</span> — flagged ' + m.count + ' time' + (m.count === 1 ? '' : 's') + '.</li>';
+        }).join('') + '</ul></div>';
+      }
+      h += '<div class="dg-sec"><h3>Discussion prompts for the next lecture</h3>';
+      if (d.missed.length) {
+        d.missed.forEach(function (m) {
+          h += '<p class="dg-prompt"><strong>Exercise ' + m.num + '.</strong> Put the program up and ask: who predicted <span class="dg-mono">' + esc(m.topPred) + '</span>, and what made it tempting? Then find the exact line where that story parts from the machine' + (m.parting ? ' — the class\'s own most common parting line was <span class="dg-mono">' + esc(m.parting) + '</span>' : '') + '.</p>';
+        });
+        h += '<p class="dg-prompt"><strong>Close.</strong> Before the next set: which of these traps will you check for first, and what will you look at to check it?</p>';
+      } else {
+        h += '<p class="dg-prompt">No wrong predictions in these journals, so no prompts are needed. Consider raising the difficulty: assign-by-trap picks the exercises whose traps this class has not met yet.</p>';
+      }
+      h += '</div>';
+      h += '<p class="dg-foot">Built on this device from the journals pasted into the instructor digest. Nothing was uploaded, and no student record leaves this browser.</p>';
+      h += '</div>';
+      return h;
+    }
+    function printDigestHandout() {
+      var data = window.__tfHandout;
+      var box = $("digest-handout");
+      if (!data || !box) { announce("Build the digest first — the handout is rendered from it."); return; }
+      box.innerHTML = renderDigestHandout(data);
+      document.body.classList.add("dg-printing");
+      announce("Printing the weekly digest handout.");
+      window.print();
+    }
+    window.addEventListener("afterprint", function () { document.body.classList.remove("dg-printing"); });
 
     /* ---------------- Instructor assignments (TFA1:) ----------------
        Additive, same-device workflow inside Session & instructor tools.
@@ -29624,6 +30100,122 @@ int main() {
     var spotState = { current: 0, rounds: SPOT_ROUNDS.map(function () { return spotFreshRound(); }) };
     function spotDoneCount() { return spotState.rounds.filter(function (r) { return r && r.done; }).length; }
 
+var PINV_ROUNDS = [
+      { concept: "Loops · the stopping read", title: "Thirteen and no more",
+        task: "This program adds numbers until a read fails. It printed the target output below. Which input produces exactly that output?",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int value = 0;", "    int total = 0;", "    while (cin >> value) {", "        total += value;", "    }", "    cout << \"Total \" << total;", "    return 0;", "}"],
+        target: "Total 13",
+        opts: ["4 9 x 100", "4 9 100", "20 x 13", "1 2 3"],
+        correct: 0,
+        fb: {
+          1: "That input never hits a non-number, so every value is added: 4 + 9 + 100 = 113, and the program prints 'Total 113'. The target needs the adding to stop before the 100.",
+          2: "The x stops the adding after just the 20 — the 13 behind it is never read. That input prints 'Total 20'.",
+          3: "All three numbers are added before the input runs out: 1 + 2 + 3 = 6. That input prints 'Total 6' — the adding stopped because the input ended, not because it reached 13."
+        },
+        explain: "Read the target backwards: the total is a sum that stopped early. 4 + 9 reaches 13, so something must stop the loop before the 100 is added — the letter x, which fails the read and ends the adding. An input with no stopper adds everything it is given." },
+      { concept: "Loops — input validation", title: "One repair pass",
+        task: "This validation loop printed the target output below — note the single 'Numbers only' prompt in it. Which input produces exactly that output?",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int age = 0;", "    cout << \"Age? \";", "    while (!(cin >> age)) {", "        cin.clear();", "        cin.ignore(1000, '\\n');", "        cout << \"Numbers only. Age? \";", "    }", "    cout << \"Age is \" << age;", "    return 0;", "}"],
+        target: "Age? Numbers only. Age? Age is 25",
+        opts: ["abc\n25\n", "25\n", "abc\nxyz\n25\n", "25\nabc\n"],
+        correct: 0,
+        fb: {
+          1: "That input is accepted on the first read: no failure, no repair pass, no second prompt. It prints 'Age? Age is 25' — the target's 'Numbers only' prompt never appears.",
+          2: "Two bad entries cost two repair passes, so the prompt prints twice: 'Age? Numbers only. Age? Numbers only. Age? Age is 25'. The target has exactly one repair pass in it.",
+          3: "The first read takes the 25 and succeeds; the loop is over before the abc is ever looked at. That input prints 'Age? Age is 25'."
+        },
+        explain: "The target output is a fingerprint: one 'Numbers only' prompt means exactly one failed read, repaired once. So the input must fail once and then succeed — a bad entry first, then the 25. Zero failures print no prompt; two failures print it twice." },
+      { concept: "Branching · band boundaries", title: "The B band",
+        task: "This program reads one score and prints a letter grade. It printed the target output below. Which input produces exactly that output?",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int score = 0;", "    cin >> score;", "    if (score >= 90) {", "        cout << \"A\";", "    } else if (score >= 80) {", "        cout << \"B\";", "    } else if (score >= 70) {", "        cout << \"C\";", "    } else {", "        cout << \"F\";", "    }", "    return 0;", "}"],
+        target: "B",
+        opts: ["85", "90", "79", "105"],
+        correct: 0,
+        fb: {
+          1: "90 passes the first test — score >= 90 — so that input prints 'A'. The B band ends at 89.",
+          2: "79 fails the 90 test and the 80 test, then passes score >= 70: that input prints 'C'.",
+          3: "The chain has no ceiling check: anything from 90 upward prints 'A', and 105 is no exception."
+        },
+        explain: "Work backwards from the letter: 'B' is printed by exactly one branch, the one reached when score >= 90 has failed and score >= 80 holds. Any score from 80 to 89 lands there — of the choices, only 85 is in the band." },
+      { concept: "Loops · sentinel values", title: "The sentinel is not a value",
+        task: "This program adds numbers until it reads -1, then prints the sum. It printed the target output below. Which input produces exactly that output?",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int n = 0;", "    int total = 0;", "    cin >> n;", "    while (n != -1) {", "        total += n;", "        cin >> n;", "    }", "    cout << \"Sum \" << total;", "    return 0;", "}"],
+        target: "Sum 30",
+        opts: ["10 20 -1 50", "10 20 50 -1", "-1", "5 10 20 -1"],
+        correct: 0,
+        fb: {
+          1: "Nothing stops the adding until the -1 at the very end, so all three numbers count: 10 + 20 + 50 = 80. That input prints 'Sum 80'.",
+          2: "The first read is already the sentinel: the loop body never runs and the total stays 0. That input prints 'Sum 0'.",
+          3: "Every value before the -1 is added: 5 + 10 + 20 = 35 — five too many. That input prints 'Sum 35'."
+        },
+        explain: "The -1 is a full stop, not a value: everything before it is added, everything after it is invisible to the program. 10 + 20 makes 30, so the sentinel must arrive third — before the 50 can join the sum." },
+      { concept: "Loops · counted passes", title: "Count the stars",
+        task: "This program reads one number and prints stars. It printed the target output below. Which input produces exactly that output?",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int n = 0;", "    cin >> n;", "    for (int i = 0; i < n; i++) {", "        cout << \"*\";", "    }", "    return 0;", "}"],
+        target: "****",
+        opts: ["4", "3", "5", "0"],
+        correct: 0,
+        fb: {
+          1: "The loop passes once per value of i below n: with 3 it prints three stars, '***'.",
+          2: "Five passes, five stars: '*****' — one star too many.",
+          3: "With n = 0 the test i < 0 fails at once and the body never runs: that input prints nothing at all."
+        },
+        explain: "The output has no spaces and no newline: one star per pass, nothing else. Count the stars — four — and the input is the number that makes the loop pass exactly four times." },
+      { concept: "Variables · two reads, one product", title: "The pair that makes 24",
+        task: "This program reads two numbers and prints their product. It printed the target output below. Which input produces exactly that output?",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int a = 0;", "    int b = 0;", "    cin >> a;", "    cin >> b;", "    cout << a * b;", "    return 0;", "}"],
+        target: "24",
+        opts: ["6 4", "8 2", "12 3", "24 0"],
+        correct: 0,
+        fb: {
+          1: "8 × 2 = 16, not 24. That input prints '16'.",
+          2: "12 × 3 = 36, not 24. That input prints '36'.",
+          3: "Anything times 0 is 0: that input prints '0'. The 24 in it is a value being read, not the product coming out."
+        },
+        explain: "Two boxes, one product: the pair must multiply to 24. Of the choices, only 6 and 4 do — the last option is the trap of matching the target's digits instead of its arithmetic." },
+      { concept: "Console Input · word by word", title: "The second word",
+        task: "This program reads two words and prints one of them. It printed the target output below. Which input produces exactly that output?",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    string first = \"\";", "    string second = \"\";", "    cin >> first;", "    cin >> second;", "    cout << second;", "    return 0;", "}"],
+        target: "blue",
+        opts: ["red blue", "blue red", "blue", "red green blue"],
+        correct: 0,
+        fb: {
+          1: "The reads take the words in order, so second holds 'red' — the target word arrived one read too early. That input prints 'red'.",
+          2: "There is no second word: the second read fails at the end of the input, second keeps its starting value — the empty string — and that input prints nothing at all.",
+          3: "The second read takes 'green'; the 'blue' is still waiting in the buffer, unread, when the program ends. That input prints 'green'."
+        },
+        explain: "operator>> reads one whitespace-separated word per read, strictly in order, and the program prints the second box. So the target word has to be the second word typed — what comes first is read into a box that is never printed, and anything after the second word is never read at all." },
+      { concept: "Console Input · the failed read", title: "The jam, backwards",
+        task: "This program reads two numbers and prints both boxes. It printed the target output below. Which input produces exactly that output?",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int code = 1;", "    int qty = 2;", "    cin >> code;", "    cin >> qty;", "    cout << code << \" \" << qty;", "    return 0;", "}"],
+        target: "5 0",
+        opts: ["5 xyz", "xyz 5", "7 xyz", "5 9"],
+        correct: 0,
+        fb: {
+          1: "The first read fails on xyz: code is handed 0, the stream jams, and the second read is refused, leaving qty at its starting 2. That input prints '0 2' — both halves of the target, wrong.",
+          2: "Close, but the first box differs: code takes the 7, and then the failed second read hands qty a 0. That input prints '7 0'.",
+          3: "Both reads succeed there: nothing jams, and the program prints the pair as typed, '5 9'."
+        },
+        explain: "Read the target as a story: qty printed 0 although it started at 2 — only a failed read hands a box a 0 — while code printed a healthy 5. So the first entry must be a number that lands in code, and the second entry must be the one that fails." },
+      { concept: "Loops · threshold counting", title: "Two big ones",
+        task: "This program reads numbers until it reads 0, counting how many were greater than 10. It printed the target output below. Which input produces exactly that output?",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int n = 0;", "    int count = 0;", "    cin >> n;", "    while (n != 0) {", "        if (n > 10) {", "            count++;", "        }", "        cin >> n;", "    }", "    cout << \"Big: \" << count;", "    return 0;", "}"],
+        target: "Big: 2",
+        opts: ["5 20 3 30 0", "20 30 40 0", "5 3 0", "11 0 99"],
+        correct: 0,
+        fb: {
+          1: "All three of 20, 30 and 40 clear the bar before the 0 arrives, so that input prints 'Big: 3'.",
+          2: "Neither 5 nor 3 is greater than 10, so the count never moves: that input prints 'Big: 0'.",
+          3: "The 11 counts, but then the 0 stops the loop — the 99 behind it is never read. That input prints 'Big: 1'."
+        },
+        explain: "Two filters run at once: only values above 10 count, and the 0 ends the reading. The winning input parks exactly two big values before its 0 — no more, and nothing big hiding behind the stopper." }
+    ];
+    function pinvFreshRound() {
+      return { sel: -1, checks: 0, done: false, perfect: false, msg: "", msgKind: "info", fb: "" };
+    }
+    var pinvState = { current: 0, rounds: PINV_ROUNDS.map(function () { return pinvFreshRound(); }) };
+    function pinvDoneCount() { return pinvState.rounds.filter(function (r) { return r && r.done; }).length; }
+
 
     var TF_KEY = "tracefirst-progress-v1";
     var catalogueImports = [];
@@ -29672,7 +30264,7 @@ int main() {
       return out;
     }
     function tfCollect() {
-      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
+      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
         lastTracer: (typeof tfLastTracer === "number" ? tfLastTracer : -1),
         testOut: (typeof testOut !== "undefined" && testOut)
           ? { passed: !!testOut.passed, score: (typeof testOut.score === "number" ? testOut.score : 0), via: (Array.isArray(testOut.via) ? testOut.via.slice() : [false, false, false]) }
@@ -29756,6 +30348,13 @@ int main() {
       try {
         spotState.rounds.forEach(function (r) {
           data.spot.push(r && r.done ? { done: true, perfect: r.perfect === true } : null);
+        });
+      } catch (e) {}
+      // Predict the input: completed rounds only (additive field,
+      // sibling to spot; older saves simply lack it).
+      try {
+        pinvState.rounds.forEach(function (r) {
+          data.pinv.push(r && r.done ? { done: true, perfect: r.perfect === true } : null);
         });
       } catch (e) {}
       try {
@@ -30021,6 +30620,19 @@ int main() {
             r.done = true;
             r.perfect = sv.perfect === true;
             spotState.rounds[i] = r;
+          });
+        }
+      } catch (e) {}
+      // Predict the input: completed rounds only (additive field;
+      // absent in older saves, which then start every round fresh).
+      try {
+        if (Array.isArray(d.pinv)) {
+          d.pinv.forEach(function (sv, i) {
+            if (!sv || !PINV_ROUNDS[i] || !sv.done) return;
+            var r = pinvFreshRound();
+            r.done = true;
+            r.perfect = sv.perfect === true;
+            pinvState.rounds[i] = r;
           });
         }
       } catch (e) {}
@@ -32713,6 +33325,126 @@ int main() {
       if (nx) nx.addEventListener('click', function () { spotState.current++; renderSpot(); });
       spotSetMsg(r);
     }
+function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
+    function pinvRt() { return pinvState.rounds[pinvState.current]; }
+    function pinvSetMsg(r) {
+      var m = $('pinv-msg'); if (!m) return;
+      if (r.msg) { m.className = 'make-msg show ' + (r.msgKind || 'info'); m.innerHTML = r.msg; }
+    }
+    function pinvInputLabel(raw) {
+      return esc(String(raw).replace(/\n/g, ' ⏎ ')).replace(/ /g, '&nbsp;');
+    }
+    function renderPinvNav() {
+      var box = $('pinvnav'); if (!box) return;
+      box.innerHTML = '';
+      PINV_ROUNDS.forEach(function (rd, i) {
+        var r = pinvState.rounds[i];
+        var st = r.done ? (r.perfect ? 'complete · input found first try' : 'complete') : 'not started';
+        var b = document.createElement('button');
+        b.className = 'ex-btn ex-row'; b.type = 'button';
+        b.setAttribute('aria-current', pinvState.current === i ? 'true' : 'false');
+        b.setAttribute('aria-label', 'Round ' + (i + 1) + ': ' + rd.title + ' (' + st + ')');
+        b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="ex-row-title">' + esc(rd.title) + ' · ' + esc(rd.concept) + '</span><span class="status' + (r.done ? ' good' : '') + '">' + esc(st) + '</span>';
+        b.addEventListener('click', function () { pinvState.current = i; renderPinv(); });
+        box.appendChild(b);
+      });
+      var sb = $('pinv-scorebar');
+      if (sb) {
+        var doneN = pinvDoneCount();
+        var perfN = pinvState.rounds.filter(function (r) { return r && r.done && r.perfect; }).length;
+        sb.innerHTML = '<span class="metric"><strong>' + doneN + ' / ' + PINV_ROUNDS.length + '</strong> <span>rounds complete</span></span>' +
+          '<span class="metric"><strong>' + perfN + ' / ' + doneN + '</strong> <span>solved perfectly first try</span></span>';
+      }
+    }
+    function renderPinv() {
+      var panel = $('pinv-mode'); if (!panel) return;
+      var d = pinvRoundDef();
+      renderPinvNav();
+      $('pinv-tag').textContent = 'Round ' + (pinvState.current + 1) + ' of ' + PINV_ROUNDS.length + ' · ' + d.concept;
+      $('pinv-title').textContent = d.title;
+      $('pinv-task').textContent = d.task;
+      renderPinvBody();
+    }
+    function renderPinvBody() {
+      var body = $('pinv-body'); if (!body) return;
+      var d = pinvRoundDef(), r = pinvRt();
+      if (r.done && r.sel < 0) {
+        body.innerHTML =
+          '<p class="otl-stage-tag">Round complete</p>' +
+          '<div class="otl-verdict good" style="margin-top:10px;">' +
+          '<strong>You found the input that forces the target output' + (r.perfect ? ', on the first check' : '') + '.</strong>' +
+          '<p>' + d.explain + '</p></div>' +
+          '<div class="lockrow" style="margin-top:14px;">' +
+          '<button class="btn ghost" type="button" id="pinv-again">Do this round again</button>' +
+          (pinvState.current < PINV_ROUNDS.length - 1 ? '<button class="btn" type="button" id="pinv-next">Next round →</button>' : '') +
+          '</div>';
+        var again = $('pinv-again');
+        if (again) again.addEventListener('click', function () {
+          var keep = { done: r.done, perfect: r.perfect };
+          pinvState.rounds[pinvState.current] = pinvFreshRound();
+          pinvState.rounds[pinvState.current].done = keep.done;
+          pinvState.rounds[pinvState.current].perfect = keep.perfect;
+          pinvRt().msg = 'Round reset. Your earlier completion stays recorded until you finish the round again.';
+          pinvRt().msgKind = 'info';
+          renderPinv();
+          announce('Round ' + (pinvState.current + 1) + ' reset.');
+        });
+        var next = $('pinv-next');
+        if (next) next.addEventListener('click', function () { pinvState.current++; renderPinv(); });
+        pinvSetMsg(r);
+        return;
+      }
+      var html = '<p class="otl-stage-tag">The program</p>';
+      html += '<div class="codebox" style="margin-top:8px;"><div class="codehead"><span>program.cpp</span><span>C++</span></div><div style="padding:10px 0;">' + orderCodeHtml(d.code, -1) + '</div></div>';
+      html += '<p class="otl-stage-tag" style="margin-top:16px;">Target output — the program must print exactly this</p>';
+      html += '<div class="codebox" style="margin-top:8px;"><div class="codehead"><span>output</span><span>exact</span></div><div style="padding:10px 12px;font-family:\'IBM Plex Mono\',monospace;white-space:pre-wrap;">' + esc(d.target) + '</div></div>';
+      html += '<div class="match-row" style="margin-top:12px;">' +
+        '<label class="match-sel-label" for="pinv-sel">The user types (⏎ marks the Enter key)</label>' +
+        '<select class="digest-textarea match-sel" id="pinv-sel" style="min-height:0;padding:9px 11px;font-family:\'IBM Plex Mono\',monospace;font-size:.9rem;margin-top:6px;width:100%;">' +
+        '<option value="-1">Choose the input…</option>' +
+        d.opts.map(function (o, oi) { return '<option value="' + oi + '"' + (r.sel === oi ? ' selected' : '') + '>' + pinvInputLabel(o) + '</option>'; }).join('') +
+        '</select>' + (r.fb ? '<p class="match-fb ' + (r.sel === d.correct ? 'good' : 'bad') + '" style="margin-top:6px;">' + r.fb + '</p>' : '') + '</div>';
+      html += '<div class="lockrow" style="margin-top:16px;"><button class="btn" type="button" id="pinv-check">Check my input</button>' +
+        (pinvState.current < PINV_ROUNDS.length - 1 ? '<button class="btn ghost" type="button" id="pinv-next2">Next round →</button>' : '') + '</div>';
+      if (r.done) {
+        html += '<div class="otl-verdict good" style="margin-top:12px;"><strong>Input found.</strong><p>' + d.explain + '</p></div>';
+      }
+      body.innerHTML = html;
+      var sel = $('pinv-sel');
+      if (sel) sel.addEventListener('change', function () {
+        var v = parseInt(sel.value, 10);
+        r.sel = isNaN(v) ? -1 : v;
+        r.fb = '';
+        renderPinvBody();
+      });
+      var chk = $('pinv-check');
+      if (chk) chk.addEventListener('click', function () {
+        if (r.sel < 0) {
+          r.msg = 'Choose an input first — the one whose run prints exactly the target output.';
+          r.msgKind = 'info';
+          renderPinvBody(); pinvSetMsg(r);
+          return;
+        }
+        r.checks++;
+        if (r.sel === d.correct) {
+          r.done = true;
+          r.perfect = r.checks === 1;
+          r.fb = '<b>Correct.</b> Run forwards, that input makes the program print exactly the target.';
+          r.msg = r.perfect ? 'Input found on the first check — the output, run backwards, lands on that input.' : 'Input found: that run prints exactly the target output.';
+          r.msgKind = 'good';
+          if (typeof tfSave === 'function') tfSave();
+        } else {
+          r.fb = '<b>Not that input.</b> ' + (d.fb[r.sel] || '');
+          r.msg = 'That run parts from the target. The note under the choice says what it prints instead — adjust and check again.';
+          r.msgKind = 'bad';
+        }
+        renderPinv();
+        announce(r.sel === d.correct ? 'Input found correctly.' : 'That input does not produce the target output.');
+      });
+      var nx = $('pinv-next2');
+      if (nx) nx.addEventListener('click', function () { pinvState.current++; renderPinv(); });
+      pinvSetMsg(r);
+    }
     function renderOrderNav() {
       var box = $("ordernav"); if (!box) return;
       box.innerHTML = "";
@@ -33044,7 +33776,7 @@ int main() {
       function byId(id) { return document.getElementById(id); }
       var MODE_LABELS = {
         bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", make: "Make"
+        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", make: "Make"
       };
       /* Declutter: primary sections first in every dropdown; secondary
          entries carry more:true and fold behind one "More sections"
@@ -33119,6 +33851,10 @@ int main() {
           { label: "Rounds — nine program pairs, in order", target: "spot-rounds" },
           { label: "Predict both outputs, name the parting line", target: "spot-card" }
         ] },
+        { mode: "pinv", items: [
+          { label: "Rounds — nine programs, in order", target: "pinv-rounds" },
+          { label: "Find the input that forces the output", target: "pinv-card" }
+        ] },
         { mode: "make", items: [
           { label: "Prompts \u2014 thirty programs to write, in order", target: "make-prompts" },
           { label: "Editor & test bench", target: "make-editor-card" },
@@ -33135,7 +33871,7 @@ int main() {
       try { reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
 
       function currentMode() {
-        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "make"];
+        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "pinv", "make"];
         for (var i = 0; i < order.length; i++) {
           var b = byId("mode-" + order[i]);
           if (b && b.getAttribute("aria-selected") === "true") return order[i];
