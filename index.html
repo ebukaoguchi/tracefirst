@@ -1891,7 +1891,7 @@
             <li><button class="route-step" type="button" data-route="tracer" data-step="3"><span class="route-num" aria-hidden="true">3</span><span class="route-text"><strong>Prediction Tracer, Exercises 1 to 5</strong><span>The core ideas.</span><span class="route-detail" data-detail="3"></span></span><span class="route-state" data-state="3">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="bridge" data-step="4"><span class="route-num" aria-hidden="true">4</span><span class="route-text"><strong>Bridge, first two activities</strong><span>Order code, then write a line.</span><span class="route-detail" data-detail="4"></span></span><span class="route-state" data-state="4">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="gym" data-step="5"><span class="route-num" aria-hidden="true">5</span><span class="route-text"><strong>Debugging Gym, Round 1</strong><span>Find and fix faults.</span><span class="route-detail" data-detail="5"></span></span><span class="route-state" data-state="5">Not yet</span></button></li>
-            <li><button class="route-step" type="button" data-route="tracer" data-step="6"><span class="route-num" aria-hidden="true">6</span><span class="route-text"><strong>Prediction Tracer, Exercises 6 to 167</strong><span>The rest of the course, plus the optional Going Further pack at the end.</span><span class="route-detail" data-detail="6"></span></span><span class="route-state" data-state="6">Not yet</span></button></li>
+            <li><button class="route-step" type="button" data-route="tracer" data-step="6"><span class="route-num" aria-hidden="true">6</span><span class="route-text"><strong>Prediction Tracer, Exercises 6 to 173</strong><span>The rest of the course, plus the optional Going Further pack at the end.</span><span class="route-detail" data-detail="6"></span></span><span class="route-state" data-state="6">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="make" data-step="7"><span class="route-num" aria-hidden="true">7</span><span class="route-text"><strong>Make, Prompts 1 to 3</strong><span>Write your own programs.</span><span class="route-detail" data-detail="7"></span></span><span class="route-state" data-state="7">Not yet</span></button></li>
             <li class="route-open"><span class="route-num" aria-hidden="true">8</span><span class="route-text"><strong>Then explore</strong><span>Everything else, in any order.</span></span><span class="route-state">Open</span></li>
           </ol>
@@ -2268,7 +2268,7 @@ for (int i = 0; i < 3; i++) {
             <select class="lecture-select" id="lecture-ex-select" aria-label="Choose an exercise to project"></select>
             <button class="btn" type="button" id="lecture-project-btn">Project this exercise</button>
           </div>
-          <p class="lecture-pick-note">Any of the 167 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
+          <p class="lecture-pick-note">Any of the 173 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
         </div>
 
         <div id="lecture-project" hidden>
@@ -2715,6 +2715,18 @@ for (int i = 0; i < 3; i++) {
         </div>
         <p class="journal-status" id="journal-status" role="status"></p>
       </section>
+<section class="card" style="margin-top:18px;" aria-labelledby="labreport-h">
+        <h3 id="labreport-h">Lab report — the write-up</h3>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">The journal above is the raw record. A lab report is the write-up you hand in: for one set of exercises, your predictions and verdicts set out in order, your teach-back lines, the trap named wherever you parted — and two reflection prompts at the end to answer in the file. Pick a set and export. Nothing leaves this page until you share the file.</p>
+        <div style="display:grid;gap:10px;margin-top:8px;">
+          <label style="font-weight:600;font-size:.92rem;">Set to report on<br><select id="labreport-scope" class="digest-textarea" style="min-height:0;padding:10px 12px;font-size:.95rem;margin-top:4px;" aria-label="Set of exercises for the lab report"></select></label>
+        </div>
+        <div class="journal-actions">
+          <button class="btn" type="button" id="export-labreport-btn">Export my lab report</button>
+          <span style="font-size:.88rem;color:var(--ink-soft);">Downloads <span style="font-family:'IBM Plex Mono',monospace;">tracefirst-lab-report.txt</span> · only exercises where you locked a prediction are included.</span>
+        </div>
+        <p class="journal-status" id="labreport-status" role="status"></p>
+      </section>
 <section class="card" style="margin-top:18px;" aria-labelledby="progress-file-h">
         <h3 id="progress-file-h">Progress file — take your progress with you</h3>
         <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">Your progress is saved in this browser. A progress file lets you carry that same record with you — this is entirely on-device, with no server and no accounts.</p>
@@ -2820,6 +2832,48 @@ for (int i = 0; i < 3; i++) {
           <span class="journal-status" id="assign-csv-note" role="status"></span>
         </div>
         <div id="assign-view" hidden style="margin-top:14px;border:1.5px solid var(--accent);border-radius:12px;padding:16px;" aria-live="polite"></div>
+      </section>
+<section class="card" id="pacing-section" style="margin-top:18px;" aria-labelledby="pacing-h">
+        <h3 id="pacing-h">Weekly pacing plan</h3>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">A semester plan rather than a one-off set: the instructor maps tracer exercises to lecture weeks, each week with its due date, and shares <strong>one plan code (or link)</strong>. A student who opens it keeps the whole plan on this device — and sees, at the top, <strong>this week's set</strong>: the first week whose due date has not passed, with its own completion ticks and jump links. TraceFirst then follows the course calendar instead of sitting as one long catalogue. Everything works <strong>from this browser's saved record</strong>, exactly like assignments — there are no accounts and nothing syncs anywhere.</p>
+        <div id="pacing-view" hidden style="margin-top:14px;border:1.5px solid var(--accent);border-radius:12px;padding:16px;" aria-live="polite"></div>
+        <h4 style="margin-top:18px;font-size:.95rem;">Build the plan (instructor)</h4>
+        <div style="display:grid;gap:10px;margin-top:8px;">
+          <label style="font-weight:600;font-size:.92rem;">Plan title<br><input type="text" id="pacing-title" placeholder="e.g. Spring term — weekly sets" style="width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--ink);margin-top:4px;"></label>
+        </div>
+        <div id="pacing-weeks" style="margin-top:10px;"></div>
+        <p style="font-weight:600;font-size:.92rem;margin-top:14px;">Add a week</p>
+        <div style="display:grid;gap:10px;margin-top:6px;">
+          <label style="font-weight:600;font-size:.92rem;">Week label<br><input type="text" id="pacing-week-label" placeholder="e.g. Week 6 — Sorting" style="width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--ink);margin-top:4px;"></label>
+          <label style="font-weight:600;font-size:.92rem;">Due date<br><input type="date" id="pacing-week-due" style="font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--ink);margin-top:4px;"></label>
+        </div>
+        <p style="font-weight:600;font-size:.92rem;margin-top:12px;">Exercises in this week</p>
+        <div id="pacing-exlist" style="display:grid;gap:4px;margin-top:6px;max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;"></div>
+        <div class="journal-actions">
+          <button class="btn" type="button" id="pacing-add-week-btn">Add week to the plan</button>
+          <span class="journal-status" id="pacing-add-status" role="status"></span>
+        </div>
+        <div class="journal-actions">
+          <button class="btn" type="button" id="pacing-code-btn">Make the plan code</button>
+          <button class="btn ghost" type="button" id="pacing-clear-btn">Clear the plan on this device</button>
+          <span class="journal-status" id="pacing-code-status" role="status"></span>
+        </div>
+        <div id="pacing-created" hidden style="margin-top:12px;">
+          <label style="font-weight:600;font-size:.92rem;" for="pacing-code-out">Plan code — post this, or send the link</label>
+          <textarea class="digest-textarea" id="pacing-code-out" rows="3" readonly style="margin-top:6px;"></textarea>
+          <div class="journal-actions">
+            <button class="btn ghost small" type="button" id="pacing-copy-code-btn">Copy code</button>
+            <button class="btn ghost small" type="button" id="pacing-copy-link-btn">Copy plan link</button>
+            <span class="journal-status" id="pacing-copy-status" role="status"></span>
+          </div>
+        </div>
+        <h4 style="margin-top:18px;font-size:.95rem;">Open a plan</h4>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Paste a plan code (TFW1:…) below — or simply open the plan link, which fills this in for you. Opening a plan replaces the plan currently on this device.</p>
+        <textarea class="digest-textarea" id="pacing-open-code" rows="2" placeholder="TFW1:…" aria-label="Pacing plan code to open" style="margin-top:8px;"></textarea>
+        <div class="journal-actions">
+          <button class="btn" type="button" id="pacing-open-btn">Open plan</button>
+          <span class="journal-status" id="pacing-open-status" role="status"></span>
+        </div>
       </section>
 <section class="card" id="exitticket-section" style="margin-top:18px;" aria-labelledby="exitticket-h">
         <h3 id="exitticket-h">Exit ticket — one exercise, one prediction</h3>
@@ -3681,12 +3735,12 @@ int main() {
         <div id="instructors-body" hidden>
           <div class="lecture-inst-entry">
             <h4>Lecture mode — run a tracer exercise in front of the class</h4>
-            <p>A single projected screen: pick any of the 167 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
+            <p>A single projected screen: pick any of the 173 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
             <div class="journal-actions"><button class="btn small" type="button" id="lecture-open-btn-2">Open Lecture mode</button></div>
           </div>
                     <div class="studio" id="inst-studio">
             <h4>Instructor exercise studio</h4>
-            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 167 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
+            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 173 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
             <div class="authored-field">
               <label for="inst-title">Exercise title</label>
               <input class="authored-input" type="text" id="inst-title" maxlength="80" placeholder="e.g. The average that is not an average" autocomplete="off">
@@ -13647,6 +13701,349 @@ int main() {
           correct: 0,
           explain: "The word 'four' fails the read exactly as 'abc' did in the earlier exercises of this group: jam, clear, ignore, second prompt — one repair pass — and then the 4 succeeds. The body runs precisely when a read fails: zero times for good input, once per bad entry."
         }
+      },
+      {
+        concept: "Programs — multiple files",
+        topic: "Multiple files",
+        title: "One program, three files",
+        goal: "A program can be split across files. A <b>header</b> (.h) holds a <b>declaration</b>: the promise — the function's name, its inputs, its return type. A <b>.cpp</b> file holds the <b>definition</b>: the body. Each file is compiled on its own, and the <b>linker</b> then matches every call to its one definition.",
+        stories: {
+          health: "A clinic check-in app is split across three files so two programmers can share the work: greet.h promises a greet function, greet.cpp writes it, and main.cpp calls it to welcome each patient.",
+          psych: "A survey app is split across three files so two programmers can share the work: greet.h promises a greet function, greet.cpp writes it, and main.cpp calls it to welcome each participant.",
+          business: "A shop's till app is split across three files so two programmers can share the work: greet.h promises a greet function, greet.cpp writes it, and main.cpp calls it to welcome each customer.",
+          arts: "A gallery guide app is split across three files so two programmers can share the work: greet.h promises a greet function, greet.cpp writes it, and main.cpp calls it to welcome each visitor."
+        },
+        code: [
+          "// ===== greet.h =====",
+          "#ifndef GREET_H",
+          "#define GREET_H",
+          "void greet();",
+          "#endif",
+          "// ===== greet.cpp =====",
+          "#include \"greet.h\"",
+          "#include <iostream>",
+          "using namespace std;",
+          "void greet() {",
+          "    cout << \"Hello!\" << endl;",
+          "}",
+          "// ===== main.cpp =====",
+          "#include \"greet.h\"",
+          "int main() {",
+          "    greet();",
+          "    return 0;",
+          "}"
+        ],
+        question: "The three files are built together into one program, and the program runs. What does it print?",
+        options: ["Hello!", "It does not compile — main.cpp never sees greet", "It compiles, but the build fails at the link step: greet is never defined", "Hello! Hello!"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: a function must be written out in every file that calls it.</b> main.cpp never contains greet's body, and never needs it: the #include pastes the header's declaration into main.cpp, and a declaration is all a caller is ever checked against. The body is the linker's concern, not the calling file's compiler. The parting step is the call being accepted." },
+          2: { step: 4, text: "<b>Named misconception: the header is the function.</b> The header holds only a promise, and promises do not run — but the build does not stop there. greet.cpp supplies the body, the linker finds exactly one definition, and the call has somewhere to go. A link failure needs the definition to be <em>missing</em>, and here it is present, one file over." },
+          3: { step: 5, text: "Two prints would need two calls, or two bodies both running. There is one call in main and one definition in greet.cpp: the definition living in a second file does not repeat the call. greet runs exactly as many times as it is called: once." }
+        },
+        steps: [
+          { line: 3, vars: { greet: ["function", "declared in greet.h — a promise, no body"] }, out: "", note: "The header's one job: <b>greet</b> is <b>declared</b>. The promise says the name, that it takes nothing, and that it returns nothing. There is no body here — a declaration is not the function." },
+          { line: 13, vars: { greet: ["function", "declared in greet.h — a promise, no body"] }, out: "", note: "main.cpp is compiled <em>on its own</em>. Its first line includes greet.h, which pastes the declaration into main.cpp above main: this file's compiler now holds the promise." },
+          { line: 15, vars: { greet: ["function", "declared in greet.h — a promise, no body"] }, out: "", note: "The call is checked against the promise — name matches, no arguments, nothing returned — and accepted. main.cpp <b>compiles</b>. The compiler never asks where the body lives; that is not its stage of the build." },
+          { line: 9, vars: { greet: ["function", "defined in greet.cpp — the body"] }, out: "", note: "Separately, greet.cpp is compiled on its own. It includes the header, so its compiler checks the <b>definition</b> against the promise — and the body is recorded in greet's compiled file." },
+          { line: 15, vars: { greet: ["function", "defined in greet.cpp — the body"] }, out: "", note: "The <b>link step</b>: the linker gathers the compiled files and matches main's call to the one definition of greet. Exactly one definition, every call answered: the build succeeds and a program exists." },
+          { line: 10, vars: { greet: ["function", "defined in greet.cpp — the body"] }, out: "Hello!", note: "The program runs: main calls greet, control steps into the body written in greet.cpp, and it prints." },
+          { line: 16, vars: { greet: ["function", "defined in greet.cpp — the body"] }, out: "Hello!", note: "The program ends. Final answer: <b>Hello!</b> — declaration in the header, definition in its own file, call in main: three files, one program." }
+        ],
+        modify: {
+          prompt: "One change: main calls greet() a second time — a second greet(); line is added under the first. Nothing else changes. What prints now?",
+          code: "int main() {\n    greet();\n<mark>    greet();</mark>\n    return 0;\n}",
+          options: ["Hello! Hello!", "Hello!", "It does not compile — greet is now mentioned twice in main", "It fails at the link step — a function used twice must be defined twice"],
+          correct: 0,
+          explain: "Calls are unlimited: each call runs the same single body, so two calls print <b>Hello!</b> twice. What the linker counts is definitions, and there is still exactly one of those, in greet.cpp."
+        }
+      },
+      {
+        concept: "Programs — multiple files",
+        topic: "Multiple files",
+        title: "Declared, promised, never defined",
+        goal: "A <b>declaration</b> lets a file <em>call</em> a function; it does not create the function. If no file ever supplies the <b>definition</b>, every file still compiles — and the build then fails at the <b>link</b> step, because the linker cannot match a call to a body that does not exist.",
+        stories: {
+          health: "A clinic billing app declares int price(); in price.h, promising a function that returns the cost of a visit. main.cpp calls it to print a patient's total. Nobody ever wrote the file that defines price.",
+          psych: "A study-credit app declares int price(); in price.h, promising the points a session is worth. main.cpp calls it to print a participant's total. The file that was supposed to define price was never written.",
+          business: "A till app declares int price(); in price.h, promising the price of the house special. main.cpp calls it to print the total. The definition was on another programmer's to-do list, and it never got written.",
+          arts: "A box-office app declares int price(); in price.h, promising a ticket price. main.cpp calls it to print the total due. No file in the project defines the function."
+        },
+        code: [
+          "// ===== price.h =====",
+          "#ifndef PRICE_H",
+          "#define PRICE_H",
+          "int price();",
+          "#endif",
+          "// ===== main.cpp =====",
+          "#include \"price.h\"",
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    cout << \"Total: \" << price();",
+          "    return 0;",
+          "}"
+        ],
+        question: "There is no third file — nothing anywhere defines price. The project is built and someone tries to run the program. What happens?",
+        options: ["It compiles, but the build fails at the link step: price is declared and called, but no file defines it, so no program is ever made", "Total: 0", "It does not compile — main.cpp cannot call a function it has never seen", "Total: followed by whatever number happened to be sitting in memory"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 3, text: "<b>Named misconception: a declared function returns 0 by default.</b> A declaration is a promise with no body behind it: there is no code to run and no default return hiding anywhere. The build stops at the link step, before any value — 0 or otherwise — could be produced." },
+          2: { step: 2, text: "main.cpp <em>has</em> seen price: the include pastes the header's declaration in, and the call matches the promise exactly, so main.cpp compiles cleanly. The failure is real but one stage later: compiling checks promises, linking demands the body. The parting step is the call compiling without a murmur." },
+          3: { step: 3, text: "<b>Named misconception: an undefined call runs whatever is in memory.</b> That picture skips the linker. Before any program exists, the linker checks that every called function has exactly one definition; price has none, so the build fails and there is no run in which memory could be read." }
+        },
+        steps: [
+          { line: 3, vars: { price: ["function", "declared in price.h — a promise, no body"] }, out: "", note: "The header promises: <b>price</b> takes nothing and returns an int. That is all a declaration ever says. No body exists in this file — or, this time, in any file." },
+          { line: 6, vars: { price: ["function", "declared in price.h — a promise, no body"] }, out: "", note: "main.cpp includes price.h, so the promise is pasted into main.cpp. This file's compiler knows price's name and shape." },
+          { line: 10, vars: { price: ["function", "declared in price.h — a promise, no body"] }, out: "", note: "The call matches the promise exactly, so main.cpp <b>compiles</b> without error. Compiling a caller never requires the body — only the promise. Nothing has failed yet." },
+          { line: 10, vars: { price: ["function", "no definition in any file"] }, out: "", note: "<b>The parting step — the link step.</b> The linker collects the compiled files and looks for price's definition: there is no price.cpp, no body anywhere. Undefined reference: the build fails here, after compiling succeeded." },
+          { line: 11, vars: { price: ["function", "no definition in any file"] }, out: "", note: "No program was ever made, so nothing runs and nothing prints — not even the words 'Total: '. Final answer: it compiles, and the build dies at the link step." }
+        ],
+        modify: {
+          prompt: "A third file is added, price.cpp: it includes price.h and defines int price() { return 30; }. The project is rebuilt and run. What happens now?",
+          code: "// ===== price.cpp (new file) =====\n#include \"price.h\"\nint price() {\n    return 30;\n}",
+          options: ["Total: 30", "Total: 0", "It still fails at the link step — the definition arrived too late", "It does not compile — price is now declared in two places"],
+          correct: 0,
+          explain: "The missing piece was the only problem: the definition now exists, exactly once, so the linker is satisfied and the program runs. The call executes the body and prints <b>Total: 30</b>. A declaration may be seen by many files; a definition must exist in exactly one."
+        }
+      },
+      {
+        concept: "Programs — multiple files",
+        topic: "Multiple files",
+        title: "Included twice, saved by the guard",
+        goal: "An <b>include guard</b> wraps a header in <code>#ifndef</code> / <code>#define</code> / <code>#endif</code>: the first inclusion pastes the contents and defines the guard name; any later inclusion <em>in the same file</em> skips the contents entirely. Guards exist because headers include headers — the same header can arrive twice without ever being pasted twice.",
+        stories: {
+          health: "A clinic app keeps its Unit record — a ward unit with a numeric code — in unit.h. report.h includes unit.h so it can declare a show function, and main.cpp includes both headers, so unit.h reaches main.cpp by two roads.",
+          psych: "A lab app keeps its Unit record — a testing unit with a numeric code — in unit.h. report.h includes unit.h so it can declare a show function, and main.cpp includes both headers, so unit.h reaches main.cpp by two roads.",
+          business: "A stock app keeps its Unit record — a storage unit with a numeric code — in unit.h. report.h includes unit.h so it can declare a show function, and main.cpp includes both headers, so unit.h reaches main.cpp by two roads.",
+          arts: "A venue app keeps its Unit record — a seating unit with a numeric code — in unit.h. report.h includes unit.h so it can declare a show function, and main.cpp includes both headers, so unit.h reaches main.cpp by two roads."
+        },
+        code: [
+          "// ===== unit.h =====",
+          "#ifndef UNIT_H",
+          "#define UNIT_H",
+          "struct Unit {",
+          "    int code;",
+          "};",
+          "#endif",
+          "// ===== report.h =====",
+          "#include \"unit.h\"",
+          "void show(Unit u);",
+          "// ===== main.cpp =====",
+          "#include \"unit.h\"",
+          "#include \"report.h\"",
+          "#include <iostream>",
+          "using namespace std;",
+          "void show(Unit u) {",
+          "    cout << \"Unit \" << u.code;",
+          "}",
+          "int main() {",
+          "    Unit u;",
+          "    u.code = 7;",
+          "    show(u);",
+          "    return 0;",
+          "}"
+        ],
+        question: "Follow the includes: main.cpp pulls in unit.h directly, and again through report.h. The program is built and run. What happens?",
+        options: ["Unit 7", "It does not compile — Unit is defined twice inside main.cpp", "It does not compile — a header may be included only once in a whole program", "Unit 0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: including a header twice pastes it twice.</b> The guard prevents exactly that. On the second arrival, UNIT_H is already defined, so the #ifndef test fails and the header's whole body is skipped: the struct is pasted into main.cpp once, not twice. The parting step is the second inclusion being turned away." },
+          2: { step: 2, text: "There is no once-per-program rule: headers are included into many files as a matter of routine, and even twice into one file, as here. What would break is a second <em>definition</em> in one file, and the guard exists to stop precisely that from happening." },
+          3: { step: 4, text: "This treats the field as never filled. u is created empty, but the very next line stores 7 in u.code before the call, and show prints the field it is handed: 7, not the starting blank." }
+        },
+        steps: [
+          { line: 11, vars: { Unit: ["struct", "defined once, inside main.cpp"] }, out: "", note: "main.cpp's first include: UNIT_H is not yet defined, so unit.h's body is pasted in — <b>struct Unit</b> is defined — and UNIT_H is now defined for the rest of this file's compilation." },
+          { line: 12, vars: { Unit: ["struct", "defined once, inside main.cpp"] }, out: "", note: "main.cpp's second include pulls in report.h — and report.h begins by including unit.h again. The same header is arriving a second time in the same file." },
+          { line: 1, vars: { Unit: ["struct", "defined once, inside main.cpp"] }, out: "", note: "<b>The parting step.</b> The second arrival meets the guard: UNIT_H is already defined, so the #ifndef body — the whole struct — is skipped. Nothing is pasted. There is no second definition." },
+          { line: 9, vars: { Unit: ["struct", "defined once, inside main.cpp"] }, out: "", note: "report.h's own line follows: <b>show</b> is declared, taking a Unit — a type this file's compiler already knows from the first inclusion." },
+          { line: 20, vars: { Unit: ["struct", "defined once, inside main.cpp"], u: ["Unit", "code = 7"] }, out: "", note: "main runs: a Unit is created and its code field is filled with <b>7</b>." },
+          { line: 21, vars: { Unit: ["struct", "defined once, inside main.cpp"], u: ["Unit", "code = 7"] }, out: "Unit 7", note: "show runs and prints the word and the field it was handed: <b>Unit 7</b>." },
+          { line: 22, vars: { Unit: ["struct", "defined once, inside main.cpp"], u: ["Unit", "code = 7"] }, out: "Unit 7", note: "The program ends. Final answer: <b>Unit 7</b> — the guard turned a double inclusion into a single definition." }
+        ],
+        modify: {
+          prompt: "The three guard lines are deleted from unit.h — the #ifndef, #define and #endif go, leaving the struct bare. Nothing else changes. What happens now?",
+          code: "// ===== unit.h =====\n<mark>struct Unit {\n    int code;\n};</mark>",
+          options: ["It does not compile — Unit is defined twice inside main.cpp", "Unit 7", "Unit 0", "It compiles, but the build fails at the link step"],
+          correct: 0,
+          explain: "Unguarded, the second inclusion pastes the struct into main.cpp again: two definitions of Unit in one file is a compile error, and the build stops before linking is even reached. The guard was the only thing standing between this program and that error."
+        }
+      },
+      {
+        concept: "Programs — multiple files",
+        topic: "Multiple files",
+        title: "A definition hiding in a header",
+        goal: "Headers are pasted text, and the paste happens <b>per file</b>. A <b>declaration</b> in a header is harmless in every file — but a <b>definition</b> in a header is copied into every file that includes it, and the linker accepts exactly one definition of each name in the whole program. Include guards cannot help: they work within one file, not across files.",
+        stories: {
+          health: "A clinic app keeps the day's score in a header, score.h — written as int score = 10;, an actual definition. main.cpp includes it to print the score; util.cpp includes it for a reset function that zeroes the score.",
+          psych: "A study app keeps a participant's score in score.h as int score = 10; — an actual definition, not a promise. main.cpp includes it to print the score; util.cpp includes it for a reset function.",
+          business: "A loyalty app keeps an account's score in score.h as int score = 10;. main.cpp includes it to print the score; util.cpp includes it for a reset function that zeroes it at closing time.",
+          arts: "A festival app keeps a performer's score in score.h as int score = 10;. main.cpp includes it to print the score; util.cpp includes it for a reset function used between rounds."
+        },
+        code: [
+          "// ===== score.h =====",
+          "#ifndef SCORE_H",
+          "#define SCORE_H",
+          "int score = 10;",
+          "#endif",
+          "// ===== main.cpp =====",
+          "#include \"score.h\"",
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    cout << \"Score \" << score;",
+          "    return 0;",
+          "}",
+          "// ===== util.cpp =====",
+          "#include \"score.h\"",
+          "void reset() {",
+          "    score = 0;",
+          "}"
+        ],
+        question: "score.h is guarded, and each .cpp file includes it exactly once. The project is built. What happens?",
+        options: ["It compiles, but the build fails at the link step: score is defined twice — once in each compiled file", "Score 10", "It does not compile — the guard blocks score.h from the second file", "Score 0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: a variable defined in a header is one variable shared by every file.</b> The include does not share — it pastes. Each compiled file receives its own full definition of score, and the linker, finding two, refuses to choose. Headers are for declarations; a definition placed in one is multiplied by every inclusion. The parting step is the second file's compilation quietly producing a second score." },
+          2: { step: 2, text: "<b>Named misconception: an include guard watches the whole program.</b> A guard's memory lasts for one compilation only. When util.cpp is compiled — separately, from scratch — SCORE_H is not yet defined in that run, so the body is pasted in full. Guards police repetition inside one file, never across files." },
+          3: { step: 3, text: "This needs the program to exist and reset() to run. Neither happens: the build dies at the link step, and even in a working build nothing ever calls reset. The 0 is doubly unreachable." }
+        },
+        steps: [
+          { line: 3, vars: { score: ["int", "defined in score.h — and in every file that includes it"] }, out: "", note: "Look at what the header holds: not a declaration but a <b>definition</b> — <code>int score = 10;</code> creates a box wherever it lands. The guard around it is perfectly standard, and it will not matter." },
+          { line: 6, vars: { score: ["int", "10 — copy 1, inside main's compiled file"] }, out: "", note: "main.cpp is compiled: the header is pasted in, so main's compiled file contains definition number one of score. On its own, this file is entirely legal." },
+          { line: 14, vars: { score: ["int", "10 — copy 2, inside util's compiled file"] }, out: "", note: "<b>The parting step.</b> util.cpp is compiled separately, from a fresh slate: SCORE_H is not defined <em>in this compilation</em>, so the guard passes and the header is pasted in full — definition number two, in util's compiled file. This file, too, is legal on its own." },
+          { line: 10, vars: { score: ["int", "10 — two definitions, one per compiled file"] }, out: "", note: "The <b>link step</b>: the linker lines the compiled files up and finds score defined twice. Multiple definition — the build fails, and no program is made." },
+          { line: 11, vars: { score: ["int", "10 — two definitions, one per compiled file"] }, out: "", note: "Nothing runs. Final answer: both files compiled, and the build died at the link step. A definition in a header is a definition in every file that includes it." }
+        ],
+        modify: {
+          prompt: "score.h is fixed the standard way: its line becomes extern int score; — a declaration, not a definition — and a new file, score.cpp, holds the single definition int score = 10;. The project is rebuilt and run. What happens now?",
+          code: "// ===== score.h =====\n<mark>extern int score;</mark>\n// ===== score.cpp (new file) =====\n#include \"score.h\"\nint score = 10;",
+          options: ["Score 10", "It still fails at the link step — two files still mention score", "Score 0", "It does not compile — extern does not belong in a header"],
+          correct: 0,
+          explain: "extern in the header is a promise, pasted harmlessly into both files; the box itself is created once, in score.cpp. One definition: the linker is satisfied, the program runs, and main prints <b>Score 10</b> — reset is still never called. Declarations in headers, definitions in .cpp files: that division is the whole lesson of this group."
+        }
+      },
+      {
+        concept: "Programs — multiple files",
+        topic: "Multiple files",
+        title: "The file that never heard of it",
+        goal: "Compilation is <b>per file</b>: a .cpp file is compiled using only its own lines plus the headers it includes. A function can be declared in one file and defined in another, in the same project, and a third file still cannot call it until the declaration reaches that file — through an include.",
+        stories: {
+          health: "A clinic app has greet declared in greet.h and defined in greet.cpp. A new programmer writes main.cpp and calls greet to welcome patients — but forgets to include greet.h, including only <iostream>.",
+          psych: "A survey app has greet declared in greet.h and defined in greet.cpp. main.cpp calls greet to welcome participants — but its author included only <iostream> and never greet.h.",
+          business: "A till app has greet declared in greet.h and defined in greet.cpp. main.cpp calls greet to welcome customers — but includes only <iostream>, not the header.",
+          arts: "A guide app has greet declared in greet.h and defined in greet.cpp. main.cpp calls greet to welcome visitors — but includes only <iostream>, not the header."
+        },
+        code: [
+          "// ===== greet.h =====",
+          "#ifndef GREET_H",
+          "#define GREET_H",
+          "void greet();",
+          "#endif",
+          "// ===== greet.cpp =====",
+          "#include \"greet.h\"",
+          "#include <iostream>",
+          "using namespace std;",
+          "void greet() {",
+          "    cout << \"Hello!\" << endl;",
+          "}",
+          "// ===== main.cpp =====",
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    greet();",
+          "    return 0;",
+          "}"
+        ],
+        question: "greet is declared in greet.h and defined in greet.cpp, and both files are in the project. main.cpp is exactly as shown. What happens when the project is built?",
+        options: ["It does not compile — main.cpp calls greet without ever seeing its declaration", "Hello!", "It compiles, but the build fails at the link step", "It compiles and runs, but prints nothing"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 3, text: "<b>Named misconception: the compiler reads the whole project at once.</b> It does not. Each .cpp file is compiled alone, seeing only its own text and what it includes. greet's declaration lives in greet.h and its body in greet.cpp — main.cpp includes neither, so inside main.cpp the name simply does not exist. The parting step is the call meeting a compiler that has never heard of it." },
+          2: { step: 3, text: "A link failure is what happens to a function that was declared, called, and never defined — the previous exercise's failure. Here the call itself is rejected one stage earlier: the compiler of main.cpp cannot check a call to a name it has never seen declared in this file. Different stage, different cause: this build never reaches the linker." },
+          3: { step: 3, text: "Nothing prints because nothing runs — but the reason matters: the program is not built at all. A silent run would need a compiled, linked program whose greet did nothing; this project produces no program, because main.cpp fails to compile." }
+        },
+        steps: [
+          { line: 3, vars: { greet: ["function", "declared in greet.h"] }, out: "", note: "The declaration exists — inside greet.h. Keep its address in mind: a declaration only helps a file that actually receives it." },
+          { line: 9, vars: { greet: ["function", "defined in greet.cpp"] }, out: "", note: "The definition exists too — inside greet.cpp, which properly includes the header and compiles cleanly. Both pieces of greet are present and correct." },
+          { line: 13, vars: { greet: ["function", "declared in greet.h · defined in greet.cpp · unknown to main.cpp"] }, out: "", note: "Now main.cpp. Its only include is &lt;iostream&gt;. Nothing pastes greet's declaration into this file — a file sees only what it includes, and this file includes nothing about greet." },
+          { line: 16, vars: { greet: ["function", "declared in greet.h · defined in greet.cpp · unknown to main.cpp"] }, out: "", note: "<b>The parting step.</b> The call: main.cpp's compiler meets the name greet for the first time, undeclared anywhere in this file — error: 'greet' was not declared in this scope. main.cpp fails to compile, and the build stops." },
+          { line: 17, vars: { greet: ["function", "declared in greet.h · defined in greet.cpp · unknown to main.cpp"] }, out: "", note: "With no compiled main, there is no link and no run. Final answer: the failure is at compile time, in the one file that forgot the include — the other two files are blameless." }
+        ],
+        modify: {
+          prompt: "One line is added to main.cpp, directly above int main(): #include \"greet.h\". Nothing else changes. What happens now?",
+          code: "// ===== main.cpp =====\n#include <iostream>\n<mark>#include \"greet.h\"</mark>\nint main() {\n    greet();\n    return 0;\n}",
+          options: ["Hello!", "It still does not compile — the include came too late to matter", "It now fails at the link step instead", "Hello! Hello!"],
+          correct: 0,
+          explain: "The include pastes greet's declaration into main.cpp above the call, so the call now checks out; greet.cpp already held the one definition, so the link succeeds too. The program runs and prints <b>Hello!</b>. One missing line was the whole failure."
+        }
+      },
+      {
+        concept: "Programs — multiple files",
+        topic: "Multiple files",
+        title: "One definition, two callers",
+        goal: "Separate compilation divides the labour: a declaration in a header may be included by <b>any number of files</b>, and each may call the function — while the <b>definition exists exactly once</b>. The linker matches every call, from every file, to that single body.",
+        stories: {
+          health: "A clinic app adds up charges with an add function: declared in calc.h, defined in calc.cpp. main.cpp uses it for a visit total, and report.cpp — a different file, by a different programmer — uses it for the daily report total.",
+          psych: "A study app totals points with an add function: declared in calc.h, defined in calc.cpp. main.cpp uses it for one participant's score, and report.cpp uses it for the cohort report.",
+          business: "A shop app totals prices with an add function: declared in calc.h, defined in calc.cpp. main.cpp uses it at the till, and report.cpp uses it for the end-of-day report.",
+          arts: "A festival app totals scores with an add function: declared in calc.h, defined in calc.cpp. main.cpp uses it for one act, and report.cpp uses it for the results roundup."
+        },
+        code: [
+          "// ===== calc.h =====",
+          "#ifndef CALC_H",
+          "#define CALC_H",
+          "int add(int a, int b);",
+          "#endif",
+          "// ===== calc.cpp =====",
+          "#include \"calc.h\"",
+          "int add(int a, int b) {",
+          "    return a + b;",
+          "}",
+          "// ===== report.h =====",
+          "#ifndef REPORT_H",
+          "#define REPORT_H",
+          "int reportTotal();",
+          "#endif",
+          "// ===== report.cpp =====",
+          "#include \"report.h\"",
+          "#include \"calc.h\"",
+          "int reportTotal() {",
+          "    return add(10, 20);",
+          "}",
+          "// ===== main.cpp =====",
+          "#include \"calc.h\"",
+          "#include \"report.h\"",
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    cout << add(2, 3) << \" \" << reportTotal();",
+          "    return 0;",
+          "}"
+        ],
+        question: "add is called from two different files: main.cpp and report.cpp. The project is built and run. What does it print?",
+        options: ["5 30", "It fails at the link step — add is used in two files, so it counts as defined twice", "5 5", "It does not compile — report.cpp may not call add, which is main's function"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: every caller needs its own copy of the function.</b> Calls are not copies. report.cpp and main.cpp each hold a <em>call</em>; calc.cpp holds the only <em>definition</em>. The linker's rule is one definition per name — calls may be as many as you like, and both are matched to the same body. The parting step is the second call being just a call." },
+          2: { step: 4, text: "This gives reportTotal main's numbers. reportTotal calls add with its own arguments — 10 and 20 — and the shared body adds what it is handed: 30. One body, two calls, two different pairs of inputs." },
+          3: { step: 2, text: "add belongs to no file: it is declared in calc.h for anyone to call, and report.cpp includes calc.h precisely to earn that right. Ownership is not how separate compilation works — declarations are shared, definitions are single." }
+        },
+        steps: [
+          { line: 3, vars: { add: ["function", "declared in calc.h"] }, out: "", note: "calc.h declares <b>add</b>: a promise any file may include. Two files in this project will." },
+          { line: 7, vars: { add: ["function", "defined once, in calc.cpp"] }, out: "", note: "calc.cpp defines add — the one and only body. Every call in the project will be matched to this single definition." },
+          { line: 19, vars: { add: ["function", "defined once, in calc.cpp"] }, out: "", note: "<b>The parting step.</b> report.cpp — which included calc.h — calls add(10, 20) inside reportTotal. A call, not a copy: the body stays in calc.cpp, and report.cpp's compiled file simply records that it needs add." },
+          { line: 27, vars: { add: ["function", "defined once, in calc.cpp"] }, out: "", note: "main.cpp calls add(2, 3) and reportTotal(). The linker matches both add calls — from two different files — to the single definition, and the build succeeds." },
+          { line: 27, vars: { add: ["function", "defined once, in calc.cpp"] }, out: "5 30", note: "The run: add(2, 3) returns <b>5</b> and it prints; reportTotal() runs add(10, 20) and returns <b>30</b>, and it prints. Same body, two callers, two pairs of inputs." },
+          { line: 28, vars: { add: ["function", "defined once, in calc.cpp"] }, out: "5 30", note: "The program ends. Final answer: <b>5 30</b> — one definition served two callers in two files." }
+        ],
+        modify: {
+          prompt: "The single definition changes: in calc.cpp, return a + b; becomes return a + b + 1;. No caller is touched. What prints now?",
+          code: "int add(int a, int b) {\n    return <mark>a + b + 1</mark>;\n}",
+          options: ["6 31", "5 30", "6 30", "It does not compile — the callers no longer match the definition"],
+          correct: 0,
+          explain: "Both calls run the same one body, so one edit moves both results: 2 + 3 + 1 = <b>6</b>, and 10 + 20 + 1 = <b>31</b>. That is the payoff of one definition: fix it — or break it — in a single place, and every caller in every file sees the change."
+        }
       }
 
     ];
@@ -13882,7 +14279,8 @@ int main() {
       { name: "Loops — do-while", list: [143, 144, 145, 146, 147, 148] },
       { name: "Vectors — range-based for", list: [149, 150, 151, 152, 153, 154] },
       { name: "Types — enum and enum class", list: [155, 156, 157, 158, 159, 160] },
-      { name: "Loops — input validation", list: [161, 162, 163, 164, 165, 166] }
+      { name: "Loops — input validation", list: [161, 162, 163, 164, 165, 166] },
+      { name: "Programs — multiple files", list: [167, 168, 169, 170, 171, 172] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -23357,8 +23755,10 @@ int main() {
       }
       /* Line-aware input cursor: >> reads the next whitespace-delimited
          token and stops at (does not consume) the delimiter, getline reads
-         to the end of the current line, and ignore() discards through the
-         next newline — matching real cin behaviour. */
+         to the end of the current line, and ignore() with no arguments
+         discards through the next newline. ignore(n, c) discards at most n
+         characters, stopping early when it extracts c — matching real cin
+         behaviour. */
       function inSkipWs() { while (ctx.inChar < ctx.rawInput.length && /\s/.test(ctx.rawInput.charAt(ctx.inChar))) ctx.inChar++; }
       function inReadToken() {
         inSkipWs();
@@ -23384,9 +23784,23 @@ int main() {
         if (!m) return null;
         return { text: m[0], end: ctx.inChar + m[0].length };
       }
-      function inIgnore() {
-        var nl = ctx.rawInput.indexOf("\n", ctx.inChar);
-        ctx.inChar = nl === -1 ? ctx.rawInput.length : nl + 1;
+      function inIgnore(count, delim) {
+        if (count === undefined) {
+          // No arguments: the teaching model — discard through the next
+          // newline, inclusive. Every no-arg ignore() on the page means this.
+          var nl = ctx.rawInput.indexOf("\n", ctx.inChar);
+          ctx.inChar = nl === -1 ? ctx.rawInput.length : nl + 1;
+          return;
+        }
+        // Counted form: discard at most count characters, stopping early
+        // when the delimiter is extracted (it counts toward the count),
+        // exactly like std::istream::ignore(n, delim).
+        var i = 0;
+        while (i < count && ctx.inChar < ctx.rawInput.length) {
+          var ch = ctx.rawInput.charAt(ctx.inChar++);
+          i++;
+          if (delim !== undefined && ch === delim) break;
+        }
       }
       function fail(line, msg) { throw makeErr(line, msg); }
       function step(line) {
@@ -23776,7 +24190,20 @@ int main() {
           }
           case "method": {
             if (node.obj.kind === "var" && node.obj.name === "cin" && node.name === "ignore") {
-              if (!ctx.cinFail) inIgnore();
+              if (!ctx.cinFail) {
+                if (node.args.length === 0) inIgnore();
+                else if (node.args.length <= 2) {
+                  var igN = Math.trunc(makeNum(evalExpr(env, node.args[0]), node.line, "as a discard count"));
+                  if (!isFinite(igN) || igN < 0) fail(node.line, "ignore takes a count of characters to discard, so it has to be zero or more — a negative count discards nothing.");
+                  if (node.args.length === 1) inIgnore(igN);
+                  else {
+                    var igD = evalExpr(env, node.args[1]);
+                    if (igD.t !== "string" || igD.v.length !== 1) fail(node.line, "ignore's second value has to be a single character, like '\\n' — the character that stops the discard early.");
+                    inIgnore(igN, igD.v);
+                  }
+                }
+                else fail(node.line, "ignore takes at most two values: how many characters to discard, and the character that stops it early.");
+              }
               return { t: "int", v: 0 };
             }
             if (node.obj.kind === "var" && node.obj.name === "cin" && node.name === "clear") {
@@ -25654,6 +26081,104 @@ int main() {
       announce("Prediction journal exported with " + attempted + " exercises.");
     });
 
+    /* ---------------- Lab report export ----------------
+       The write-up counterpart of the journal export above. The
+       journal is the raw record (every locked prediction, verbatim);
+       the lab report is formatted for handing in: one chosen set
+       (everything attempted, or one exercise group), per-exercise
+       predictions and verdicts, teach-back lines, the named trap
+       wherever a prediction parted, and two reflection prompts with
+       ruled lines to answer in the file. Built entirely from this
+       browser's saved record (state.ex), downloaded as
+       tracefirst-lab-report.txt; nothing is sent anywhere. */
+    function labReportTrapName(ex, s) {
+      if (s.correct || s.selected < 0 || !ex.diagnoses) return "";
+      var d = ex.diagnoses[s.selected];
+      if (!d || !d.text) return "";
+      var plain = String(d.text).replace(/<[^>]+>/g, "");
+      var m = /Named misconception:\s*([^.]+)\./.exec(plain);
+      return m ? m[1].trim() : "";
+    }
+    function buildLabReportText(idxs, scopeLabel) {
+      var inSet = idxs.filter(function (i) { return state.ex[i] && state.ex[i].locked; });
+      var right = inSet.filter(function (i) { return state.ex[i].correct; }).length;
+      var modDone = inSet.filter(function (i) { return state.ex[i].modDone; });
+      var modRight = modDone.filter(function (i) { return state.ex[i].modCorrect; }).length;
+      var today = (typeof todayStr === "function") ? todayStr() : "";
+      var lines = [];
+      lines.push("TraceFirst lab report");
+      lines.push("Set: " + scopeLabel);
+      if (today) lines.push("Exported: " + today);
+      lines.push("Predictions: " + right + " of " + inSet.length + " correct in this set" +
+        (modDone.length ? " · Modify follow-ups: " + modRight + " of " + modDone.length + " correct" : ""));
+      lines.push("");
+      inSet.forEach(function (i) {
+        var ex = EXERCISES[i], s = state.ex[i];
+        lines.push("Exercise " + (i + 1) + " — " + ex.title);
+        lines.push("Concept: " + ex.concept);
+        lines.push("Question: " + ex.question);
+        lines.push("Your prediction: " + ex.options[s.selected]);
+        lines.push("Correct output: " + ex.options[ex.correct]);
+        lines.push("Verdict: " + (s.correct ? "Correct" : "Parted"));
+        if (s.confidence === "sure") lines.push("Confidence: Sure");
+        else if (s.confidence === "unsure") lines.push("Confidence: Not sure");
+        if (!s.correct) {
+          var pi = partingInfo(ex, s);
+          if (pi) lines.push("Parting line: Line " + pi.line + ": " + pi.text);
+          var trap = labReportTrapName(ex, s);
+          if (trap) lines.push("Trap named in the diagnosis: " + trap);
+        }
+        if (s.modDone) lines.push("Modify follow-up: " + (s.modCorrect ? "Correct" : "Parted") + " — you picked: " + ex.modify.options[s.modSelected]);
+        lines.push("Teach-back: " + ((s.teachBack && s.teachBack.trim()) ? s.teachBack.trim() : "(no teach-back written)"));
+        lines.push("");
+      });
+      lines.push("Reflection — answer both prompts, in your own words");
+      lines.push("1. Pick one exercise above where your prediction parted from the machine — or, if none parted, the one you found hardest. What did you believe the program would do, and what did it actually do?");
+      lines.push("________________________________________________________________");
+      lines.push("________________________________________________________________");
+      lines.push("________________________________________________________________");
+      lines.push("2. Name one rule you will check first the next time you predict a program's output — and say why that rule.");
+      lines.push("________________________________________________________________");
+      lines.push("________________________________________________________________");
+      lines.push("________________________________________________________________");
+      return lines.join("\n");
+    }
+    (function wireLabReport() {
+      var sel = $("labreport-scope");
+      var btn = $("export-labreport-btn");
+      if (!sel || !btn) return;
+      var opts = ['<option value="all">Everything I have attempted</option>'];
+      EX_GROUPS.forEach(function (g, gi) {
+        opts.push('<option value="g' + gi + '">Group — ' + esc(g.name) + " (" + g.list.length + " exercises)</option>");
+      });
+      sel.innerHTML = opts.join("");
+      btn.addEventListener("click", function () {
+        var status = $("labreport-status");
+        var idxs, label;
+        if (sel.value === "all") { idxs = EXERCISES.map(function (_, i) { return i; }); label = "Everything attempted"; }
+        else {
+          var g = EX_GROUPS[parseInt(sel.value.slice(1), 10)];
+          if (!g) return;
+          idxs = g.list.slice(); label = "Group — " + g.name;
+        }
+        var attempted = idxs.filter(function (i) { return state.ex[i] && state.ex[i].locked; }).length;
+        if (!attempted) {
+          if (status) status.textContent = "Nothing to report in that set yet — lock a prediction in at least one of its exercises first.";
+          announce("Nothing to report in that set yet.");
+          return;
+        }
+        var text = buildLabReportText(idxs, label);
+        var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "tracefirst-lab-report.txt";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+        if (status) status.textContent = "Lab report exported — " + attempted + " exercise" + (attempted === 1 ? "" : "s") + " included. The file is tracefirst-lab-report.txt in your downloads; answer the two reflection prompts in it before you hand it in.";
+        announce("Lab report exported with " + attempted + " exercises.");
+      });
+    })();
+
     /* ---------------- Portable progress file (export / import) ----------------
        Export downloads exactly what tfCollect() produces — the same object
        stored under TF_KEY — as tracefirst-progress.json. Import validates
@@ -25670,7 +26195,7 @@ int main() {
        marker is strictly additive: older saves and files without it
        still validate, load, and merge exactly as before. */
     var TF_PROGRESS_SCHEMA = "tracefirst-progress/1";
-    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes"];
+    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
     function tfIsPlainObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
     function tfCloneJson(x) { return JSON.parse(JSON.stringify(x)); }
     function tfValidateProgressFile(d) {
@@ -25698,6 +26223,7 @@ int main() {
       if (d.primerRead !== undefined && typeof d.primerRead !== "boolean") return false;
       if (d.boltTourSeen !== undefined && typeof d.boltTourSeen !== "boolean") return false;
       if (d.marginNotes !== undefined && !Array.isArray(d.marginNotes)) return false;
+      if (d.pacingPlan !== undefined && d.pacingPlan !== null && !tfIsPlainObj(d.pacingPlan)) return false;
       return true;
     }
     function tfSanitizeProgressFile(d) {
@@ -25816,6 +26342,9 @@ int main() {
       if (imp.authoredExercises !== undefined) out.authoredExercises = tfMergeCollection(cur.authoredExercises, imp.authoredExercises, function (it) { return String(it.id || "") + "|" + String(it.title || "") + "|" + String(it.code || ""); });
       if (imp.instructorExercises !== undefined) out.instructorExercises = tfMergeCollection(cur.instructorExercises, imp.instructorExercises, function (it) { return String(it.id || "") + "|" + String(it.title || "") + "|" + String(it.code || ""); });
       if (imp.assignments !== undefined) out.assignments = tfMergeCollection(cur.assignments, imp.assignments, function (it) { return String(it.title || "") + "|" + String(it.due || "") + "|" + (Array.isArray(it.exs) ? it.exs.join(",") : ""); });
+      // Pacing plan: a single plan per device — keep the current one
+      // under merge; take the file's only where the current has none.
+      if (imp.pacingPlan !== undefined && imp.pacingPlan !== null && !cur.pacingPlan) out.pacingPlan = tfCloneJson(imp.pacingPlan);
       // Object sections: same rule, applied inside the section.
       if (imp.bolt !== undefined && imp.bolt !== null) out.bolt = tfMergeBolt(cur.bolt, imp.bolt);
       if (imp.challenges !== undefined && imp.challenges !== null) out.challenges = tfMergeGeneric(cur.challenges, imp.challenges);
@@ -26549,6 +27078,268 @@ int main() {
         var code = decodeURIComponent(m[1]);
         var ta = $("assign-open-code"); if (ta) ta.value = code;
         openAssignment(code, "Opened from the assignment link.");
+      }
+    })();
+
+
+    /* ---------------- Weekly pacing plan (TFW1:) ----------------
+       A semester-length sibling of assignments, in the same tools.
+       A plan is { title, weeks: [{ label, due, exs: [0-based] }] }:
+       the instructor maps exercises to lecture weeks once, shares
+       one code/link, and every device that opens it keeps the plan.
+       Its share code is "TFW1:" + base64url(JSON {t, w: [{l, d,
+       e: [1-based]}]}); the link is the page address + "#plan-" +
+       code, the same fragment mechanism as #assign-. The plan
+       persists additively as `pacingPlan` inside
+       tracefirst-progress-v1; older saves simply lack the field.
+       "This week's set" is the first week in plan order whose due
+       date is today or later (a week with no due date is never
+       past); if every dated week is past, the last week is shown as
+       the most recent set, marked as finished. Completion ticks come
+       from THIS browser's saved prediction record only (the same
+       assignStatusOf the assignment view uses). Nothing syncs. */
+    var pacingPlan = null;
+    function pacingSanitize(p) {
+      if (!p || typeof p !== "object" || !Array.isArray(p.weeks)) return null;
+      var weeks = [];
+      p.weeks.forEach(function (w, wi) {
+        if (!w || !Array.isArray(w.exs)) return;
+        var exs = [];
+        w.exs.forEach(function (n) { if (typeof n === "number" && n >= 0 && n < EXERCISES.length && exs.indexOf(n) === -1) exs.push(n); });
+        if (!exs.length) return;
+        weeks.push({
+          label: (typeof w.label === "string" && w.label.trim()) ? w.label.trim().slice(0, 80) : ("Week " + (wi + 1)),
+          due: (typeof w.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(w.due)) ? w.due : "",
+          exs: exs
+        });
+      });
+      if (!weeks.length) return null;
+      return { title: (typeof p.title === "string" && p.title.trim()) ? p.title.trim().slice(0, 120) : "Pacing plan", weeks: weeks };
+    }
+    function pacingEncode(p) {
+      var payload = { t: p.title, w: p.weeks.map(function (w) { return { l: w.label, d: w.due, e: w.exs.map(function (i) { return i + 1; }) }; }) };
+      var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      return "TFW1:" + b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function pacingDecode(code) {
+      if (!code) return null;
+      var s = String(code).trim();
+      var at = s.indexOf("TFW1:");
+      if (at === -1) return null;
+      s = s.slice(at + 5).trim().split(/\s/)[0];
+      if (!s) return null;
+      try {
+        var b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        var obj = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        if (!obj || !Array.isArray(obj.w)) return null;
+        var raw = { title: obj.t, weeks: obj.w.map(function (w) {
+          return { label: w && w.l, due: w && w.d, exs: (w && Array.isArray(w.e)) ? w.e.map(function (n) { return (typeof n === "number") ? n - 1 : -1; }) : [] };
+        }) };
+        return pacingSanitize(raw);
+      } catch (e) { return null; }
+    }
+    function pacingCurrentWeekIdx(p) {
+      var today = (typeof todayStr === "function") ? todayStr() : "";
+      if (!today) return 0;
+      for (var i = 0; i < p.weeks.length; i++) {
+        if (!p.weeks[i].due || p.weeks[i].due >= today) return i;
+      }
+      return p.weeks.length - 1;
+    }
+    function pacingWeekRowsHtml(w) {
+      return w.exs.map(function (idx) {
+        var st = assignStatusOf(idx);
+        var done = st.status !== "not attempted";
+        return '<li style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:9px 12px;">' +
+          '<span><strong>' + (done ? "✓" : "○") + " Exercise " + (idx + 1) + "</strong> — " + esc(EXERCISES[idx].title) +
+          ' <span style="color:var(--ink-soft);font-size:.88rem;">(' + esc(st.status) + (st.date ? " · " + esc(st.date) : "") + ")</span></span>" +
+          '<button class="btn ghost small" type="button" data-pacing-go="' + idx + '">Go to exercise</button></li>';
+      }).join("");
+    }
+    function pacingWireGoButtons(box) {
+      box.querySelectorAll("[data-pacing-go]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var idx = parseInt(b.getAttribute("data-pacing-go"), 10);
+          if (typeof stopPlayback === "function") stopPlayback();
+          if (typeof exitInstPlay === "function") exitInstPlay();
+          if (typeof setMode === "function") setMode("tracer");
+          state.current = idx;
+          renderAll();
+          var h = $("ex-title"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+          announce("Exercise " + (idx + 1) + " opened from the pacing plan.");
+        });
+      });
+    }
+    function renderPacingView() {
+      var box = $("pacing-view");
+      if (!box) return;
+      var p = pacingPlan;
+      if (!p) { box.hidden = true; box.innerHTML = ""; return; }
+      var today = (typeof todayStr === "function") ? todayStr() : "";
+      var cur = pacingCurrentWeekIdx(p);
+      var allPast = !!(today && p.weeks.every(function (w) { return w.due && w.due < today; }));
+      var cw = p.weeks[cur];
+      var doneN = 0;
+      cw.exs.forEach(function (idx) { if (assignStatusOf(idx).status !== "not attempted") doneN++; });
+      var html = '<h4 style="font-size:1.05rem;">' + esc(p.title) + "</h4>" +
+        '<p style="font-size:.93rem;color:var(--ink-soft);margin-top:4px;">' + p.weeks.length + " week" + (p.weeks.length === 1 ? "" : "s") + " in this plan · kept on this device only.</p>" +
+        '<div style="margin-top:12px;border:1.5px dashed var(--accent);border-radius:10px;padding:12px 14px;">' +
+        '<p style="font-weight:700;">This week\'s set — ' + esc(cw.label) + "</p>" +
+        '<p style="font-size:.93rem;color:var(--ink-soft);margin-top:2px;">Due: ' + (cw.due ? esc(cw.due) : "no due date") +
+        (allPast ? ' <strong style="color:var(--rust);">· this plan\'s last week has passed — shown as the most recent set</strong>' : "") +
+        " · " + doneN + " of " + cw.exs.length + " attempted in this browser's record.</p>" +
+        '<ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px;">' + pacingWeekRowsHtml(cw) + "</ul></div>";
+      var others = "";
+      p.weeks.forEach(function (w, wi) {
+        if (wi === cur) return;
+        var dn = 0;
+        w.exs.forEach(function (idx) { if (assignStatusOf(idx).status !== "not attempted") dn++; });
+        var past = !!(today && w.due && w.due < today);
+        others += '<details style="margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;">' +
+          '<summary style="cursor:pointer;font-size:.95rem;"><strong>' + esc(w.label) + '</strong> <span style="color:var(--ink-soft);font-size:.88rem;">· due ' +
+          (w.due ? esc(w.due) : "—") + (past ? " · past due" : "") + " · " + dn + " of " + w.exs.length + ' attempted</span></summary>' +
+          '<ul style="list-style:none;padding:0;margin:10px 0 2px;display:grid;gap:8px;">' + pacingWeekRowsHtml(w) + "</ul></details>";
+      });
+      if (others) html += '<p style="font-weight:600;font-size:.92rem;margin-top:14px;">The rest of the plan</p>' + others;
+      box.innerHTML = html;
+      box.hidden = false;
+      pacingWireGoButtons(box);
+    }
+    function renderPacingWeeks() {
+      var box = $("pacing-weeks");
+      if (!box) return;
+      if (!pacingPlan || !pacingPlan.weeks.length) {
+        box.innerHTML = '<p style="font-size:.92rem;color:var(--ink-soft);">No plan on this device yet. Add a week below, or open a plan code.</p>';
+        return;
+      }
+      box.innerHTML = "";
+      pacingPlan.weeks.forEach(function (w, wi) {
+        var row = document.createElement("div");
+        row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:6px;";
+        row.innerHTML = '<span><strong>' + esc(w.label) + '</strong> <span style="color:var(--ink-soft);font-size:.88rem;">· due ' + (w.due ? esc(w.due) : "—") + " · " + w.exs.length + " exercises: " + w.exs.map(function (i) { return i + 1; }).join(", ") + "</span></span>";
+        var rm = document.createElement("button");
+        rm.type = "button"; rm.className = "btn ghost small"; rm.textContent = "Remove week";
+        rm.addEventListener("click", function () {
+          pacingPlan.weeks.splice(wi, 1);
+          if (!pacingPlan.weeks.length) pacingPlan = null;
+          if (typeof tfSave === "function") tfSave();
+          renderPacing();
+          announce("Week removed from the pacing plan.");
+        });
+        row.appendChild(rm);
+        box.appendChild(row);
+      });
+    }
+    function renderPacing() {
+      renderPacingView();
+      renderPacingWeeks();
+      var t = $("pacing-title");
+      if (t && pacingPlan && document.activeElement !== t) t.value = pacingPlan.title;
+    }
+    /* Keep the plan view's ticks live, the same renderAll chain
+       pattern as the assignment view: every tracer completion path
+       ends in renderAll(), so the open plan view re-renders from the
+       current records. renderPacingView never calls renderAll(), so
+       there is no re-entrancy; the instructor editor list is NOT
+       re-rendered here, so a half-built week is never disturbed. */
+    function refreshPacingViewIfOpen() {
+      var box = $("pacing-view");
+      if (!box || box.hidden || !pacingPlan) return;
+      renderPacingView();
+    }
+    renderAll = (function (prevRenderAll) {
+      return function () { prevRenderAll(); refreshPacingViewIfOpen(); };
+    })(renderAll);
+    function openPacingPlan(code, sourceNote) {
+      var p = pacingDecode(code);
+      var status = $("pacing-open-status");
+      if (!p) {
+        if (status) status.textContent = "That code could not be read — check it starts with TFW1: and is complete.";
+        announce("That pacing plan code could not be read.");
+        return false;
+      }
+      pacingPlan = p;
+      if (typeof tfSave === "function") tfSave();
+      renderPacing();
+      var sec = $("pacing-section"); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (status) status.textContent = sourceNote || ("Opened “" + p.title + "” — " + p.weeks.length + " weeks. It replaces the plan that was on this device.");
+      announce("Pacing plan opened: " + p.title + ".");
+      return true;
+    }
+    function pacingCopyText(text, okMsg) {
+      var status = $("pacing-copy-status");
+      function done(ok) {
+        if (status) status.textContent = ok ? okMsg : "Copy failed — select the text and copy it manually.";
+        announce(ok ? okMsg : "Copying failed.");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    }
+    (function initPacing() {
+      var list = $("pacing-exlist");
+      if (list) {
+        list.innerHTML = EXERCISES.map(function (ex, i) {
+          return '<label style="display:flex;gap:9px;align-items:baseline;font-size:.93rem;padding:3px 0;"><input type="checkbox" data-pacing-ex="' + i + '"><span><strong>' + (i + 1) + ".</strong> " + esc(ex.title) + ' <span style="color:var(--ink-soft);">· ' + esc(ex.concept) + "</span></span></label>";
+        }).join("");
+      }
+      renderPacing();
+      var addBtn = $("pacing-add-week-btn");
+      if (addBtn) addBtn.addEventListener("click", function () {
+        var status = $("pacing-add-status");
+        var label = (($("pacing-week-label") || {}).value || "").trim();
+        var due = (($("pacing-week-due") || {}).value || "");
+        var exs = [];
+        if (list) list.querySelectorAll("[data-pacing-ex]").forEach(function (cb) { if (cb.checked) exs.push(parseInt(cb.getAttribute("data-pacing-ex"), 10)); });
+        if (!exs.length) { if (status) status.textContent = "Tick at least one exercise for this week first."; return; }
+        var title = (($("pacing-title") || {}).value || "").trim();
+        if (!pacingPlan) pacingPlan = { title: title.slice(0, 120) || "Pacing plan", weeks: [] };
+        else if (title) pacingPlan.title = title.slice(0, 120);
+        pacingPlan.weeks.push({ label: label.slice(0, 80) || ("Week " + (pacingPlan.weeks.length + 1)), due: due, exs: exs });
+        if (typeof tfSave === "function") tfSave();
+        if (list) list.querySelectorAll("[data-pacing-ex]").forEach(function (cb) { cb.checked = false; });
+        var li = $("pacing-week-label"); if (li) li.value = "";
+        renderPacing();
+        if (status) status.textContent = "Week added — the plan now has " + pacingPlan.weeks.length + " week" + (pacingPlan.weeks.length === 1 ? "" : "s") + ". Make the plan code when it is complete.";
+        announce("Week added to the pacing plan.");
+      });
+      var codeBtn = $("pacing-code-btn");
+      if (codeBtn) codeBtn.addEventListener("click", function () {
+        var status = $("pacing-code-status");
+        if (!pacingPlan || !pacingPlan.weeks.length) { if (status) status.textContent = "Add at least one week first — there is no plan to make a code from yet."; return; }
+        var title = (($("pacing-title") || {}).value || "").trim();
+        if (title) { pacingPlan.title = title.slice(0, 120); if (typeof tfSave === "function") tfSave(); }
+        var out = $("pacing-code-out"); if (out) out.value = pacingEncode(pacingPlan);
+        var created = $("pacing-created"); if (created) created.hidden = false;
+        if (status) status.textContent = "Plan code ready below — it carries the title, every week's due date and exercise list, and nothing else.";
+        announce("Pacing plan code created.");
+      });
+      var clearBtn = $("pacing-clear-btn");
+      if (clearBtn) clearBtn.addEventListener("click", function () {
+        pacingPlan = null;
+        if (typeof tfSave === "function") tfSave();
+        var created = $("pacing-created"); if (created) created.hidden = true;
+        var out = $("pacing-code-out"); if (out) out.value = "";
+        renderPacing();
+        var status = $("pacing-code-status");
+        if (status) status.textContent = "Plan cleared from this device. Students who already opened it keep their own copies.";
+        announce("Pacing plan cleared from this device.");
+      });
+      var copyCode = $("pacing-copy-code-btn");
+      if (copyCode) copyCode.addEventListener("click", function () { var out = $("pacing-code-out"); if (out) pacingCopyText(out.value, "Plan code copied."); });
+      var copyLink = $("pacing-copy-link-btn");
+      if (copyLink) copyLink.addEventListener("click", function () {
+        var out = $("pacing-code-out"); if (!out || !out.value) return;
+        pacingCopyText(location.href.split("#")[0] + "#plan-" + out.value, "Plan link copied.");
+      });
+      var openBtn = $("pacing-open-btn");
+      if (openBtn) openBtn.addEventListener("click", function () { openPacingPlan($("pacing-open-code").value); });
+      var m = /^#plan-(.+)$/.exec(location.hash || "");
+      if (m) {
+        var code = decodeURIComponent(m[1]);
+        var ta = $("pacing-open-code"); if (ta) ta.value = code;
+        openPacingPlan(code, "Opened from the plan link.");
       }
     })();
 
@@ -30385,6 +31176,12 @@ var PINV_ROUNDS = [
           data.assignments = assignments.map(function (a) { return { title: a.title, due: a.due, exs: (a.exs || []).slice() }; });
         }
       } catch (e) {}
+      // Weekly pacing plan (additive field; absent in older saves)
+      try {
+        if (typeof pacingPlan !== "undefined" && pacingPlan) {
+          data.pacingPlan = { title: pacingPlan.title, weeks: pacingPlan.weeks.map(function (w) { return { label: w.label, due: w.due, exs: (w.exs || []).slice() }; }) };
+        }
+      } catch (e) {}
       // Prediction quiz (additive field; absent in older saves)
       try {
         if (typeof quizState !== "undefined" && quizState) {
@@ -30420,6 +31217,7 @@ var PINV_ROUNDS = [
       if (Array.isArray(d.authoredExercises) && d.authoredExercises.length) return true;
       if (Array.isArray(d.instructorExercises) && d.instructorExercises.length) return true;
       if (Array.isArray(d.assignments) && d.assignments.length) return true;
+      if (d.pacingPlan && Array.isArray(d.pacingPlan.weeks) && d.pacingPlan.weeks.length) return true;
       if (d.primerRead) return true;
       if (d.testOut && d.testOut.passed) return true;
       if ((d.tracer || []).some(function (x) { return !!x; })) return true;
@@ -30731,6 +31529,13 @@ var PINV_ROUNDS = [
               exs: a.exs.filter(function (n) { return typeof n === "number" && n >= 0 && n < EXERCISES.length; }) };
           }).filter(function (a) { return a.exs.length; });
           if (typeof renderAssignSaved === "function") renderAssignSaved();
+        }
+      } catch (e) {}
+      // Weekly pacing plan (additive field; absent in older saves)
+      try {
+        if (d.pacingPlan && typeof pacingPlan !== "undefined" && typeof pacingSanitize === "function") {
+          pacingPlan = pacingSanitize(d.pacingPlan);
+          if (typeof renderPacing === "function") renderPacing();
         }
       } catch (e) {}
       // Prediction quiz (additive field; absent in older saves)
