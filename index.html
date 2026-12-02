@@ -331,6 +331,12 @@
         border-radius: 10px; padding: 12px 14px; min-height: 56px;
       }
       .stepnote b { color: var(--accent-strong); }
+      .transcript-block { margin-top: 14px; }
+      .transcript-pre {
+        margin-top: 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+        padding: 12px 14px; font-family: 'IBM Plex Mono', monospace; font-size: .82rem; line-height: 1.5;
+        white-space: pre-wrap; word-break: break-word; max-height: 480px; overflow: auto;
+      }
       .trace-locked {
         margin-top: 14px; border: 1.5px dashed var(--line); border-radius: 10px; padding: 16px;
         color: var(--ink-soft); font-size: .93rem; display: flex; gap: 10px; align-items: flex-start;
@@ -1891,7 +1897,7 @@
             <li><button class="route-step" type="button" data-route="tracer" data-step="3"><span class="route-num" aria-hidden="true">3</span><span class="route-text"><strong>Prediction Tracer, Exercises 1 to 5</strong><span>The core ideas.</span><span class="route-detail" data-detail="3"></span></span><span class="route-state" data-state="3">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="bridge" data-step="4"><span class="route-num" aria-hidden="true">4</span><span class="route-text"><strong>Bridge, first two activities</strong><span>Order code, then write a line.</span><span class="route-detail" data-detail="4"></span></span><span class="route-state" data-state="4">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="gym" data-step="5"><span class="route-num" aria-hidden="true">5</span><span class="route-text"><strong>Debugging Gym, Round 1</strong><span>Find and fix faults.</span><span class="route-detail" data-detail="5"></span></span><span class="route-state" data-state="5">Not yet</span></button></li>
-            <li><button class="route-step" type="button" data-route="tracer" data-step="6"><span class="route-num" aria-hidden="true">6</span><span class="route-text"><strong>Prediction Tracer, Exercises 6 to 173</strong><span>The rest of the course, plus the optional Going Further pack at the end.</span><span class="route-detail" data-detail="6"></span></span><span class="route-state" data-state="6">Not yet</span></button></li>
+            <li><button class="route-step" type="button" data-route="tracer" data-step="6"><span class="route-num" aria-hidden="true">6</span><span class="route-text"><strong>Prediction Tracer, Exercises 6 to 179</strong><span>The rest of the course, plus the optional Going Further pack at the end.</span><span class="route-detail" data-detail="6"></span></span><span class="route-state" data-state="6">Not yet</span></button></li>
             <li><button class="route-step" type="button" data-route="make" data-step="7"><span class="route-num" aria-hidden="true">7</span><span class="route-text"><strong>Make, Prompts 1 to 3</strong><span>Write your own programs.</span><span class="route-detail" data-detail="7"></span></span><span class="route-state" data-state="7">Not yet</span></button></li>
             <li class="route-open"><span class="route-num" aria-hidden="true">8</span><span class="route-text"><strong>Then explore</strong><span>Everything else, in any order.</span></span><span class="route-state">Open</span></li>
           </ol>
@@ -2268,7 +2274,7 @@ for (int i = 0; i < 3; i++) {
             <select class="lecture-select" id="lecture-ex-select" aria-label="Choose an exercise to project"></select>
             <button class="btn" type="button" id="lecture-project-btn">Project this exercise</button>
           </div>
-          <p class="lecture-pick-note">Any of the 173 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
+          <p class="lecture-pick-note">Any of the 179 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
         </div>
 
         <div id="lecture-project" hidden>
@@ -2659,6 +2665,15 @@ for (int i = 0; i < 3; i++) {
                 <div class="lockrow"><button class="btn small" type="button" id="repred-lock" disabled>Lock my second prediction</button><span class="locknote">The trace waits at this checkpoint until you lock.</span></div>
                 <p class="repred-done" id="repred-done" hidden></p>
               </div>
+              <div class="transcript-block" id="transcript-block" hidden>
+                <div class="journal-actions" style="margin-top:0;">
+                  <button class="btn small ghost" type="button" id="transcript-view-btn">View trace transcript</button>
+                  <button class="btn small ghost" type="button" id="transcript-copy-btn">Copy transcript</button>
+                  <span class="journal-status" id="transcript-status" role="status"></span>
+                </div>
+                <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">A plain-text log of the trace you just ran — every step, the memory boxes after it, the output so far, and the step's explanation — to paste into your notes or a lab report.</p>
+                <pre class="transcript-pre" id="transcript-pre" hidden></pre>
+              </div>
             </div>
           </section>
 
@@ -2987,6 +3002,9 @@ for (int i = 0; i < 3; i++) {
         <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Paste several students' TFP1: progress codes at once — <strong>one student per line, their name first, then their code</strong> — and TraceFirst keeps a named roster in this browser. The catalogue gains a per-student breakdown below, and the heatmap can be switched to any roster student. Each code is decoded here and never leaves this device: there are no accounts and nothing is uploaded. The roster is separate from the imported counts above — a code on the roster is not double-counted there.</p>
         <label style="font-weight:600;font-size:.92rem;display:block;margin-top:10px;" for="roster-paste">Names and TFP1: codes — one student per line</label>
         <textarea class="digest-textarea" id="roster-paste" rows="4" placeholder="Ada — TFP1:…" aria-label="Paste students' names and TFP1 progress codes, one student per line" style="margin-top:6px;"></textarea>
+        <label style="font-weight:600;font-size:.92rem;display:block;margin-top:10px;" for="roster-section">Section label for this batch (optional)</label>
+        <input type="text" id="roster-section" maxlength="40" placeholder="e.g. Section A" aria-label="Section label applied to every student added from this paste" style="font:inherit;font-size:.95rem;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);margin-top:6px;width:min(320px,100%);">
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Give a batch a label — <strong>Section A</strong>, <strong>Tuesday lab</strong> — and every student added from this paste carries it. With two labelled sections on the roster, the section comparison below can put their trap rates side by side. Leave it blank and the batch is added without a section, exactly as before.</p>
         <div class="journal-actions">
           <button class="btn" type="button" id="roster-add-btn">Add to roster</button>
           <button class="btn ghost" type="button" id="roster-clear-btn">Clear roster</button>
@@ -3006,6 +3024,15 @@ for (int i = 0; i < 3; i++) {
           <button class="btn ghost small" type="button" id="heatmap-csv-btn">Export heatmap CSV</button>
           <span class="journal-status" id="heatmap-status" role="status"></span>
         </div>
+        <h4 style="margin-top:22px;font-size:.95rem;">Section comparison — trap rates side by side</h4>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">One row per exercise attempted in either of two roster sections: attempts, wrong first predictions, how many of those misses fired a <strong>named misconception</strong>, and the <strong>trap rate</strong> — named-trap misses divided by attempts. A difference between sections is a prompt to look closer, not a verdict: the sections may have attempted different work at different times. Computed from the roster on this device only; students added without a section label are not counted here, and nothing is uploaded.</p>
+        <div class="journal-actions" style="margin-top:10px;">
+          <label style="font-weight:600;font-size:.92rem;" for="seccmp-a">First section</label>
+          <select id="seccmp-a" style="font:inherit;font-size:.95rem;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);"></select>
+          <label style="font-weight:600;font-size:.92rem;" for="seccmp-b">Second section</label>
+          <select id="seccmp-b" style="font:inherit;font-size:.95rem;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);"></select>
+        </div>
+        <div id="seccmp-box"></div>
       </section>
 <section class="card" id="stepnotes-section" style="margin-top:18px;" aria-labelledby="stepnotes-h">
         <h3 id="stepnotes-h">Step notes — instructor annotations on trace steps</h3>
@@ -3735,12 +3762,12 @@ int main() {
         <div id="instructors-body" hidden>
           <div class="lecture-inst-entry">
             <h4>Lecture mode — run a tracer exercise in front of the class</h4>
-            <p>A single projected screen: pick any of the 173 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
+            <p>A single projected screen: pick any of the 179 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
             <div class="journal-actions"><button class="btn small" type="button" id="lecture-open-btn-2">Open Lecture mode</button></div>
           </div>
                     <div class="studio" id="inst-studio">
             <h4>Instructor exercise studio</h4>
-            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 173 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
+            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 179 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
             <div class="authored-field">
               <label for="inst-title">Exercise title</label>
               <input class="authored-input" type="text" id="inst-title" maxlength="80" placeholder="e.g. The average that is not an average" autocomplete="off">
@@ -14044,6 +14071,276 @@ int main() {
           correct: 0,
           explain: "Both calls run the same one body, so one edit moves both results: 2 + 3 + 1 = <b>6</b>, and 10 + 20 + 1 = <b>31</b>. That is the payoff of one definition: fix it — or break it — in a single place, and every caller in every file sees the change."
         }
+      },
+      {
+        concept: "Types — conversions & casts",
+        topic: "Type conversions",
+        title: "The price that lost its cents",
+        goal: "Storing a <b>double</b> into an <b>int</b> box is legal — and lossy. The fraction is <b>truncated</b>: cut off, never rounded.",
+        stories: {
+          health: "A clinic billing app records a charge of <strong>19.99</strong> in a decimal variable, then copies it into a whole-dollars variable for a summary screen. It prints the whole-dollars value.",
+          psych: "A study app records a participant payment of <strong>19.99</strong> in a decimal variable, then copies it into a whole-dollars variable for a totals screen. It prints the whole-dollars value.",
+          business: "A shop app records a sale of <strong>19.99</strong> in a decimal variable, then copies it into a whole-dollars variable for the daily summary. It prints the whole-dollars value.",
+          arts: "A festival app records a ticket price of <strong>19.99</strong> in a decimal variable, then copies it into a whole-dollars variable for a poster. It prints the whole-dollars value."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    double price = 19.99;",
+          "    int dollars = price;",
+          "    cout << dollars << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The double is stored into an int box, and the box is printed. What prints?",
+        options: ["19", "20", "19.99", "It does not compile — a double cannot be stored in an int"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: narrowing rounds to the nearest whole number.</b> Storing a double into an int never rounds, however close the fraction sits to the next whole number: the fraction is cut off. 19.99 becomes 19, not 20." },
+          2: { step: 1, text: "<b>Named misconception: a conversion changes the label, not the value.</b> The type is not a label pasted on the value: an int box has nowhere to keep .99, so the fraction is discarded at the store. What prints is what the box can hold: 19." },
+          3: { step: 1, text: "C++ allows this store: it is a standard conversion, and the compiler performs it silently. The danger is exactly that nothing complains — the program runs, and prints the truncated 19." }
+        },
+        steps: [
+          { line: 4, vars: { price: ["double", "19.99"] }, boxes: [{ name: "price", type: "double", value: "19.99" }], out: "", note: "A <b>double</b> box named <b>price</b> holds <b>19.99</b> — dollars and cents together." },
+          { line: 5, vars: { price: ["double", "19.99"], dollars: ["int", "19"] }, boxes: [{ name: "price", type: "double", value: "19.99" }, { name: "dollars", type: "int", value: "19" }], out: "", note: "<b>The parting step.</b> The value is copied into an <b>int</b> box. The box cannot hold a fraction, so <b>.99 is cut off — not rounded, cut</b>. <b>dollars holds 19</b>. price is untouched: it still holds 19.99." },
+          { line: 6, vars: { price: ["double", "19.99"], dollars: ["int", "19"] }, boxes: [{ name: "price", type: "double", value: "19.99" }, { name: "dollars", type: "int", value: "19" }], out: "19", note: "<b>cout</b> prints what the int box holds: <b>19</b>." },
+          { line: 7, vars: { price: ["double", "19.99"], dollars: ["int", "19"] }, boxes: [{ name: "price", type: "double", value: "19.99" }, { name: "dollars", type: "int", value: "19" }], out: "19", note: "The program ends. Final answer: <b>19</b> — the cents were lost at the store, silently." }
+        ],
+        modify: {
+          prompt: "The price changes to 20.99; the store into the int box is unchanged. What prints now?",
+          code: 'double price = <mark>20.99</mark>;\nint dollars = price;\ncout << dollars << endl;',
+          options: ["20", "21", "20.99", "19"],
+          correct: 0,
+          explain: "The fraction is cut, not rounded: 20.99 stores as <b>20</b>. Any cents at all — .01 or .99 — vanish the same way."
+        }
+      },
+      {
+        concept: "Types — conversions & casts",
+        topic: "Type conversions",
+        title: "The double that arrived too late",
+        goal: "A conversion happens <b>at the store</b> — after the right side has been computed in its own types. An <b>int division</b> loses its fraction <b>before</b> a double box ever sees the result.",
+        stories: {
+          health: "A clinic app totals a patient's pain scores over five days: the whole-number total is <strong>17</strong>, the count is <strong>5</strong>, and this time the average is stored in a <strong>double</strong>. It prints the average.",
+          psych: "A survey program totals five responses into a whole-number <strong>17</strong>, keeps the count <strong>5</strong>, and stores the average in a <strong>double</strong>. It prints the average.",
+          business: "A shop program totals five days of item counts into a whole-number <strong>17</strong>, keeps the count <strong>5</strong>, and stores the average in a <strong>double</strong>. It prints the average.",
+          arts: "A festival program totals five judges' scores into a whole-number <strong>17</strong>, keeps the count <strong>5</strong>, and stores the average in a <strong>double</strong>. It prints the average."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int total = 17;",
+          "    int count = 5;",
+          "    double average = total / count;",
+          "    cout << average << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "This time the average is stored in a double. What prints?",
+        options: ["3", "3.4", "4", "3.5"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: storing into a double restores the fraction.</b> The division runs first, between two ints, and int division discards the fraction before the store is reached. The double faithfully stores the already-whole 3 it is handed — a bigger box cannot recover what was thrown away upstream." },
+          2: { step: 2, text: "You divided in decimals and rounded: 17 / 5 = 3.4, rounded to 4. But no decimal division ever happens here — both operands are int, so the machine truncates to 3, and 3 is what the double stores." },
+          3: { step: 2, text: "Check the division the machine actually performs: 17 / 5 in whole numbers is 3 remainder 2. The remainder is discarded, the 3 is converted and stored, and 3 prints — not the halfway value 3.5." }
+        },
+        steps: [
+          { line: 4, vars: { total: ["int", "17"] }, boxes: [{ name: "total", type: "int", value: "17" }], out: "", note: "The box <b>total</b> holds <b>17</b>, a whole number." },
+          { line: 5, vars: { total: ["int", "17"], count: ["int", "5"] }, boxes: [{ name: "total", type: "int", value: "17" }, { name: "count", type: "int", value: "5" }], out: "", note: "The box <b>count</b> holds <b>5</b>. Both operands of the coming division are ints — remember that." },
+          { line: 6, vars: { total: ["int", "17"], count: ["int", "5"], average: ["double", "3"] }, boxes: [{ name: "total", type: "int", value: "17" }, { name: "count", type: "int", value: "5" }, { name: "average", type: "double", value: "3" }], out: "", note: "<b>The parting step.</b> The right side is computed first, in its own types: <b>total / count</b> is int ÷ int, so the machine gets <b>3</b> and the .4 is discarded <em>here</em>. Only then does the store convert the finished 3 into the double box: <b>average holds 3</b>." },
+          { line: 7, vars: { total: ["int", "17"], count: ["int", "5"], average: ["double", "3"] }, boxes: [{ name: "total", type: "int", value: "17" }, { name: "count", type: "int", value: "5" }, { name: "average", type: "double", value: "3" }], out: "3", note: "<b>cout</b> prints the double's contents: <b>3</b>. A whole-valued double prints without a fraction." },
+          { line: 8, vars: { total: ["int", "17"], count: ["int", "5"], average: ["double", "3"] }, boxes: [{ name: "total", type: "int", value: "17" }, { name: "count", type: "int", value: "5" }, { name: "average", type: "double", value: "3" }], out: "3", note: "The program ends. Final answer: <b>3</b> — the double arrived after the fraction was already gone." }
+        ],
+        modify: {
+          prompt: "One change: total itself is a double from the start. Everything else is untouched. What prints?",
+          code: '<mark>double</mark> total = 17;\nint count = 5;\ndouble average = total / count;\ncout << average << endl;',
+          options: ["3.4", "3", "4", "17"],
+          correct: 0,
+          explain: "Now the division has a double operand, so it runs in decimals: 17.0 / 5 = <b>3.4</b>. The fix was not the box the answer lands in — it was the types the division is computed in."
+        }
+      },
+      {
+        concept: "Types — conversions & casts",
+        topic: "Type conversions",
+        title: "A cast in time",
+        goal: "A <b>cast</b> converts a value <b>before</b> the arithmetic around it runs. Cast an operand and the operation itself changes type; the box the operand came from is untouched.",
+        stories: {
+          health: "A clinic app totals a patient's pain scores over five days: the whole-number total is <strong>17</strong>, the count is <strong>5</strong>, and this time the program <strong>casts the total to a double before dividing</strong>. It prints the average.",
+          psych: "A survey program totals five responses into a whole-number <strong>17</strong>, keeps the count <strong>5</strong>, and this time <strong>casts the total to a double before dividing</strong>. It prints the average.",
+          business: "A shop program totals five days of item counts into a whole-number <strong>17</strong>, keeps the count <strong>5</strong>, and this time <strong>casts the total to a double before dividing</strong>. It prints the average.",
+          arts: "A festival program totals five judges' scores into a whole-number <strong>17</strong>, keeps the count <strong>5</strong>, and this time <strong>casts the total to a double before dividing</strong>. It prints the average."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int total = 17;",
+          "    int count = 5;",
+          "    double average = static_cast<double>(total) / count;",
+          "    cout << average << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The cast is applied to total, before the division. What prints?",
+        options: ["3.4", "3", "4", "17.5"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: the cast arrives after the arithmetic.</b> A cast is not a finish applied to the answer: static_cast&lt;double&gt;(total) converts total itself, before the division runs. The division is then double ÷ int, done in decimals: 17.0 / 5 = 3.4." },
+          2: { step: 2, text: "You kept the fraction and rounded it: the decimal division gives exactly 3.4, and a double stores it as it is — nothing rounds it up to 4." },
+          3: { step: 2, text: "17.5 would need a different division entirely. The cast makes total into 17.0 for this expression, and 17.0 / 5 = 3.4 — the count is still 5." }
+        },
+        steps: [
+          { line: 4, vars: { total: ["int", "17"] }, boxes: [{ name: "total", type: "int", value: "17" }], out: "", note: "The box <b>total</b> holds <b>17</b>, a whole number." },
+          { line: 5, vars: { total: ["int", "17"], count: ["int", "5"] }, boxes: [{ name: "total", type: "int", value: "17" }, { name: "count", type: "int", value: "5" }], out: "", note: "The box <b>count</b> holds <b>5</b>." },
+          { line: 6, vars: { total: ["int", "17"], count: ["int", "5"], average: ["double", "3.4"] }, boxes: [{ name: "total", type: "int", value: "17" }, { name: "count", type: "int", value: "5" }, { name: "average", type: "double", value: "3.4" }], out: "", note: "<b>The parting step.</b> The cast runs first: for this expression, <b>total is converted to 17.0</b> (its own box still holds the int 17). A division with a double operand runs in decimals: 17.0 / 5 = <b>3.4</b>, and the double box stores 3.4." },
+          { line: 7, vars: { total: ["int", "17"], count: ["int", "5"], average: ["double", "3.4"] }, boxes: [{ name: "total", type: "int", value: "17" }, { name: "count", type: "int", value: "5" }, { name: "average", type: "double", value: "3.4" }], out: "3.4", note: "<b>cout</b> prints <b>3.4</b> — the fraction survived, because the cast reached the arithmetic in time." },
+          { line: 8, vars: { total: ["int", "17"], count: ["int", "5"], average: ["double", "3.4"] }, boxes: [{ name: "total", type: "int", value: "17" }, { name: "count", type: "int", value: "5" }, { name: "average", type: "double", value: "3.4" }], out: "3.4", note: "The program ends. Final answer: <b>3.4</b> — the cast changed the arithmetic, not just the storage." }
+        ],
+        modify: {
+          prompt: "The cast moves: it now wraps the whole division instead of the operand. What prints?",
+          code: 'double average = <mark>static_cast&lt;double&gt;(total / count)</mark>;\ncout << average << endl;',
+          options: ["3", "3.4", "4", "0"],
+          correct: 0,
+          explain: "Placement is the whole lesson. Inside the cast, total / count is computed first — in ints, so it truncates to 3 — and the cast then converts that finished 3 to a double. Cast an <b>operand</b> to change the arithmetic; cast the <b>result</b> and you only change the storage."
+        }
+      },
+      {
+        concept: "Types — conversions & casts",
+        topic: "Type conversions",
+        title: "The deliberate cut",
+        goal: "<b>static_cast&lt;int&gt;</b> performs the same truncation as a silent store into an int — the difference is that the programmer <b>asked</b> for it, in writing.",
+        stories: {
+          health: "A nursing program computes a student's grade-point average of <strong>3.85</strong> and needs its whole-number part for an honours list, asking for the conversion with an explicit cast. It prints the whole part.",
+          psych: "A psychology program computes a mean rating of <strong>3.85</strong> and needs its whole-number part for a summary table, asking for the conversion with an explicit cast. It prints the whole part.",
+          business: "A shop program computes an average rating of <strong>3.85</strong> stars and needs its whole-number part for a badge, asking for the conversion with an explicit cast. It prints the whole part.",
+          arts: "A festival program computes an average score of <strong>3.85</strong> and needs its whole-number part for a results board, asking for the conversion with an explicit cast. It prints the whole part."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    double gpa = 3.85;",
+          "    int whole = static_cast<int>(gpa);",
+          "    cout << whole << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The cast is explicit — the programmer asked for an int. What prints?",
+        options: ["3", "4", "3.85", "3.8"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: narrowing rounds to the nearest whole number.</b> static_cast&lt;int&gt; does exactly what the silent store did in the price exercise: it truncates. 3.85 becomes 3. Asking for the conversion in writing makes the loss deliberate — it does not make it smaller." },
+          2: { step: 1, text: "<b>Named misconception: a conversion changes the label, not the value.</b> The cast produces a genuinely new value of a new type: the int 3. gpa still holds 3.85 — the cast copied and converted; it did not relabel." },
+          3: { step: 1, text: "3.8 would be the value rounded to one decimal place. The cast targets int, where no decimal places survive at all: the whole .85 is cut, leaving 3." }
+        },
+        steps: [
+          { line: 4, vars: { gpa: ["double", "3.85"] }, boxes: [{ name: "gpa", type: "double", value: "3.85" }], out: "", note: "A <b>double</b> box named <b>gpa</b> holds <b>3.85</b>." },
+          { line: 5, vars: { gpa: ["double", "3.85"], whole: ["int", "3"] }, boxes: [{ name: "gpa", type: "double", value: "3.85" }, { name: "whole", type: "int", value: "3" }], out: "", note: "<b>The parting step.</b> The cast takes gpa's value and converts it to int: the fraction is <b>truncated</b>, exactly as in a silent narrowing store. <b>whole holds 3</b>; gpa still holds 3.85." },
+          { line: 6, vars: { gpa: ["double", "3.85"], whole: ["int", "3"] }, boxes: [{ name: "gpa", type: "double", value: "3.85" }, { name: "whole", type: "int", value: "3" }], out: "3", note: "<b>cout</b> prints the int: <b>3</b>." },
+          { line: 7, vars: { gpa: ["double", "3.85"], whole: ["int", "3"] }, boxes: [{ name: "gpa", type: "double", value: "3.85" }, { name: "whole", type: "int", value: "3" }], out: "3", note: "The program ends. Final answer: <b>3</b> — an explicit cast truncates just the same; it just admits it." }
+        ],
+        modify: {
+          prompt: "The cast now wraps a product: whole = static_cast<int>(gpa * 2);. What prints?",
+          code: 'double gpa = 3.85;\nint whole = <mark>static_cast&lt;int&gt;(gpa * 2)</mark>;\ncout << whole << endl;',
+          options: ["7", "8", "7.7", "6"],
+          correct: 0,
+          explain: "The product is computed first, in doubles: 3.85 × 2 = 7.7. The cast then truncates the finished product: <b>7</b>. A cast always acts on the whole value inside its parentheses."
+        }
+      },
+      {
+        concept: "Types — conversions & casts",
+        topic: "Type conversions",
+        title: "The counter that rolled over",
+        goal: "An <b>unsigned</b> box has <b>no negative values at all</b>. Arithmetic that runs below zero <b>wraps around</b> the top of the range instead of going negative or stopping at zero.",
+        stories: {
+          health: "A clinic's token dispenser tracks a patient's session tokens in a counter that cannot go negative: it holds <strong>5</strong> tokens, and a treatment uses <strong>8</strong>. The program subtracts and prints the counter.",
+          psych: "A study app tracks a participant's credit tokens in a counter that cannot go negative: it holds <strong>5</strong> credits, and a task charges <strong>8</strong>. The program subtracts and prints the counter.",
+          business: "A loyalty program tracks a customer's tokens in a counter that cannot go negative: it holds <strong>5</strong> tokens, and a reward costs <strong>8</strong>. The program subtracts and prints the counter.",
+          arts: "A festival app tracks a performer's tokens in a counter that cannot go negative: it holds <strong>5</strong> tokens, and a booking costs <strong>8</strong>. The program subtracts and prints the counter."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    unsigned int balance = 5;",
+          "    balance = balance - 8;",
+          "    cout << balance << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "balance is an unsigned int: it cannot hold a negative. What prints?",
+        options: ["4294967293", "-3", "0", "3"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: unsigned is an int that merely warns about negatives.</b> An unsigned box has no sign to warn about: its range starts at 0 and runs to 4294967295, and its arithmetic is circular. 5 − 8 wraps around the top of the range and lands on 4294967293." },
+          2: { step: 1, text: "<b>Named misconception: an unsigned value clamps at zero.</b> Nothing clamps. The count runs past the bottom of the range and re-enters at the top, like an odometer rolling over: three steps below 0 is 4294967293, not 0." },
+          3: { step: 1, text: "3 is the size of the overshoot, not a landing place. Count it on the circle: 0 minus 1 is 4294967295, minus 2 is 4294967294, minus 3 is 4294967293." }
+        },
+        steps: [
+          { line: 4, vars: { balance: ["unsigned int", "5"] }, boxes: [{ name: "balance", type: "unsigned int", value: "5" }], out: "", note: "An <b>unsigned int</b> box named <b>balance</b> holds <b>5</b>. Its range is 0 to 4294967295 — there is no negative side." },
+          { line: 5, vars: { balance: ["unsigned int", "4294967293"] }, boxes: [{ name: "balance", type: "unsigned int", value: "4294967293" }], out: "", note: "<b>The parting step.</b> 5 − 8 is −3, and −3 has nowhere to live in this box. The value <b>wraps around the full circle</b> of 4294967296 values: <b>balance becomes 4294967293</b>." },
+          { line: 6, vars: { balance: ["unsigned int", "4294967293"] }, boxes: [{ name: "balance", type: "unsigned int", value: "4294967293" }], out: "4294967293", note: "<b>cout</b> prints the wrapped value: <b>4294967293</b>. No error, no warning — a silently enormous balance." },
+          { line: 7, vars: { balance: ["unsigned int", "4294967293"] }, boxes: [{ name: "balance", type: "unsigned int", value: "4294967293" }], out: "4294967293", note: "The program ends. Final answer: <b>4294967293</b> — unsigned arithmetic rolls over; it never goes below zero." }
+        ],
+        modify: {
+          prompt: "The subtraction changes: balance = balance - 5;. What prints now?",
+          code: 'unsigned int balance = 5;\nbalance = balance - <mark>5</mark>;\ncout << balance << endl;',
+          options: ["0", "4294967291", "-5", "5"],
+          correct: 0,
+          explain: "Landing exactly on zero is ordinary: 5 − 5 = <b>0</b>, and 0 is inside the range. The wrap happens only when the count tries to go <em>below</em> zero."
+        }
+      },
+      {
+        concept: "Types — conversions & casts",
+        topic: "Type conversions",
+        title: "One double is enough",
+        goal: "In a mixed expression, the <b>wider type wins</b>: if either operand of a division is a <b>double</b>, the int operand is converted and the division runs in decimals.",
+        stories: {
+          health: "A rehab app records a patient's <strong>7</strong> laps (a whole number) swum in <strong>2.0</strong> hours (a decimal), and divides laps by hours to get the pace. It prints the pace.",
+          psych: "A study app records <strong>7</strong> sessions (a whole number) completed in <strong>2.0</strong> hours (a decimal), and divides sessions by hours. It prints the rate.",
+          business: "A delivery app records <strong>7</strong> trips (a whole number) made in <strong>2.0</strong> hours (a decimal), and divides trips by hours. It prints the rate.",
+          arts: "A rehearsal app records <strong>7</strong> run-throughs (a whole number) finished in <strong>2.0</strong> hours (a decimal), and divides run-throughs by hours. It prints the rate."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int laps = 7;",
+          "    double hours = 2.0;",
+          "    double pace = laps / hours;",
+          "    cout << pace << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "One operand is an int, the other a double. What prints?",
+        options: ["3.5", "3", "4", "3.0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: one int operand makes the whole expression int.</b> The promotion runs the other way: a double anywhere in the division pulls the int up. laps is converted to 7.0, the division runs in decimals, and 7.0 / 2.0 = 3.5." },
+          2: { step: 2, text: "You found the fraction and rounded it away: the decimal division gives exactly 3.5, and nothing in the expression rounds — the answer is 3.5, not 4." },
+          3: { step: 2, text: "3.0 is what would print if the division had truncated to a whole 3 and the double had merely stored it. Here the division itself is decimal, so the stored value is 3.5 — and 3.5 is what prints." }
+        },
+        steps: [
+          { line: 4, vars: { laps: ["int", "7"] }, boxes: [{ name: "laps", type: "int", value: "7" }], out: "", note: "The box <b>laps</b> holds <b>7</b>, a whole number." },
+          { line: 5, vars: { laps: ["int", "7"], hours: ["double", "2"] }, boxes: [{ name: "laps", type: "int", value: "7" }, { name: "hours", type: "double", value: "2" }], out: "", note: "The box <b>hours</b> is a <b>double</b> holding 2.0 (the machine writes a whole-valued double as 2). Its type is what matters: it is the double in the coming division." },
+          { line: 6, vars: { laps: ["int", "7"], hours: ["double", "2"], pace: ["double", "3.5"] }, boxes: [{ name: "laps", type: "int", value: "7" }, { name: "hours", type: "double", value: "2" }, { name: "pace", type: "double", value: "3.5" }], out: "", note: "<b>The parting step.</b> The division mixes an int and a double, so the machine <b>converts laps to 7.0</b> and divides in decimals: 7.0 / 2.0 = <b>3.5</b>. pace stores 3.5 — no truncation anywhere." },
+          { line: 7, vars: { laps: ["int", "7"], hours: ["double", "2"], pace: ["double", "3.5"] }, boxes: [{ name: "laps", type: "int", value: "7" }, { name: "hours", type: "double", value: "2" }, { name: "pace", type: "double", value: "3.5" }], out: "3.5", note: "<b>cout</b> prints <b>3.5</b>." },
+          { line: 8, vars: { laps: ["int", "7"], hours: ["double", "2"], pace: ["double", "3.5"] }, boxes: [{ name: "laps", type: "int", value: "7" }, { name: "hours", type: "double", value: "2" }, { name: "pace", type: "double", value: "3.5" }], out: "3.5", note: "The program ends. Final answer: <b>3.5</b> — one double operand was enough to make the whole division decimal." }
+        ],
+        modify: {
+          prompt: "hours becomes an int: int hours = 2;. pace is still a double. What prints?",
+          code: 'int laps = 7;\n<mark>int</mark> hours = 2;\ndouble pace = laps / hours;\ncout << pace << endl;',
+          options: ["3", "3.5", "4", "3.0"],
+          correct: 0,
+          explain: "With both operands int again, the division truncates to 3 before the double store ever sees it — the mirror image of the double that arrived too late. The double box cannot rescue a fraction the division already discarded."
+        }
       }
 
     ];
@@ -14280,7 +14577,8 @@ int main() {
       { name: "Vectors — range-based for", list: [149, 150, 151, 152, 153, 154] },
       { name: "Types — enum and enum class", list: [155, 156, 157, 158, 159, 160] },
       { name: "Loops — input validation", list: [161, 162, 163, 164, 165, 166] },
-      { name: "Programs — multiple files", list: [167, 168, 169, 170, 171, 172] }
+      { name: "Programs — multiple files", list: [167, 168, 169, 170, 171, 172] },
+      { name: "Types — conversions & casts", list: [173, 174, 175, 176, 177, 178] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -15319,7 +15617,7 @@ int main() {
       syncBitsToggle();
       $("trace-locked").style.display = s.locked ? "none" : "";
       $("trace-ui").hidden = !s.locked;
-      if (!s.locked) { renderCode(-1); flowUpdate(-1); var capL = $("play-caption"); if (capL) capL.hidden = true; var cs0 = $("callstack"); if (cs0) cs0.innerHTML = ""; var sc0 = $("stack-col"); if (sc0) sc0.hidden = true; var ivE = $("inv-status"); if (ivE) ivE.hidden = true; return; }
+      if (!s.locked) { renderCode(-1); flowUpdate(-1); var capL = $("play-caption"); if (capL) capL.hidden = true; var cs0 = $("callstack"); if (cs0) cs0.innerHTML = ""; var sc0 = $("stack-col"); if (sc0) sc0.hidden = true; var ivE = $("inv-status"); if (ivE) ivE.hidden = true; if (typeof syncTranscriptUI === "function") syncTranscriptUI(); return; }
       var step = s.step >= 0 ? ex.steps[s.step] : null;
       renderCode(step ? step.line : -1);
       flowUpdate(step ? step.line : -1);
@@ -15357,7 +15655,86 @@ int main() {
         "The highlighted line is always the statement the machine is <b>about to finish</b>. Step slowly on the lines that change a box — those are where mental models break.";
       renderInvStatus();
       renderStepNote();
+      if (typeof syncTranscriptUI === "function") syncTranscriptUI();
     }
+
+    /* ---------------- Plain-text trace transcript ----------------
+       After a trace finishes (traceDone, and not inside a what-if run,
+       whose steps are exploratory rather than the run the student
+       predicted), the student can view or copy a plain-text log of the
+       whole run: the program, their locked prediction and its verdict,
+       then every step with the memory boxes as they stand after it,
+       the output so far, and the step's own explanation with its HTML
+       stripped. The text is built from the exercise's authored steps —
+       the same steps the tracer just walked — at the moment the button
+       is pressed, so it always describes the run on screen. Nothing is
+       stored and nothing leaves the device unless the student copies
+       it. */
+    function transcriptBoxText(box) {
+      if (box.fields) return box.name + " (" + box.type + "): " + box.fields.map(function (f) { return f[0] + " = " + f[1]; }).join(", ");
+      if (box.elems) return box.name + " (" + box.type + ") = [" + box.elems.map(function (v) { return fmtElem(v); }).join(", ") + "] (size " + box.elems.length + ")";
+      if (box.grid) return box.name + " (" + box.type + ") = rows: " + box.grid.map(function (r) { return r.map(function (v) { return fmtElem(v); }).join(" "); }).join(" | ");
+      return box.name + " (" + box.type + ") = " + (box.value == null ? "" : box.value);
+    }
+    function traceTranscriptText() {
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      var lines = [];
+      lines.push("TraceFirst — trace transcript");
+      lines.push("Exercise " + (state.current + 1) + " · " + ex.concept + " · " + ex.title);
+      lines.push("");
+      lines.push("Program:");
+      ex.code.forEach(function (ln, i) { lines.push("  " + (i + 1) + ": " + ln); });
+      lines.push("");
+      if (s.locked && s.selected >= 0 && ex.options[s.selected] != null) {
+        lines.push("Your locked prediction: " + ex.options[s.selected] + (s.correct === true ? " — correct" : s.correct === false ? " — not what the machine did" : ""));
+      }
+      if (s.reLocked && s.reSel >= 0 && ex.options[s.reSel] != null) {
+        lines.push("Your checkpoint re-prediction: " + ex.options[s.reSel] + (s.reCorrect === true ? " — correct" : s.reCorrect === false ? " — not what the machine did" : ""));
+      }
+      if (s.locked) lines.push("");
+      ex.steps.forEach(function (step, i) {
+        lines.push("Step " + (i + 1) + " of " + ex.steps.length + " — line " + (step.line + 1) + ": " + (ex.code[step.line] || "").trim());
+        var boxes = memBoxesOf(step);
+        lines.push("  Memory: " + (boxes.length ? boxes.map(transcriptBoxText).join("; ") : "(no boxes yet)"));
+        lines.push("  Output so far: " + (step.out ? String(step.out).replace(/\n$/, "") : "(nothing printed yet)"));
+        if (step.note) lines.push("  Note: " + catPlain(step.note));
+        lines.push("");
+      });
+      var last = ex.steps[ex.steps.length - 1];
+      lines.push("Final output: " + (last && last.out ? String(last.out).replace(/\n$/, "") : ""));
+      return lines.join("\n");
+    }
+    function syncTranscriptUI() {
+      var block = $("transcript-block"); if (!block) return;
+      var s = state.ex[state.current];
+      var show = !!(s && s.locked && s.traceDone && !(typeof wiActiveHere === "function" && wiActiveHere()));
+      block.hidden = !show;
+      if (!show) { var pre = $("transcript-pre"); if (pre) { pre.hidden = true; pre.textContent = ""; } var st = $("transcript-status"); if (st) st.textContent = ""; var vb = $("transcript-view-btn"); if (vb) vb.textContent = "View trace transcript"; }
+    }
+    (function wireTranscript() {
+      var viewBtn = $("transcript-view-btn"), copyBtn = $("transcript-copy-btn");
+      if (viewBtn) viewBtn.addEventListener("click", function () {
+        var pre = $("transcript-pre"), st = $("transcript-status");
+        if (!pre) return;
+        if (pre.hidden) {
+          pre.textContent = traceTranscriptText();
+          pre.hidden = false;
+          viewBtn.textContent = "Hide trace transcript";
+          if (st) st.textContent = "Transcript shown below — it is the run you just finished.";
+        } else {
+          pre.hidden = true;
+          viewBtn.textContent = "View trace transcript";
+          if (st) st.textContent = "";
+        }
+      });
+      if (copyBtn) copyBtn.addEventListener("click", function () {
+        var st = $("transcript-status");
+        var text = traceTranscriptText();
+        function done(ok) { if (st) st.textContent = ok ? "Transcript copied — paste it into your notes or lab report." : "Copy was blocked by the browser — use View trace transcript and copy it by hand."; }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        else done(false);
+      });
+    })();
 
     /* ---------------- Instructor step notes (student view) ----------------
        A note saved for (exercise, step) in Session & instructor tools
@@ -22920,9 +23297,15 @@ int main() {
       function isId(v) { var t = toks[p]; return t.t === "id" && t.v === v; }
       function isType() { var t = toks[p]; return t.t === "id" && !!TYPES[t.v]; }
       function isCompositeStart() { var t = toks[p]; return t.t === "id" && (t.v === "vector" || t.v === "map" || t.v === "set" || t.v === "unordered_map" || t.v === "unordered_set") && toks[p + 1] && toks[p + 1].t === "op" && toks[p + 1].v === "<"; }
-      function isTypeStart() { var t = toks[p]; return isType() || isCompositeStart() || (t.t === "id" && !!MAKE_CLASS_NAMES[t.v]); }
+      function isTypeStart() { var t = toks[p]; return isType() || isCompositeStart() || (t.t === "id" && !!MAKE_CLASS_NAMES[t.v]) || (t.t === "id" && t.v === "unsigned"); }
       function parseTypeName() {
         var t = peek();
+        if (t.t === "id" && t.v === "unsigned") {
+          next();
+          var nx = peek();
+          if (nx.t === "id" && (nx.v === "int" || nx.v === "long" || nx.v === "short")) { next(); return "unsigned " + nx.v; }
+          return "unsigned int";
+        }
         if (isCompositeStart()) {
           var base = next().v; next();
           var depth = 1, parts = [];
@@ -23361,9 +23744,31 @@ int main() {
           if (t.v === "endl") return { kind: "endl", line: t.line };
           if (t.v === "true") return { kind: "num", val: { t: "int", v: 1 }, line: t.line };
           if (t.v === "false") return { kind: "num", val: { t: "int", v: 0 }, line: t.line };
+          if (t.v === "static_cast" && isOp("<")) {
+            next();
+            var ct = parseTypeName();
+            expectOp(">");
+            expectOp("(");
+            var ce = parseExpr();
+            expectOp(")");
+            return { kind: "conv", type: ct, expr: ce, line: t.line };
+          }
           return { kind: "var", name: t.v, line: t.line };
         }
-        if (isOp("(")) { next(); var e = parseExpr(); expectOp(")"); return e; }
+        if (isOp("(")) {
+          var saveP = p;
+          try {
+            next();
+            var ctype = parseTypeName();
+            if (isOp(")")) {
+              next();
+              var cexpr = parseUnary();
+              return { kind: "conv", type: ctype, expr: cexpr, line: t.line };
+            }
+          } catch (err) { /* not a cast — an ordinary parenthesised expression */ }
+          p = saveP;
+          next(); var e = parseExpr(); expectOp(")"); return e;
+        }
         if (t.t === "eof") fail(t, "the program ended in the middle of a statement — the machine expected more code here.");
         fail(t, "the machine did not expect '" + (t.v || t.t) + "' here. Check for a missing value, a doubled operator, or a statement that starts in a way C++ does not allow.");
       }
@@ -23411,6 +23816,13 @@ int main() {
       if (type.indexOf("<") >= 0 || MAKE_CLASS_NAMES[type] || type === "ifstream" || type === "ofstream") return val;
       if (val.t === "void") throw makeErr(line, "a void function hands nothing back, so there is no value to store in '" + name + "'.");
       if (val.t === "endl") throw makeErr(line, "endl means 'end the line' and belongs only inside a cout chain — it cannot be stored in '" + name + "'.");
+      if (type === "unsigned int" || type === "unsigned long" || type === "unsigned short") {
+        if (val.t === "string") throw makeErr(line, "the machine cannot store text in '" + name + "', because " + name + " is an unsigned box and holds whole numbers only, never a negative.");
+        var umod = type === "unsigned long" ? 18446744073709551616 : (type === "unsigned short" ? 65536 : 4294967296);
+        var uw = Math.trunc(val.v) % umod;
+        if (uw < 0) uw += umod;
+        return { t: "int", v: uw };
+      }
       if (type === "int") {
         if (val.t === "string") throw makeErr(line, "the machine cannot store text in '" + name + "', because " + name + " is an int box and holds whole numbers only.");
         return { t: "int", v: Math.trunc(val.v) };
@@ -31203,7 +31615,7 @@ var PINV_ROUNDS = [
       } catch (e) {}
       // Misconception catalogue imports (additive field; absent in older saves)
       try { if (typeof catalogueImports !== "undefined" && Array.isArray(catalogueImports)) data.catalogueImports = catalogueImports.map(function (r) { return { h: r.h, n: r.n, c: r.c }; }); } catch (e) {}
-      try { if (typeof classRoster !== "undefined" && Array.isArray(classRoster)) data.classRoster = classRoster.map(function (r) { return { name: r.name, h: r.h, n: r.n, c: r.c, t: r.t }; }); } catch (e) {}
+      try { if (typeof classRoster !== "undefined" && Array.isArray(classRoster)) data.classRoster = classRoster.map(function (r) { return { name: r.name, h: r.h, n: r.n, c: r.c, sec: (typeof r.sec === "string") ? r.sec.slice(0, 40) : "", t: r.t }; }); } catch (e) {}
       try { if (typeof exitTicket !== "undefined" && exitTicket) data.exitTicket = { ex: exitTicket.ex, entries: exitTicket.entries.map(function (r) { return { n: r.n, p: r.p, c: r.c, h: r.h }; }) }; } catch (e) {}
       try { if (typeof preClass !== "undefined" && preClass) data.preClass = { ex: preClass.ex, entries: preClass.entries.map(function (r) { return { n: r.n, p: r.p, c: r.c, h: r.h }; }) }; } catch (e) {}
       // Instructor step notes (additive field; absent in older saves)
@@ -31599,6 +32011,7 @@ var PINV_ROUNDS = [
             var c = {};
             if (r.c && typeof r.c === "object" && !Array.isArray(r.c)) Object.keys(r.c).forEach(function (k) { if (typeof r.c[k] === "number" && r.c[k] > 0) c[k.slice(0, 120)] = Math.floor(r.c[k]); });
             return { name: r.name.slice(0, 60), h: r.h.slice(0, 40), n: (typeof r.n === "number" && r.n > 0) ? Math.floor(r.n) : r.t.length, c: c,
+              sec: (typeof r.sec === "string") ? r.sec.slice(0, 40) : "",
               t: r.t.filter(function (e) { return Array.isArray(e) && typeof e[0] === "number"; }).map(function (e) { return [e[0], e[1] === 1 ? 1 : 0, typeof e[2] === "string" ? e[2].slice(0, 120) : ""]; }) };
           });
         }
@@ -32533,7 +32946,14 @@ var PINV_ROUNDS = [
       "less-than lets equals through": "< is strict: it asks whether the left value comes before the right one, and equal values do not come before each other, so a < b is false when a == b. The operator that lets equals through is <=. Equality and ordering are separate questions with separate operators.",
       "== compares the boxes, not the letters": "On std::string, == compares the text: character by character, the whole contents of both strings. Two separate boxes holding the same letters are equal, wherever they live. == never asks whether the two operands are the same box — for strings it asks only whether they spell the same thing.",
       "the longer string compares bigger": "String comparison is not a length contest. It walks both strings character by character and stops at the first position where they differ; that single comparison decides the order. Letters beyond the first difference are never looked at, so a longer string whose early letter is smaller still compares smaller.",
-      "one past the last index must crash": "For a std::string, the index exactly equal to length() is legal and guaranteed: it reads the null character that terminates the string, which prints as nothing. Crashes and exceptions belong elsewhere — at() throws for any index past the last character, and operator[] beyond length() is undefined — but the one-past-the-last slot itself is defined and safe to read."
+      "one past the last index must crash": "For a std::string, the index exactly equal to length() is legal and guaranteed: it reads the null character that terminates the string, which prints as nothing. Crashes and exceptions belong elsewhere — at() throws for any index past the last character, and operator[] beyond length() is undefined — but the one-past-the-last slot itself is defined and safe to read.",
+      "narrowing rounds to the nearest whole number": "Converting a decimal value to a whole-number type never rounds: the fractional part is truncated, cut off entirely, whether the value is 19.01 or 19.99. This happens in a silent store into an int box and in an explicit static_cast<int> alike — the cast makes the loss deliberate, not gentler. If a program needs rounding, it must ask for it (for example with std::round); conversion alone will never supply it.",
+      "a conversion changes the label, not the value": "A variable's type is a property of the box, not a label pasted on the value: an int box physically stores whole numbers only, so a decimal value stored into it loses its fraction at the moment of the store. Conversions copy and convert — the source keeps its own value, and the destination holds only what its type can represent.",
+      "storing into a double restores the fraction": "An expression is evaluated in the types of its operands before any store happens. A division between two ints is finished — fraction discarded — before the result is converted into a double box, so the double stores the already-whole result. To keep a fraction, a double must be present in the arithmetic itself: make an operand a double, or cast one before dividing.",
+      "the cast arrives after the arithmetic": "A cast applies to the value inside its angle brackets and parentheses at the point where it appears, before the surrounding arithmetic runs. static_cast<double>(total) / count divides in decimals because the cast converts total first; static_cast<double>(total / count) converts only the finished, already-truncated result. Placement, not presence, decides what a cast changes.",
+      "unsigned is an int that merely warns about negatives": "An unsigned type has no sign and no negative values: its arithmetic is circular over its range (0 to 4294967295 for unsigned int). A result that would be negative wraps around the top of the range — subtracting 1 from 0 gives 4294967295. The compiler does not warn and the program does not stop; the wrapped value is simply what the box holds.",
+      "an unsigned value clamps at zero": "Unsigned arithmetic does not stop at the bottom of its range. Going one step below 0 lands at the top of the range, the way an odometer rolls over, and further steps count down from there. Nothing in the type clamps, saturates, or raises an error — the wrap is the defined behaviour, which is what makes it dangerous in counters that can be decremented past zero.",
+      "one int operand makes the whole expression int": "Mixed-type arithmetic promotes to the wider type: if either operand of an operation is a double, the other is converted and the operation runs in decimals. A single double is enough — 7 / 2.0 is 3.5, not 3. The int type of one operand never drags the whole expression down; the conversion ladder only climbs."
     };
     function trapNoteFor(name) {
       try {
@@ -32741,8 +33161,9 @@ var PINV_ROUNDS = [
       });
       return { counts: counts, fired: fired };
     }
-    function rosterParseBulk(text) {
+    function rosterParseBulk(text, sec) {
       var added = 0, invalid = 0, dupes = 0;
+      var secLabel = (typeof sec === "string") ? sec.trim().slice(0, 40) : "";
       var re = /TFP1:[A-Za-z0-9_-]+/g, m, matches = [];
       while ((m = re.exec(text)) !== null) matches.push({ code: m[0], at: m.index });
       matches.forEach(function (mt) {
@@ -32754,7 +33175,7 @@ var PINV_ROUNDS = [
         if (classRoster.some(function (r) { return r.h === h; })) { dupes++; return; }
         var name = before || ("Student " + (classRoster.length + 1));
         var rc = rosterCountsFor(obj);
-        classRoster.push({ name: name.slice(0, 60), h: h, n: obj.t.length, c: rc.counts, t: obj.t.map(function (e) { return [e[0], e[1], e[5]]; }) });
+        classRoster.push({ name: name.slice(0, 60), h: h, n: obj.t.length, c: rc.counts, sec: secLabel, t: obj.t.map(function (e) { return [e[0], e[1], e[5]]; }) });
         added++;
       });
       return { added: added, invalid: invalid, dupes: dupes, found: matches.length };
@@ -32780,7 +33201,7 @@ var PINV_ROUNDS = [
     }
     function renderRoster(force) {
       var box = $("roster-list"); if (!box) return;
-      var sig = classRoster.map(function (r) { return r.h; }).join("|");
+      var sig = classRoster.map(function (r) { return r.h + ":" + (r.sec || ""); }).join("|");
       if (!force && sig === renderRoster._sig) return;
       renderRoster._sig = sig;
       if (!classRoster.length) {
@@ -32788,11 +33209,12 @@ var PINV_ROUNDS = [
       } else {
         box.innerHTML = classRoster.map(function (r, ri) {
           var corr = r.t.filter(function (e) { return e[1] === 1; }).length;
-          return '<div class="roster-row"><span><span class="roster-name">' + esc(r.name) + '</span> <span class="roster-meta">' + r.t.length + ' attempted · ' + corr + ' correct</span></span><button class="btn ghost small" type="button" data-roster-remove="' + ri + '">Remove</button></div>';
+          return '<div class="roster-row"><span><span class="roster-name">' + esc(r.name) + '</span> <span class="roster-meta">' + r.t.length + ' attempted · ' + corr + ' correct' + (r.sec ? ' · ' + esc(r.sec) : '') + '</span></span><button class="btn ghost small" type="button" data-roster-remove="' + ri + '">Remove</button></div>';
         }).join("");
       }
       renderCatByStudent(true);
       if (typeof renderHeatmap === "function") renderHeatmap(true);
+      if (typeof renderSectionCompare === "function") renderSectionCompare(false);
     }
     (function wireRoster() {
       var addBtn = $("roster-add-btn"), clearBtn = $("roster-clear-btn"), listBox = $("roster-list");
@@ -32800,7 +33222,7 @@ var PINV_ROUNDS = [
         var st = $("roster-status");
         var raw = $("roster-paste") ? $("roster-paste").value : "";
         if (!raw || raw.indexOf("TFP1:") === -1) { if (st) st.textContent = "No TFP1: code found in the box — paste one student per line, name first, then their code."; return; }
-        var res = rosterParseBulk(raw);
+        var res = rosterParseBulk(raw, $("roster-section") ? $("roster-section").value : "");
         try { tfSave(); } catch (e) {}
         renderRoster(true);
         var parts = [];
@@ -32834,6 +33256,91 @@ var PINV_ROUNDS = [
       });
       renderRoster(true);
       setInterval(function () { try { renderRoster(false); } catch (e) {} }, 1500);
+    })();
+
+    /* ================= Section comparison (instructor) =================
+       Two roster sections side by side, per exercise: attempts, wrong
+       first predictions, named-trap misses, and the trap rate (named-
+       trap misses / attempts). Aggregation reads the same stored
+       roster triples the heatmap uses — [exerciseNumber, correct01,
+       chosenOptionText] — and derives "named trap fired" exactly as
+       rosterCountsFor does: a wrong answer whose chosen option carries
+       a diagnosis naming a misconception. Roster entries added before
+       section labels existed (or saved by an older version, with no
+       `sec` field) simply carry no label and are never counted here.
+       Everything is computed on this device; nothing is uploaded. */
+    function secStatsFor(secLabel) {
+      var per = {};
+      classRoster.forEach(function (r) {
+        if (((r.sec || "").trim()) !== secLabel) return;
+        (r.t || []).forEach(function (e) {
+          var row = per[e[0]] || (per[e[0]] = { att: 0, wrong: 0, trap: 0 });
+          row.att++;
+          if (e[1] !== 0) return;
+          row.wrong++;
+          var ex = EXERCISES[e[0] - 1]; if (!ex || !ex.diagnoses) return;
+          var optIdx = ex.options.indexOf(e[2]);
+          if (optIdx === -1 || !ex.diagnoses[optIdx]) return;
+          if (catNamedName(ex.diagnoses[optIdx].text)) row.trap++;
+        });
+      });
+      return per;
+    }
+    function renderSectionCompare(force) {
+      var box = $("seccmp-box"); if (!box) return;
+      var selA = $("seccmp-a"), selB = $("seccmp-b");
+      var labels = [];
+      classRoster.forEach(function (r) {
+        var s = (r.sec || "").trim();
+        if (s && labels.indexOf(s) === -1) labels.push(s);
+      });
+      labels.sort();
+      var sig = labels.join("|") + "#" + classRoster.map(function (r) { return r.h + ":" + r.t.length; }).join("|") + "#" + (selA ? selA.value : "") + "#" + (selB ? selB.value : "");
+      if (!force && sig === renderSectionCompare._sig) return;
+      renderSectionCompare._sig = sig;
+      if (labels.length < 2) {
+        if (selA) selA.innerHTML = "";
+        if (selB) selB.innerHTML = "";
+        box.innerHTML = '<p class="cat-nodata">Section comparison needs roster students from at least two labelled sections. Type a section label in the box above the roster paste area when you add each section\u2019s codes — students added without a label are not counted here.</p>';
+        return;
+      }
+      function fillSelect(sel, preferIdx) {
+        var cur = sel.value;
+        sel.innerHTML = labels.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + "</option>"; }).join("");
+        sel.value = (labels.indexOf(cur) !== -1) ? cur : labels[preferIdx];
+      }
+      if (selA) fillSelect(selA, 0);
+      if (selB) fillSelect(selB, labels.length - 1);
+      var aLabel = selA ? selA.value : labels[0];
+      var bLabel = selB ? selB.value : labels[labels.length - 1];
+      var A = secStatsFor(aLabel), B = secStatsFor(bLabel);
+      var seen = {};
+      Object.keys(A).forEach(function (k) { seen[k] = true; });
+      Object.keys(B).forEach(function (k) { seen[k] = true; });
+      var nums = Object.keys(seen).map(function (k) { return parseInt(k, 10); }).filter(function (n) { return !isNaN(n); }).sort(function (x, y) { return x - y; });
+      if (!nums.length) {
+        box.innerHTML = '<p class="cat-nodata">Neither section has attempted an exercise yet in the roster codes on this device, so there is nothing to compare — no rows, and no invented zeros.</p>';
+        return;
+      }
+      function cells(st) {
+        if (!st) return "<td>0</td><td>0</td><td>0</td><td>—</td>";
+        return "<td>" + st.att + "</td><td>" + st.wrong + "</td><td>" + st.trap + "</td><td>" + (st.att ? Math.round((st.trap / st.att) * 100) + "%" : "—") + "</td>";
+      }
+      var html = '<div class="digest-table-wrap"><table class="digest-table"><thead><tr><th scope="col">Exercise</th>' +
+        '<th scope="col">' + esc(aLabel) + " — attempts</th><th scope=\"col\">" + esc(aLabel) + " — wrong</th><th scope=\"col\">" + esc(aLabel) + " — named traps</th><th scope=\"col\">" + esc(aLabel) + " — trap rate</th>" +
+        '<th scope="col">' + esc(bLabel) + " — attempts</th><th scope=\"col\">" + esc(bLabel) + " — wrong</th><th scope=\"col\">" + esc(bLabel) + " — named traps</th><th scope=\"col\">" + esc(bLabel) + " — trap rate</th></tr></thead><tbody>";
+      nums.forEach(function (n) {
+        var ex = EXERCISES[n - 1];
+        html += "<tr><td><strong>Exercise " + n + "</strong>" + (ex ? " — " + esc(ex.title + " (" + ex.concept + ")") : "") + "</td>" + cells(A[n]) + cells(B[n]) + "</tr>";
+      });
+      html += "</tbody></table></div>";
+      box.innerHTML = html;
+    }
+    (function wireSectionCompare() {
+      var selA = $("seccmp-a"), selB = $("seccmp-b");
+      if (selA) selA.addEventListener("change", function () { renderSectionCompare(true); });
+      if (selB) selB.addEventListener("change", function () { renderSectionCompare(true); });
+      renderSectionCompare(true);
     })();
 
     /* ================= Assign by trap (instructor) =================
