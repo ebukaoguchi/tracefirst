@@ -332,6 +332,16 @@
       }
       .stepnote b { color: var(--accent-strong); }
       .transcript-block { margin-top: 14px; }
+      /* Diagnose the wrong prediction: step picker + replay panel */
+      .diag-pred { margin-top: 10px; border: 1.5px solid var(--amber); background: var(--amber-soft); border-radius: 10px; padding: 11px 14px; font-size: .95rem; }
+      .diag-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+      .diag-step { text-align: left; border: 1.5px solid var(--line); background: var(--panel); border-radius: 10px; padding: 10px 12px; cursor: pointer; font: inherit; width: 100%; color: var(--ink); }
+      .diag-step[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .diag-step.parting { border-color: var(--accent); background: var(--accent-soft); }
+      .diag-step .ds-head { font-weight: 700; font-size: .9rem; }
+      .diag-step .ds-code { font-family: 'IBM Plex Mono', monospace; font-size: .88rem; white-space: pre-wrap; }
+      .diag-step .ds-meta { font-size: .85rem; color: var(--ink-soft); margin-top: 3px; }
+      .replay-boxes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
       .transcript-pre {
         margin-top: 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
         padding: 12px 14px; font-family: 'IBM Plex Mono', monospace; font-size: .82rem; line-height: 1.5;
@@ -2001,6 +2011,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10"/></svg>
           Predict the input
         </button>
+        <button class="mode-btn" type="button" id="mode-diag" role="tab" aria-controls="diag-mode" aria-selected="false" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8 7l7 4M8 17l7-4"/></svg>
+          Diagnose the wrong prediction
+        </button>
 
         </div>
         <div class="mode-cluster">
@@ -2095,6 +2109,7 @@
           <button class="drawer-row" type="button" data-drawer-mode="owncode" aria-current="false"><span class="drawer-row-name">Trace your own code</span><span class="drawer-hint" data-hint="owncode"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="spot" aria-current="false"><span class="drawer-row-name">Spot the difference</span><span class="drawer-hint" data-hint="spot"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="pinv" aria-current="false"><span class="drawer-row-name">Predict the input</span><span class="drawer-hint" data-hint="pinv"></span></button>
+          <button class="drawer-row" type="button" data-drawer-mode="diag" aria-current="false"><span class="drawer-row-name">Diagnose the wrong prediction</span><span class="drawer-hint" data-hint="diag"></span></button>
           <div class="drawer-group-label">Write and author</div>
           <button class="drawer-row" type="button" data-drawer-mode="make" aria-current="false"><span class="drawer-row-name">Make</span><span class="drawer-hint" data-hint="make"></span></button>
         </nav>
@@ -2223,6 +2238,32 @@ for (int i = 0; i < 3; i++) {
       </div><!-- /bolt-mode -->
 
       <div id="tracer-mode" role="tabpanel" tabindex="0">
+      <section class="card" id="replay-panel" hidden aria-labelledby="replay-h" style="margin-bottom:18px;">
+        <span class="concept-tag" id="replay-tag">Trace replay</span>
+        <h3 id="replay-h" style="font-size:1.15rem;">Trace replay</h3>
+        <p id="replay-sub" style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">A replay rebuilds one finished trace from its exercise, with the locked prediction and its verdict in place. Step through it exactly as the student did.</p>
+        <div class="diag-pred" id="replay-pred" hidden></div>
+        <div id="replay-body" style="margin-top:12px;"></div>
+        <div class="lockrow" id="replay-controls" style="margin-top:12px;" hidden>
+          <button class="btn ghost small" type="button" id="replay-back">◀ Back</button>
+          <button class="btn small" type="button" id="replay-step-btn">Step ▶</button>
+          <button class="btn ghost small" type="button" id="replay-play">Play</button>
+          <button class="btn ghost small" type="button" id="replay-restart">Restart</button>
+          <span class="journal-status" id="replay-meta" role="status"></span>
+        </div>
+        <div class="lockrow" style="margin-top:12px;">
+          <button class="btn ghost small" type="button" id="replay-close">Close replay</button>
+        </div>
+        <details style="margin-top:14px;">
+          <summary style="cursor:pointer;font-weight:600;font-size:.92rem;">Open a different replay</summary>
+          <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">Paste a replay link or a TFV1: code. The code carries only the exercise number and the locked choices — the trace itself is rebuilt from the exercise on this page, so the watcher sees exactly the steps the student saw. Nothing is uploaded, and opening a replay changes nothing in your own record.</p>
+          <textarea class="digest-textarea" id="replay-paste" rows="2" placeholder="TFV1:… or a replay link" aria-label="Paste a trace replay link or code" style="margin-top:6px;"></textarea>
+          <div class="lockrow" style="margin-top:8px;">
+            <button class="btn small" type="button" id="replay-open-btn">Open replay</button>
+            <span class="journal-status" id="replay-open-status" role="status"></span>
+          </div>
+        </details>
+      </section>
       <section class="card brief-panel" id="brief-panel" aria-labelledby="brief-h" hidden>
         <div class="brief-head">
           <div>
@@ -2274,7 +2315,7 @@ for (int i = 0; i < 3; i++) {
             <select class="lecture-select" id="lecture-ex-select" aria-label="Choose an exercise to project"></select>
             <button class="btn" type="button" id="lecture-project-btn">Project this exercise</button>
           </div>
-          <p class="lecture-pick-note">Any of the 179 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
+          <p class="lecture-pick-note">Any of the 185 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
         </div>
 
         <div id="lecture-project" hidden>
@@ -2669,9 +2710,11 @@ for (int i = 0; i < 3; i++) {
                 <div class="journal-actions" style="margin-top:0;">
                   <button class="btn small ghost" type="button" id="transcript-view-btn">View trace transcript</button>
                   <button class="btn small ghost" type="button" id="transcript-copy-btn">Copy transcript</button>
+                  <button class="btn small ghost" type="button" id="replay-link-btn">Copy replay link</button>
+                  <button class="btn small ghost" type="button" id="replay-open-panel-btn">Open a replay</button>
                   <span class="journal-status" id="transcript-status" role="status"></span>
                 </div>
-                <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">A plain-text log of the trace you just ran — every step, the memory boxes after it, the output so far, and the step's explanation — to paste into your notes or a lab report.</p>
+                <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">A plain-text log of the trace you just ran — every step, the memory boxes after it, the output so far, and the step's explanation — to paste into your notes or a lab report. The replay link is the watchable version of the same run: whoever opens it steps through this trace with your locked prediction and its verdict in place, exactly as you saw it. It carries no name and changes nothing in their record.</p>
                 <pre class="transcript-pre" id="transcript-pre" hidden></pre>
               </div>
             </div>
@@ -3674,6 +3717,28 @@ int main() {
         <p class="foot"><strong>How this mode fits:</strong> the Prediction Tracer runs programs forwards, and Trace your own code runs yours. This mode runs the same machine in reverse — from a required output back to the input that forces it — which is the shape of testing: pick the input that reaches the behaviour you need to see, including the input that makes the program fail.</p>
       </div><!-- /pinv-mode -->
 
+<div id="diag-mode" role="tabpanel" tabindex="0" hidden>
+        <section class="bridge-intro">
+          <h2>Diagnose the wrong prediction: find where a model parted from the machine.</h2>
+          <p>Every round shows a tracer program, a <strong>wrong prediction another student locked</strong>, and the trace the machine actually ran. The wrong answer did not come from nowhere: it came from a model of the program that agreed with the machine for a while and then parted from it. Your job is to name <strong>the step where they parted</strong> — the first step the wrong model can no longer explain.</p>
+        </section>
+        <section class="toolbar" id="diag-rounds" aria-label="Choose a Diagnose the wrong prediction round">
+          <div>
+            <div class="tlabel">Rounds — nine wrong predictions, in order</div>
+            <div class="exnav" id="diagnav"></div>
+          </div>
+          <div class="scorebar" id="diag-scorebar" aria-label="Your Diagnose the wrong prediction progress"></div>
+        </section>
+        <section class="card" id="diag-card" style="margin-top:18px;" aria-labelledby="diag-title">
+          <span class="concept-tag" id="diag-tag"></span>
+          <h2 id="diag-title" style="font-size:1.25rem;"></h2>
+          <p class="ch-prompt" id="diag-task"></p>
+          <div id="diag-body"></div>
+          <div class="make-msg info show" id="diag-msg" role="status">Read the locked prediction, walk the trace, then pick the step where the two parted.</div>
+        </section>
+        <p class="foot"><strong>How this mode fits:</strong> the Prediction Tracer diagnoses <em>your</em> wrong predictions after you lock them. This mode turns the same machinery on someone else's: reading a wrong model closely enough to find its parting step is the skill a teacher uses on a student's answer, and the skill you will use on your own predictions the moment you can watch them from outside.</p>
+      </div><!-- /diag-mode -->
+
       <div id="make-mode" role="tabpanel" tabindex="0" hidden>
         <section class="make-intro">
           <h2>Make: write and run your own C++</h2>
@@ -3767,7 +3832,7 @@ int main() {
           </div>
                     <div class="studio" id="inst-studio">
             <h4>Instructor exercise studio</h4>
-            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 179 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
+            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 185 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
             <div class="authored-field">
               <label for="inst-title">Exercise title</label>
               <input class="authored-input" type="text" id="inst-title" maxlength="80" placeholder="e.g. The average that is not an average" autocomplete="off">
@@ -14341,8 +14406,292 @@ int main() {
           correct: 0,
           explain: "With both operands int again, the division truncates to 3 before the double store ever sees it — the mirror image of the double that arrived too late. The double box cannot rescue a fraction the division already discarded."
         }
+      },
+      {
+        concept: "Logic · De Morgan — not over &&",
+        topic: "Boolean logic",
+        title: "Not both",
+        goal: "A <b>!</b> in front of a parenthesised test negates <b>the whole test</b>: <b>!(a && b)</b> asks whether it is false that both hold. It does not hand a negation to each side — moving ! inside is a rewrite with rules of its own, and this set is about those rules.",
+        stories: {
+          health: "A clinic's records room stays locked for anyone who is not both badged and escorted. A nurse arrives <strong>badged</strong> but <strong>unescorted</strong>. The door program works out whether it stays locked, and prints the answer.",
+          psych: "A psychology lab's test-materials room stays locked for anyone who is not both badged and escorted. A research assistant arrives <strong>badged</strong> but <strong>unescorted</strong>. The door program works out whether it stays locked, and prints the answer.",
+          business: "A shop's stockroom stays locked for anyone who is not both badged and escorted. A clerk arrives <strong>badged</strong> but <strong>unescorted</strong>. The door program works out whether it stays locked, and prints the answer.",
+          arts: "A theatre's prop store stays locked for anyone who is not both badged and escorted. A stagehand arrives <strong>badged</strong> but <strong>unescorted</strong>. The door program works out whether it stays locked, and prints the answer."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    bool badged = true;",
+          "    bool escorted = false;",
+          "    bool locked = !(badged && escorted);",
+          "    cout << locked << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The nurse is badged but unescorted. What prints?",
+        options: ["1", "0", "true", "false"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: not distributes without flipping.</b> You pushed the ! inside the parentheses and handed it to each flag — !badged && !escorted — but left the && standing. Moving a ! inside flips the operator: !(a && b) is !a || !b. Your version computes false && true = false. The machine negates the finished && instead: !(true && false) = !false = true." },
+          2: { step: 4, text: "<b>Named misconception: a bool prints as the word true.</b> The box does hold true — but this program never sets boolalpha, so cout writes a bool as a number: 1 for true, 0 for false. What prints is 1." },
+          3: { step: 3, text: "false is the value of the test inside the parentheses — badged && escorted — before the ! is applied, and it would print as 0 in any case, not as the word false. The ! turns it into true, and true prints as 1." }
+        },
+        steps: [
+          { line: 4, vars: { badged: ["bool", "true"] }, out: "", note: "The first flag: <b>badged</b> holds <b>true</b> — this staff member has their badge." },
+          { line: 5, vars: { badged: ["bool", "true"], escorted: ["bool", "false"] }, out: "", note: "The second flag: <b>escorted</b> holds <b>false</b> — nobody is escorting them." },
+          { line: 6, vars: { badged: ["bool", "true"], escorted: ["bool", "false"] }, out: "", note: "<b>The parting step.</b> The parentheses finish first: <b>badged && escorted</b> is true && false, which is <b>false</b> — an && needs both sides. The ! has not spoken yet; it negates this finished result, not the flags one at a time." },
+          { line: 6, vars: { badged: ["bool", "true"], escorted: ["bool", "false"], locked: ["bool", "true"] }, out: "", note: "Now the ! applies — to the whole test: !false is <b>true</b>, and that is what lands in <b>locked</b>. Read it as one question: is it false that both hold? Yes." },
+          { line: 7, vars: { badged: ["bool", "true"], escorted: ["bool", "false"], locked: ["bool", "true"] }, out: "1", note: "<b>cout</b> prints the bool as a number: <b>1</b> for true. The word true never appears." },
+          { line: 8, vars: { badged: ["bool", "true"], escorted: ["bool", "false"], locked: ["bool", "true"] }, out: "1", note: "The program ends. Final answer: <b>1</b> — the door stays locked, because the two flags were not both set." }
+        ],
+        modify: {
+          prompt: "escorted becomes true as well (the marked line). What prints now?",
+          code: 'bool badged = true;\nbool escorted = <mark>true</mark>;\nbool locked = !(badged && escorted);\ncout << locked << endl;',
+          options: ["0", "1", "true", "false"],
+          correct: 0,
+          explain: "Now both flags hold: badged && escorted is true, and the ! negates it to false. locked holds false, and a bool prints as <b>0</b>."
+        }
+      },
+      {
+        concept: "Logic · De Morgan — not over ||",
+        topic: "Boolean logic",
+        title: "Either one keeps you in",
+        goal: "<b>!(a || b)</b> is true only when <b>both</b> sides fail: the ! negates the finished ||, and an || with even one true side is already true.",
+        stories: {
+          health: "A rehab app advises patients on a daily walk. It says go out only when it is <strong>not</strong> the case that it is raining or windy. Today: <strong>no rain</strong>, but <strong>windy</strong>. The app prints its advice.",
+          psych: "A study app sends participants a daily prompt to walk outside, only when it is <strong>not</strong> raining or windy. Today: <strong>no rain</strong>, but <strong>windy</strong>. The app prints its advice.",
+          business: "A courier app tells riders whether to start a delivery run: go out only when it is <strong>not</strong> raining or windy. Today: <strong>no rain</strong>, but <strong>windy</strong>. The app prints its call.",
+          arts: "A street-theatre app calls an outdoor rehearsal only when it is <strong>not</strong> raining or windy. Today: <strong>no rain</strong>, but <strong>windy</strong>. The app prints its call."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    bool raining = false;",
+          "    bool windy = true;",
+          "    if (!(raining || windy)) {",
+          "        cout << \"Go out\" << endl;",
+          "    } else {",
+          "        cout << \"Stay in\" << endl;",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        question: "No rain, but windy. What prints?",
+        options: ["Stay in", "Go out", "Go out then Stay in", "Nothing prints"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: not distributes without flipping.</b> You pushed the ! inside and gave each flag its own: !raining || !windy is true || false = true, so the walk happens. But moving ! inside an || flips it to &&: !(a || b) is !a && !b. The machine never rewrites at all — it negates the finished ||: !(false || true) = !true = false, and the else branch runs." },
+          2: { step: 3, text: "<b>Named misconception: both branches of an if-else run.</b> An if-else is a fork, not a checklist: the test sends the machine down exactly one branch. The test is false, so only the else branch — Stay in — ever runs." },
+          3: { step: 3, text: "A failed if is not a dead end when an else is attached: the else branch is exactly the road a false test takes. The test is false, so the machine runs the else and prints Stay in." }
+        },
+        steps: [
+          { line: 4, vars: { raining: ["bool", "false"] }, out: "", note: "The first weather flag: <b>raining</b> is <b>false</b>." },
+          { line: 5, vars: { raining: ["bool", "false"], windy: ["bool", "true"] }, out: "", note: "The second: <b>windy</b> is <b>true</b>. One of the two is enough to matter — the test uses ||." },
+          { line: 6, vars: { raining: ["bool", "false"], windy: ["bool", "true"] }, out: "", note: "<b>The parting step.</b> Inside the parentheses first: <b>raining || windy</b> is false || true, which is <b>true</b> — an || needs only one side. The ! then negates that finished result." },
+          { line: 6, vars: { raining: ["bool", "false"], windy: ["bool", "true"] }, out: "", note: "!true is <b>false</b>, so the if fails and the machine takes the <b>else</b> branch. The Go out line is skipped entirely." },
+          { line: 9, vars: { raining: ["bool", "false"], windy: ["bool", "true"] }, out: "Stay in", note: "The else branch prints: <b>Stay in</b>." },
+          { line: 11, vars: { raining: ["bool", "false"], windy: ["bool", "true"] }, out: "Stay in", note: "The program ends. Final answer: <b>Stay in</b> — one true flag was enough to make the whole || true, and the ! turned on that." }
+        ],
+        modify: {
+          prompt: "The wind drops: windy becomes false (the marked line). What prints now?",
+          code: 'bool raining = false;\nbool windy = <mark>false</mark>;\nif (!(raining || windy)) {\n    cout << "Go out" << endl;\n} else {\n    cout << "Stay in" << endl;\n}',
+          options: ["Go out", "Stay in", "Nothing prints", "Go out then Stay in"],
+          correct: 0,
+          explain: "With both flags false, raining || windy is false, and the ! turns it true: the if branch runs and prints <b>Go out</b>. The correct rewrite of the test is !raining && !windy — true && true — the same answer by De Morgan's rule."
+        }
+      },
+      {
+        concept: "Logic · negated comparisons",
+        topic: "Boolean logic",
+        title: "Not above freezing",
+        goal: "A <b>!</b> in front of a comparison negates the <b>finished comparison</b>: the comparison runs first, and the ! flips its answer. <b>!(temp &gt; 32)</b> is the test temp &lt;= 32 in disguise.",
+        stories: {
+          health: "A clinic's vaccine fridge monitor raises a freezing-risk flag when the temperature is <strong>not above</strong> 32 degrees. The sensor reads <strong>30</strong>. The program works out the flag and prints it.",
+          psych: "A lab's sample-freezer monitor raises a risk flag when the temperature is <strong>not above</strong> 32 degrees. The sensor reads <strong>30</strong>. The program works out the flag and prints it.",
+          business: "A grocer's cold-room monitor raises a risk flag when the temperature is <strong>not above</strong> 32 degrees. The sensor reads <strong>30</strong>. The program works out the flag and prints it.",
+          arts: "A theatre's instrument store monitor raises a risk flag when the temperature is <strong>not above</strong> 32 degrees. The sensor reads <strong>30</strong>. The program works out the flag and prints it."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int temp = 30;",
+          "    bool freezing = !(temp > 32);",
+          "    cout << freezing << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The sensor reads 30. What prints?",
+        options: ["1", "0", "true", "false"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: the not is decoration.</b> You answered with the bare comparison — 30 &gt; 32 is false, so 0 — and read the ! as emphasis. The ! is an operator with a job: it takes the finished comparison, false, and returns its opposite, true. Dropping it answers a different program." },
+          2: { step: 3, text: "<b>Named misconception: a bool prints as the word true.</b> freezing does hold true, but cout writes a bool as a number unless boolalpha is set: 1 for true. The word true is never printed." },
+          3: { step: 2, text: "false is the comparison's own value, before the ! touches it — and a bool would print as 0 anyway, not as the word false. The ! flips the value to true first, and true prints as 1." }
+        },
+        steps: [
+          { line: 4, vars: { temp: ["int", "30"] }, out: "", note: "The thermometer box: <b>temp</b> holds <b>30</b>." },
+          { line: 5, vars: { temp: ["int", "30"] }, out: "", note: "<b>The parting step.</b> The parentheses finish first: is <b>30 &gt; 32</b>? <b>False.</b> That finished answer is what the ! is waiting for." },
+          { line: 5, vars: { temp: ["int", "30"], freezing: ["bool", "true"] }, out: "", note: "The ! takes the finished comparison and hands back its opposite: !false is <b>true</b>, and <b>freezing</b> becomes true. Negating a comparison is the same as flipping it: !(temp &gt; 32) says exactly what temp &lt;= 32 says." },
+          { line: 6, vars: { temp: ["int", "30"], freezing: ["bool", "true"] }, out: "1", note: "<b>cout</b> prints the bool as <b>1</b>." },
+          { line: 7, vars: { temp: ["int", "30"], freezing: ["bool", "true"] }, out: "1", note: "The program ends. Final answer: <b>1</b> — 30 is not above 32, so the negated test holds." }
+        ],
+        modify: {
+          prompt: "The day warms up: temp becomes 40 (the marked line). What prints now?",
+          code: 'int temp = <mark>40</mark>;\nbool freezing = !(temp > 32);\ncout << freezing << endl;',
+          options: ["0", "1", "true", "false"],
+          correct: 0,
+          explain: "40 &gt; 32 is true, and the ! negates it: freezing is false, printed as <b>0</b>. The flipped-comparison reading agrees: 40 &lt;= 32 is false."
+        }
+      },
+      {
+        concept: "Logic · De Morgan — checking a rewrite",
+        topic: "Boolean logic",
+        title: "The rewrite that is not one",
+        goal: "Two lines that look like rewrites of each other can still be <b>different tests</b>. A rewrite is only a rewrite if it agrees on <b>every</b> input — one disagreeing input is enough to convict it.",
+        stories: {
+          health: "A clinic portal has a flag pair: <strong>x</strong> (chart complete) is true and <strong>y</strong> (consent signed) is false. A programmer rewrote the portal's hold test and claims the new line is the old line in another shape. The program runs both lines on the same flags and prints both answers.",
+          psych: "A study app has a flag pair: <strong>x</strong> (briefed) is true and <strong>y</strong> (debriefed) is false. A programmer rewrote the app's hold test and claims the new line is the old line in another shape. The program runs both lines on the same flags and prints both answers.",
+          business: "A delivery app has a flag pair: <strong>x</strong> (paid) is true and <strong>y</strong> (packed) is false. A programmer rewrote the app's hold test and claims the new line is the old line in another shape. The program runs both lines on the same flags and prints both answers.",
+          arts: "A rehearsal app has a flag pair: <strong>x</strong> (cast) is true and <strong>y</strong> (costumed) is false. A programmer rewrote the app's hold test and claims the new line is the old line in another shape. The program runs both lines on the same flags and prints both answers."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    bool x = true;",
+          "    bool y = false;",
+          "    bool first = !(x && y);",
+          "    bool second = !x && !y;",
+          "    cout << first << \" \" << second << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "Both lines run on the same flags. What prints?",
+        options: ["1 0", "1 1", "0 0", "0 1"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 4, text: "<b>Named misconception: not distributes without flipping.</b> You treated the second line as the first line rewritten — the ! handed to each variable, the && untouched. A rewrite that moves ! inside must flip the operator: !(x && y) is !x || !y. Left as &&, the second line computes false && true = false while the first line is true: 1 0, not 1 1." },
+          2: { step: 2, text: "<b>Named misconception: the not is decoration.</b> Both of your values are the un-negated pieces: x && y is false, and !x && !y is false. But the first line's ! is a real operator: it takes the false inside its parentheses and returns true. first is 1, not 0." },
+          3: { step: 6, text: "The two values are swapped. first is the negated && — true, printed first — and second is the && of the negations — false, printed second. The print order follows the cout order: first, then second: 1 0." }
+        },
+        steps: [
+          { line: 4, vars: { x: ["bool", "true"] }, out: "", note: "The first flag: <b>x</b> holds <b>true</b>." },
+          { line: 5, vars: { x: ["bool", "true"], y: ["bool", "false"] }, out: "", note: "The second flag: <b>y</b> holds <b>false</b>. Both lines below read these same two boxes." },
+          { line: 6, vars: { x: ["bool", "true"], y: ["bool", "false"] }, out: "", note: "Inside the first line's parentheses: <b>x && y</b> is true && false = <b>false</b>." },
+          { line: 6, vars: { x: ["bool", "true"], y: ["bool", "false"], first: ["bool", "true"] }, out: "", note: "The ! negates that finished result: <b>first</b> becomes <b>true</b>." },
+          { line: 7, vars: { x: ["bool", "true"], y: ["bool", "false"], first: ["bool", "true"] }, out: "", note: "<b>The parting step.</b> The second line looks like the first with the ! handed to each variable — but nobody flipped the &&. <b>!x</b> is false, and an && with a false side is false on the spot: the second line's answer is already decided, and it is not the first line's answer." },
+          { line: 7, vars: { x: ["bool", "true"], y: ["bool", "false"], first: ["bool", "true"], second: ["bool", "false"] }, out: "", note: "<b>second</b> becomes <b>false</b>. The genuine rewrite of !(x && y) is !x || !y — false || true = true — which would have matched first. With && left standing, the two lines part." },
+          { line: 8, vars: { x: ["bool", "true"], y: ["bool", "false"], first: ["bool", "true"], second: ["bool", "false"] }, out: "1 0", note: "The print reads both boxes: <b>1 0</b>." },
+          { line: 9, vars: { x: ["bool", "true"], y: ["bool", "false"], first: ["bool", "true"], second: ["bool", "false"] }, out: "1 0", note: "The program ends. Final answer: <b>1 0</b> — the two lines are different tests, and these values prove it." }
+        ],
+        modify: {
+          prompt: "y becomes true as well (the marked line). What prints now?",
+          code: 'bool x = true;\nbool y = <mark>true</mark>;\nbool first = !(x && y);\nbool second = !x && !y;\ncout << first << " " << second << endl;',
+          options: ["0 0", "1 0", "0 1", "1 1"],
+          correct: 0,
+          explain: "With both true, the lines agree for once: !(true && true) is false, and !true && !true is false — <b>0 0</b>. Agreement on one input is not equivalence: on the original values the two lines parted, which is what makes the rewrite wrong."
+        }
+      },
+      {
+        concept: "Logic · negated comparisons — the boundary",
+        topic: "Boolean logic",
+        title: "The boundary pays",
+        goal: "Negating a comparison flips it <b>whole</b>, boundary included: <b>!(x &gt;= 50)</b> is <b>x &lt; 50</b>, not x &lt;= 50. The boundary case is exactly where the two readings part.",
+        stories: {
+          health: "A clinic billing app waives the admin fee for balances of <strong>50 or more</strong>: below that, a fee applies. A patient's balance is exactly <strong>50</strong>. The app tests the balance and prints the outcome.",
+          psych: "A study's participant-payment app waives the processing fee for balances of <strong>50 or more</strong>. A participant's balance is exactly <strong>50</strong>. The app tests the balance and prints the outcome.",
+          business: "A bank app waives the monthly fee for balances of <strong>50 or more</strong>: below that, a fee applies. A customer's balance is exactly <strong>50</strong>. The app tests the balance and prints the outcome.",
+          arts: "A theatre's ticketing app waives the booking fee for balances of <strong>50 or more</strong>. A patron's balance is exactly <strong>50</strong>. The app tests the balance and prints the outcome."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int balance = 50;",
+          "    if (!(balance >= 50)) {",
+          "        cout << \"Fee\" << endl;",
+          "    } else {",
+          "        cout << \"Free\" << endl;",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        question: "The balance is exactly 50. What prints?",
+        options: ["Free", "Fee", "Fee then Free", "Nothing prints"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: the boundary survives the negation.</b> You rewrote the test as balance &lt;= 50, keeping the boundary on the same side. Negating a comparison flips it whole: !(balance &gt;= 50) is balance &lt; 50. The two rewrites disagree at exactly one point — 50 itself — and this account is standing on it: &lt;= 50 is true there, &lt; 50 is false. The machine's test is false, so the else branch runs." },
+          2: { step: 2, text: "<b>Named misconception: both branches of an if-else run.</b> The test chooses one branch and the other is skipped entirely. The test is false, so only the else — Free — prints." },
+          3: { step: 2, text: "The else is there for exactly this case: when the test fails, the else branch runs. The test is false, so Free prints." }
+        },
+        steps: [
+          { line: 4, vars: { balance: ["int", "50"] }, out: "", note: "The account box: <b>balance</b> holds <b>50</b> — exactly the fee threshold." },
+          { line: 5, vars: { balance: ["int", "50"] }, out: "", note: "<b>The parting step.</b> Inside the parentheses: is <b>50 &gt;= 50</b>? <b>True</b> — the &gt;= test includes its boundary. Fifty is at least fifty." },
+          { line: 5, vars: { balance: ["int", "50"] }, out: "", note: "The ! negates the finished test: !true is <b>false</b>, so the machine takes the <b>else</b> branch. The flipped reading agrees: !(balance &gt;= 50) is balance &lt; 50, and 50 is not below 50." },
+          { line: 8, vars: { balance: ["int", "50"] }, out: "Free", note: "The else branch prints: <b>Free</b>." },
+          { line: 10, vars: { balance: ["int", "50"] }, out: "Free", note: "The program ends. Final answer: <b>Free</b> — the boundary belonged to the &gt;= side, and the negation handed the account to the else." }
+        ],
+        modify: {
+          prompt: "The balance is 49 instead (the marked line) — one below the threshold. What prints now?",
+          code: 'int balance = <mark>49</mark>;\nif (!(balance >= 50)) {\n    cout << "Fee" << endl;\n} else {\n    cout << "Free" << endl;\n}',
+          options: ["Fee", "Free", "Nothing prints", "Fee then Free"],
+          correct: 0,
+          explain: "49 &gt;= 50 is false, and the ! turns it true: the if branch runs and prints <b>Fee</b>. One below the boundary, the flipped reading balance &lt; 50 agrees — the two rewrites part only at 50 itself."
+        }
+      },
+      {
+        concept: "Logic · De Morgan — ranges",
+        topic: "Boolean logic",
+        title: "Full price",
+        goal: "A range written as an <b>||</b> of two outside tests negates into the <b>&&</b> of the two flipped inside tests: <b>!(age &lt; 13 || age &gt; 65)</b> is age &gt;= 13 && age &lt;= 65. The operator flips, and every comparison flips with it.",
+        stories: {
+          health: "A clinic shuttle gives a discount to riders <strong>under 13</strong> or <strong>over 65</strong>; everyone else pays full price. A rider is <strong>70</strong>. The program works out the full-price flag and prints it.",
+          psych: "A study's travel scheme reimburses riders <strong>under 13</strong> or <strong>over 65</strong>; everyone else pays full price. A participant is <strong>70</strong>. The program works out the full-price flag and prints it.",
+          business: "A transit pass charges full price except for riders <strong>under 13</strong> or <strong>over 65</strong>. A rider is <strong>70</strong>. The program works out the full-price flag and prints it.",
+          arts: "A theatre's ticket scheme discounts patrons <strong>under 13</strong> or <strong>over 65</strong>; everyone else pays full price. A patron is <strong>70</strong>. The program works out the full-price flag and prints it."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    int age = 70;",
+          "    bool fullPrice = !(age < 13 || age > 65);",
+          "    cout << fullPrice << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The rider is 70. What prints?",
+        options: ["0", "1", "true", "false"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: not distributes without flipping.</b> You pushed the ! inside and negated each end on its own: !(age &lt; 13) || !(age &gt; 65) is true || false = true. But moving ! inside an || flips it to &&, and flips each comparison too: the true rewrite is age &gt;= 13 && age &lt;= 65, which a 70-year-old fails. The machine negates the finished ||: !(false || true) = false." },
+          2: { step: 3, text: "<b>Named misconception: a bool prints as the word true.</b> Two slips in one answer: fullPrice is false, not true — and even a true bool would print as 1, never as the word. What prints is 0." },
+          3: { step: 3, text: "false is the value in the box, but the question is what <em>prints</em>: cout writes a bool as a number, so false reaches the screen as 0." }
+        },
+        steps: [
+          { line: 4, vars: { age: ["int", "70"] }, out: "", note: "The box: <b>age</b> holds <b>70</b>." },
+          { line: 5, vars: { age: ["int", "70"] }, out: "", note: "<b>The parting step.</b> Inside the parentheses, both ends of the range are tested: <b>70 &lt; 13</b> is false, but <b>70 &gt; 65</b> is <b>true</b> — and one true side settles an ||. The finished test inside is true." },
+          { line: 5, vars: { age: ["int", "70"], fullPrice: ["bool", "false"] }, out: "", note: "The ! negates that finished result: !true is <b>false</b>, so <b>fullPrice</b> is false. The flipped rewrite agrees: age &gt;= 13 && age &lt;= 65 fails at its second half for a 70-year-old." },
+          { line: 6, vars: { age: ["int", "70"], fullPrice: ["bool", "false"] }, out: "0", note: "<b>cout</b> prints the bool as <b>0</b>." },
+          { line: 7, vars: { age: ["int", "70"], fullPrice: ["bool", "false"] }, out: "0", note: "The program ends. Final answer: <b>0</b> — at 70, the rider is inside the discount range the || describes, so the negation fails." }
+        ],
+        modify: {
+          prompt: "The rider is 40 instead (the marked line). What prints now?",
+          code: 'int age = <mark>40</mark>;\nbool fullPrice = !(age < 13 || age > 65);\ncout << fullPrice << endl;',
+          options: ["1", "0", "true", "false"],
+          correct: 0,
+          explain: "At 40, both ends fail: 40 &lt; 13 is false and 40 &gt; 65 is false, so the || is false and the ! makes fullPrice true — printed as <b>1</b>. The flipped rewrite agrees: 40 is at least 13 and at most 65."
+        }
       }
-
     ];
 
     /* ---------------- State (persisted in this browser — see persistence block at the end) ---------------- */
@@ -14578,7 +14927,8 @@ int main() {
       { name: "Types — enum and enum class", list: [155, 156, 157, 158, 159, 160] },
       { name: "Loops — input validation", list: [161, 162, 163, 164, 165, 166] },
       { name: "Programs — multiple files", list: [167, 168, 169, 170, 171, 172] },
-      { name: "Types — conversions & casts", list: [173, 174, 175, 176, 177, 178] }
+      { name: "Types — conversions & casts", list: [173, 174, 175, 176, 177, 178] },
+      { name: "Logic — De Morgan & rewriting", list: [179, 180, 181, 182, 183, 184] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -26228,8 +26578,9 @@ int main() {
       $("owncode-mode").hidden = mode !== "owncode";
       $("spot-mode").hidden = mode !== "spot";
       $("pinv-mode").hidden = mode !== "pinv";
+      $("diag-mode").hidden = mode !== "diag";
       $("make-mode").hidden = mode !== "make";
-      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","make"].forEach(function(m){
+      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","diag","make"].forEach(function(m){
         var b = $("mode-" + m);
         b.setAttribute("aria-selected", mode === m ? "true" : "false");
         b.setAttribute("aria-pressed", mode === m ? "true" : "false");
@@ -26247,6 +26598,7 @@ int main() {
       if (mode === "owncode") renderOwn();
       if (mode === "spot") renderSpot();
       if (mode === "pinv") renderPinv();
+      if (mode === "diag") renderWpred();
       if (mode === "make") renderMake();
       if (typeof renderRoute === "function") { routeLastSig = ""; renderRoute(); }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -26264,12 +26616,13 @@ int main() {
     $("mode-owncode").addEventListener("click", function () { setMode("owncode"); });
     $("mode-spot").addEventListener("click", function () { setMode("spot"); });
     $("mode-pinv").addEventListener("click", function () { setMode("pinv"); });
+    $("mode-diag").addEventListener("click", function () { setMode("diag"); });
     $("mode-make").addEventListener("click", function () { setMode("make"); });
 
 
     /* ---------------- Mode tabs: arrow-key navigation ---------------- */
     (function(){
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","diag","make"];
       var tablist = document.getElementById("mode-tablist");
       if (tablist) tablist.addEventListener("keydown", function(e){
         if (!(e.target.classList && e.target.classList.contains("mode-btn"))) return;
@@ -26290,12 +26643,12 @@ int main() {
        and the tab bar is untouched. */
     var MODE_NAMES = {
       bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", make: "Make"
+      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", diag: "Diagnose the wrong prediction", make: "Make"
     };
     var drawerIsOpen = false;
     var drawerHideTimer = null;
     function currentModeKey() {
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","diag","make"];
       for (var i = 0; i < order.length; i++) {
         var b = $("mode-" + order[i]);
         if (b && b.getAttribute("aria-selected") === "true") return order[i];
@@ -26314,6 +26667,7 @@ int main() {
         if (mode === "perr" && typeof perrDoneCount === "function") return perrDoneCount() + " / " + PERR_ROUNDS.length;
         if (mode === "spot" && typeof spotDoneCount === "function") return spotDoneCount() + " / " + SPOT_ROUNDS.length;
         if (mode === "pinv" && typeof pinvDoneCount === "function") return pinvDoneCount() + " / " + PINV_ROUNDS.length;
+        if (mode === "diag" && typeof diagDoneCount === "function") return diagDoneCount() + " / " + DIAG_ROUNDS.length;
         if (mode === "make" && typeof makeDoneCount === "function") return makeDoneCount() + " / " + MAKE_PROMPTS.length;
       } catch (e) {}
       return "";
@@ -26599,7 +26953,7 @@ int main() {
        tfHydrate path applies it field by field (unknown fields are ignored
        by that hydration and dropped by the next tfCollect save; missing
        optional sections default the same way an older save's would). */
-    var TF_PROGRESS_ARRAY_KEYS = ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make", "authoredExercises", "instructorExercises", "assignments"];
+    var TF_PROGRESS_ARRAY_KEYS = ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "authoredExercises", "instructorExercises", "assignments"];
     /* Account-ready schema marker (2026-11-29): every progress object
        tfCollect() produces — the local save and the exported file alike —
        carries `schema` naming the format and its version, so a future
@@ -26607,7 +26961,7 @@ int main() {
        marker is strictly additive: older saves and files without it
        still validate, load, and merge exactly as before. */
     var TF_PROGRESS_SCHEMA = "tracefirst-progress/1";
-    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
+    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
     function tfIsPlainObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
     function tfCloneJson(x) { return JSON.parse(JSON.stringify(x)); }
     function tfValidateProgressFile(d) {
@@ -26615,7 +26969,7 @@ int main() {
       if (d.v !== 1) return false;
       if (d.schema !== undefined && typeof d.schema !== "string") return false;
       if (!Array.isArray(d.tracer)) return false;
-      var arrayKeys = ["gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make", "authoredExercises", "instructorExercises", "assignments"];
+      var arrayKeys = ["gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "authoredExercises", "instructorExercises", "assignments"];
       for (var i = 0; i < arrayKeys.length; i++) {
         if (d[arrayKeys[i]] !== undefined && !Array.isArray(d[arrayKeys[i]])) return false;
       }
@@ -26746,7 +27100,7 @@ int main() {
       out.schema = TF_PROGRESS_SCHEMA;
       // Indexed activity lists: keep the current record per item; take the
       // file's item only where the current progress has nothing there.
-      ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "make"].forEach(function (k) {
+      ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make"].forEach(function (k) {
         if (imp[k] !== undefined) out[k] = tfMergeListSection(k, cur[k], imp[k]);
       });
       // Free-standing collections: keep everything current, add file items
@@ -31419,6 +31773,32 @@ var PINV_ROUNDS = [
     var pinvState = { current: 0, rounds: PINV_ROUNDS.map(function () { return pinvFreshRound(); }) };
     function pinvDoneCount() { return pinvState.rounds.filter(function (r) { return r && r.done; }).length; }
 
+    /* ---------------- Diagnose the wrong prediction ----------------
+       Each round borrows one tracer exercise whole: its program, its
+       authored trace, and one of its diagnosed wrong answers, presented
+       as a prediction another student locked. The student's job is to
+       name the step where that wrong model parted from the machine —
+       which is exactly the `step` the exercise's own diagnosis for that
+       wrong answer already records, so the mode adds no new answer key:
+       it re-aims the tracer's parting-step machinery at someone else's
+       prediction instead of the student's own. */
+    var DIAG_ROUNDS = [
+      { ex: 90, wrong: 1 },
+      { ex: 37, wrong: 1 },
+      { ex: 44, wrong: 1 },
+      { ex: 70, wrong: 1 },
+      { ex: 87, wrong: 1 },
+      { ex: 48, wrong: 1 },
+      { ex: 63, wrong: 1 },
+      { ex: 81, wrong: 1 },
+      { ex: 179, wrong: 1 }
+    ];
+    function diagFreshRound() {
+      return { sel: -1, checks: 0, done: false, perfect: false, msg: "", msgKind: "info", fb: "" };
+    }
+    var diagState = { current: 0, rounds: DIAG_ROUNDS.map(function () { return diagFreshRound(); }) };
+    function diagDoneCount() { return diagState.rounds.filter(function (r) { return r && r.done; }).length; }
+
 
     var TF_KEY = "tracefirst-progress-v1";
     var catalogueImports = [];
@@ -31467,7 +31847,7 @@ var PINV_ROUNDS = [
       return out;
     }
     function tfCollect() {
-      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
+      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], diag: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
         lastTracer: (typeof tfLastTracer === "number" ? tfLastTracer : -1),
         testOut: (typeof testOut !== "undefined" && testOut)
           ? { passed: !!testOut.passed, score: (typeof testOut.score === "number" ? testOut.score : 0), via: (Array.isArray(testOut.via) ? testOut.via.slice() : [false, false, false]) }
@@ -31558,6 +31938,13 @@ var PINV_ROUNDS = [
       try {
         pinvState.rounds.forEach(function (r) {
           data.pinv.push(r && r.done ? { done: true, perfect: r.perfect === true } : null);
+        });
+      } catch (e) {}
+      // Diagnose the wrong prediction: completed rounds only (additive
+      // field, sibling to pinv; older saves simply lack it).
+      try {
+        diagState.rounds.forEach(function (r) {
+          data.diag.push(r && r.done ? { done: true, perfect: r.perfect === true } : null);
         });
       } catch (e) {}
       try {
@@ -31843,6 +32230,19 @@ var PINV_ROUNDS = [
             r.done = true;
             r.perfect = sv.perfect === true;
             pinvState.rounds[i] = r;
+          });
+        }
+      } catch (e) {}
+      // Diagnose the wrong prediction: completed rounds only (additive
+      // field; absent in older saves, which then start every round fresh).
+      try {
+        if (Array.isArray(d.diag)) {
+          d.diag.forEach(function (sv, i) {
+            if (!sv || !DIAG_ROUNDS[i] || !sv.done) return;
+            var r = diagFreshRound();
+            r.done = true;
+            r.perfect = sv.perfect === true;
+            diagState.rounds[i] = r;
           });
         }
       } catch (e) {}
@@ -32250,6 +32650,172 @@ var PINV_ROUNDS = [
         if (h) h.scrollIntoView({ block: "start" });
       }, 90);
       announce("Exercise " + n + " opened from a prediction link. Predict first — the link carried no answer and no progress.");
+    })();
+
+    /* ================= Trace replay links (TFV1:) =================
+       The watchable counterpart of the plain-text trace transcript.
+       Where share-a-prediction (#tracer-N) opens an exercise unlocked
+       for a fresh prediction, a replay link opens a FINISHED trace:
+       the same authored steps, with the student's locked prediction
+       and its verdict in place, stepped through in a read-only panel
+       that touches nobody's saved record. The code is "TFV1:" +
+       base64url(JSON {v, e (1-based exercise), p (prediction option
+       index), m (modify option index, -1 if none)}) — deliberately
+       minimal: the trace itself is never in the code, because it is
+       rebuilt from the exercise on this page, so the watcher sees
+       exactly the steps the student saw. The link form is the page
+       address + "#replay-" + the code, the same fragment mechanism
+       as #assign-. Strict decode, plain-language rejection, and a
+       malformed link simply opens nothing. */
+    var replayState = null;
+    function replayEncode(exIdx, s) {
+      var payload = { v: 1, e: exIdx + 1, p: (s && typeof s.selected === "number") ? s.selected : -1, m: (s && s.modDone && typeof s.modSelected === "number") ? s.modSelected : -1 };
+      return "TFV1:" + tfpB64e(JSON.stringify(payload));
+    }
+    function replayDecode(text) {
+      if (!text) return null;
+      var s = String(text);
+      var at = s.indexOf("TFV1:");
+      if (at === -1) return null;
+      s = s.slice(at + 5).trim().split(/\s/)[0];
+      if (!s) return null;
+      try {
+        var obj = JSON.parse(tfpB64d(s));
+        if (!obj || typeof obj.e !== "number" || obj.e < 1 || obj.e > EXERCISES.length) return null;
+        var ex = EXERCISES[obj.e - 1];
+        var p = (typeof obj.p === "number" && obj.p >= 0 && obj.p < ex.options.length) ? obj.p : -1;
+        var mm = (typeof obj.m === "number" && ex.modify && obj.m >= 0 && obj.m < ex.modify.options.length) ? obj.m : -1;
+        return { exIdx: obj.e - 1, pred: p, mod: mm };
+      } catch (e) { return null; }
+    }
+    function replayLinkFor(exIdx, s) {
+      return location.href.split("#")[0] + "#replay-" + replayEncode(exIdx, s);
+    }
+    function stopReplayPlay() {
+      if (replayState && replayState.timer) { clearInterval(replayState.timer); replayState.timer = null; }
+      var pb = $("replay-play"); if (pb) pb.textContent = "Play";
+    }
+    function replayBoxValueHtml(box) {
+      if (box.fields) return esc(box.fields.map(function (f) { return f[0] + " = " + f[1]; }).join(", "));
+      if (box.elems) return esc("[" + box.elems.map(function (v) { return fmtElem(v); }).join(", ") + "]");
+      if (box.grid) return esc(box.grid.map(function (r) { return r.map(function (v) { return fmtElem(v); }).join(" "); }).join(" | "));
+      return fmtScalarHTML(box.type, box.value == null ? "" : box.value);
+    }
+    function renderReplay() {
+      var panel = $("replay-panel"); if (!panel || !replayState) return;
+      var ex = EXERCISES[replayState.exIdx];
+      var tag = $("replay-tag"); if (tag) tag.textContent = "Trace replay · Exercise " + (replayState.exIdx + 1) + " · " + ex.concept;
+      var h = $("replay-h"); if (h) h.textContent = "Replay — " + ex.title;
+      var pred = $("replay-pred");
+      if (pred) {
+        if (replayState.pred >= 0 && ex.options[replayState.pred] != null) {
+          var ok = replayState.pred === ex.correct;
+          var html = "<strong>Locked prediction:</strong> " + esc(ex.options[replayState.pred]) +
+            " — <strong>" + (ok ? "correct" : "not what the machine did") + "</strong>." +
+            " The machine printed: <strong>" + esc(ex.options[ex.correct]) + "</strong>.";
+          if (replayState.mod >= 0 && ex.modify) {
+            html += "<br><strong>Modify follow-up:</strong> picked " + esc(ex.modify.options[replayState.mod]) +
+              " — <strong>" + (replayState.mod === ex.modify.correct ? "correct" : "not what the machine did") + "</strong>.";
+          }
+          pred.innerHTML = html;
+          pred.hidden = false;
+        } else pred.hidden = true;
+      }
+      var body = $("replay-body"); if (!body) return;
+      var pos = replayState.pos;
+      var step = pos >= 0 ? ex.steps[pos] : null;
+      var html = '<div class="codebox"><div class="codehead"><span>program.cpp</span><span>C++</span></div><div style="padding:10px 0;">' +
+        orderCodeHtml(ex.code, step ? step.line + 1 : -1) + '</div></div>';
+      html += '<h4 style="margin-top:14px;font-size:.85rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);font-family:\'IBM Plex Mono\',monospace;">Memory</h4>';
+      if (step) {
+        var boxes = memBoxesOf(step);
+        html += boxes.length
+          ? '<div class="replay-boxes">' + boxes.map(function (b) {
+              return '<div class="membox"><div class="vname"><span>' + esc(b.name) + '</span><span class="vtype">' + esc(b.type) + '</span></div><div class="vval">' + replayBoxValueHtml(b) + '</div></div>';
+            }).join("") + '</div>'
+          : '<div class="mem-empty">No variable boxes exist at this moment.</div>';
+      } else {
+        html += '<div class="mem-empty">The program has not started. No boxes exist yet.</div>';
+      }
+      html += '<div class="console" style="margin-top:14px;"><div class="chead">Program output</div><div class="cout">' +
+        (step && step.out ? esc(step.out) : '<span class="cursor"></span>') + '</div></div>';
+      html += '<div class="stepnote">' + (step ? step.note :
+        "Press <b>Step</b> or <b>Play</b> to walk the run exactly as it was traced — the same steps, boxes and output the student saw, with their locked prediction above.") + '</div>';
+      body.innerHTML = html;
+      var meta = $("replay-meta");
+      if (meta) meta.textContent = step ? ("Step " + (pos + 1) + " of " + ex.steps.length + " · line " + (step.line + 1)) : "Ready — before step 1 of " + ex.steps.length;
+      var back = $("replay-back"); if (back) back.disabled = pos < 0;
+      var stp = $("replay-step-btn"); if (stp) stp.disabled = pos >= ex.steps.length - 1;
+    }
+    function openReplay(exIdx, pred, mod) {
+      stopReplayPlay();
+      replayState = { exIdx: exIdx, pred: pred, mod: mod, pos: -1, timer: null };
+      if (typeof stopPlayback === "function") stopPlayback();
+      if (typeof exitInstPlay === "function") exitInstPlay();
+      setMode("tracer");
+      var panel = $("replay-panel"); if (panel) panel.hidden = false;
+      var controls = $("replay-controls"); if (controls) controls.hidden = false;
+      renderReplay();
+      setTimeout(function () { var h = $("replay-h"); if (h) h.scrollIntoView({ block: "start" }); }, 90);
+      announce("Trace replay opened for Exercise " + (exIdx + 1) + ". It is read-only and changes nothing in your record.");
+    }
+    (function wireReplay() {
+      var linkBtn = $("replay-link-btn");
+      if (linkBtn) linkBtn.addEventListener("click", function () {
+        var st = $("transcript-status");
+        var s = state.ex[state.current];
+        if (!s || !s.locked) { if (st) st.textContent = "Lock a prediction and finish the trace first — a replay needs a finished run."; return; }
+        var url = replayLinkFor(state.current, s);
+        function done(ok) { if (st) st.textContent = ok ? "Replay link copied — whoever opens it watches this trace with your prediction and verdict in place." : "Copy was blocked by the browser — the replay code is: " + replayEncode(state.current, s); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
+        else done(false);
+      });
+      var openPanelBtn = $("replay-open-panel-btn");
+      if (openPanelBtn) openPanelBtn.addEventListener("click", function () {
+        var panel = $("replay-panel"); if (!panel) return;
+        panel.hidden = false;
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        var ta = $("replay-paste"); if (ta) ta.focus();
+      });
+      var openBtn = $("replay-open-btn");
+      if (openBtn) openBtn.addEventListener("click", function () {
+        var st = $("replay-open-status");
+        var r = replayDecode($("replay-paste") ? $("replay-paste").value : "");
+        if (r) { if (st) st.textContent = ""; openReplay(r.exIdx, r.pred, r.mod); }
+        else if (st) st.textContent = "That is not a replay link or TFV1: code, so nothing was opened.";
+      });
+      var back = $("replay-back"), stp = $("replay-step-btn"), play = $("replay-play"), rst = $("replay-restart"), close = $("replay-close");
+      if (back) back.addEventListener("click", function () { if (!replayState) return; stopReplayPlay(); if (replayState.pos >= 0) replayState.pos--; renderReplay(); });
+      if (stp) stp.addEventListener("click", function () { if (!replayState) return; stopReplayPlay(); var ex = EXERCISES[replayState.exIdx]; if (replayState.pos < ex.steps.length - 1) replayState.pos++; renderReplay(); });
+      if (rst) rst.addEventListener("click", function () { if (!replayState) return; stopReplayPlay(); replayState.pos = -1; renderReplay(); });
+      if (play) play.addEventListener("click", function () {
+        if (!replayState) return;
+        if (replayState.timer) { stopReplayPlay(); return; }
+        var ex = EXERCISES[replayState.exIdx];
+        if (replayState.pos >= ex.steps.length - 1) replayState.pos = -1;
+        play.textContent = "Pause";
+        replayState.timer = setInterval(function () {
+          var panel = $("replay-panel");
+          if (!replayState || !panel || panel.hidden) { stopReplayPlay(); return; }
+          if (replayState.pos < ex.steps.length - 1) { replayState.pos++; renderReplay(); }
+          else stopReplayPlay();
+        }, 1300);
+        renderReplay();
+      });
+      if (close) close.addEventListener("click", function () {
+        stopReplayPlay();
+        replayState = null;
+        var panel = $("replay-panel"); if (panel) panel.hidden = true;
+        try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
+        announce("Replay closed.");
+      });
+      // Opening a replay link: #replay-TFV1:... A malformed one opens
+      // nothing at all — never an error state.
+      var m = /^#replay-(.+)$/.exec(location.hash || "");
+      if (m) {
+        var r2 = replayDecode(decodeURIComponent(m[1]));
+        if (r2) openReplay(r2.exIdx, r2.pred, r2.mod);
+      }
     })();
 
     /* ================= Offline single-file download =================
@@ -32911,6 +33477,11 @@ var PINV_ROUNDS = [
       "both sides of && always run": "&& short-circuits: if the left side is false, the whole expression is already false and the right side never runs — including any function call sitting there. Side effects on the right of && happen only when the left side is true.",
       "both sides of || always run": "|| short-circuits the other way: if the left side is true, the whole expression is already true and the right side never runs — including any function call sitting there. Side effects on the right of || happen only when the left side is false.",
       "! waits for the whole comparison": "! binds more tightly than ==: it applies to the value immediately beside it first. !signal is computed (any nonzero value negates to 0), and only then does the comparison run. To negate a whole comparison, write the parentheses: !(a == b).",
+      "not distributes without flipping": "A negation outside parentheses negates the whole finished test inside them. Moving the ! inside is legal only as a rewrite that also flips the operator: !(a && b) is !a || !b, and !(a || b) is !a && !b. Handing a ! to each side while leaving && or || untouched builds a different test, one that agrees with the original only on some inputs.",
+      "a bool prints as the word true": "Unless a program sets boolalpha, cout writes a bool as a number: 1 for true and 0 for false. The words true and false are how bools are written in code, not what a plain cout prints.",
+      "the not is decoration": "The ! is an operator, not emphasis or punctuation. It takes the finished value of whatever follows it — a comparison, a parenthesised test — and returns the opposite. An answer that drops it has answered a different program: the one with the ! deleted.",
+      "the boundary survives the negation": "Negating a comparison flips it whole, boundary included: !(x >= 50) is x < 50, and !(x < 50) is x >= 50. Keeping the boundary on the same side — reading !(x >= 50) as x <= 50 — builds a test that disagrees with the original at exactly one point: the boundary itself.",
+      "both branches of an if-else run": "An if-else is a fork: the test sends execution down exactly one of the two branches, and the other branch's statements never run. Both branches run only in a program with two separate ifs — or a missing else.",
       "= inside a condition still compares": "= inside a condition is still assignment, even there. It overwrites the variable first, and the condition's value is the value just assigned — nonzero means true. Comparison is ==; a single = in a test is a write wearing a test's clothing.",
       "only the successful probe counts": "A counter at the top of a loop body counts every pass, misses included. A probe that finds nothing still ran, still moved a bound, and still raised the counter; counting only the successful probe undercounts the search's work.",
       "the bound stays put": "Binary search makes progress because each pass moves a bound past the probed cell: lo = mid + 1 or hi = mid - 1. The live range shrinks on every pass, which is what guarantees the search ends. (Leaving the probed cell in range — lo = mid — is the version that can loop forever.)",
@@ -34757,6 +35328,143 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       if (nx) nx.addEventListener('click', function () { pinvState.current++; renderPinv(); });
       pinvSetMsg(r);
     }
+    function diagRoundDef() { return DIAG_ROUNDS[diagState.current]; }
+    function diagRt() { return diagState.rounds[diagState.current]; }
+    function diagEx() { return EXERCISES[diagRoundDef().ex]; }
+    function diagParting() {
+      var d = diagRoundDef(), ex = diagEx();
+      var dg = ex.diagnoses && ex.diagnoses[d.wrong];
+      return (dg && typeof dg.step === "number") ? dg.step : -1;
+    }
+    function diagSetMsg(r) {
+      var m = $('diag-msg'); if (!m) return;
+      if (r.msg) { m.className = 'make-msg show ' + (r.msgKind || 'info'); m.innerHTML = r.msg; }
+    }
+    function renderWpredNav() {
+      var box = $('diagnav'); if (!box) return;
+      box.innerHTML = '';
+      DIAG_ROUNDS.forEach(function (rd, i) {
+        var r = diagState.rounds[i];
+        var ex = EXERCISES[rd.ex];
+        var st = r.done ? (r.perfect ? 'complete · parting step found first try' : 'complete') : 'not started';
+        var b = document.createElement('button');
+        b.className = 'ex-btn ex-row'; b.type = 'button';
+        b.setAttribute('aria-current', diagState.current === i ? 'true' : 'false');
+        b.setAttribute('aria-label', 'Round ' + (i + 1) + ': Exercise ' + (rd.ex + 1) + ', ' + ex.title + ' (' + st + ')');
+        b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="ex-row-title">Exercise ' + (rd.ex + 1) + ' — ' + esc(ex.title) + ' · ' + esc(ex.concept) + '</span><span class="status' + (r.done ? ' good' : '') + '">' + esc(st) + '</span>';
+        b.addEventListener('click', function () { diagState.current = i; renderWpred(); });
+        box.appendChild(b);
+      });
+      var sb = $('diag-scorebar');
+      if (sb) {
+        var doneN = diagDoneCount();
+        var perfN = diagState.rounds.filter(function (r) { return r && r.done && r.perfect; }).length;
+        sb.innerHTML = '<span class="metric"><strong>' + doneN + ' / ' + DIAG_ROUNDS.length + '</strong> <span>rounds complete</span></span>' +
+          '<span class="metric"><strong>' + perfN + ' / ' + doneN + '</strong> <span>parting steps found first try</span></span>';
+      }
+    }
+    function renderWpred() {
+      var panel = $('diag-mode'); if (!panel) return;
+      var d = diagRoundDef(), ex = diagEx();
+      renderWpredNav();
+      $('diag-tag').textContent = 'Round ' + (diagState.current + 1) + ' of ' + DIAG_ROUNDS.length + ' · ' + ex.concept;
+      $('diag-title').textContent = 'Exercise ' + (d.ex + 1) + ' — ' + ex.title;
+      $('diag-task').textContent = 'Another student worked this tracer exercise, locked the prediction below, and was wrong. Walk the trace the machine actually ran and pick the step where their model parted from it.';
+      renderWpredBody();
+    }
+    function renderWpredBody() {
+      var body = $('diag-body'); if (!body) return;
+      var d = diagRoundDef(), ex = diagEx(), r = diagRt();
+      var parting = diagParting();
+      var html = '<p class="otl-stage-tag">The program</p>';
+      html += '<div class="codebox" style="margin-top:8px;"><div class="codehead"><span>program.cpp</span><span>C++</span></div><div style="padding:10px 0;">' + orderCodeHtml(ex.code, -1) + '</div></div>';
+      html += '<p style="margin-top:14px;font-size:.95rem;">' + esc(ex.question) + '</p>';
+      html += '<div class="diag-pred"><strong>Locked prediction (wrong):</strong> ' + esc(ex.options[d.wrong]) +
+        '<br><strong>What the machine actually printed:</strong> ' + esc(ex.options[ex.correct]) + '</div>';
+      html += '<p class="otl-stage-tag" style="margin-top:16px;">The trace — pick the step where the wrong model parted from the machine</p>';
+      html += '<div class="diag-steps" role="group" aria-label="Trace steps">';
+      ex.steps.forEach(function (step, i) {
+        var boxes = memBoxesOf(step);
+        var meta = boxes.length ? boxes.map(transcriptBoxText).join('; ') : '(no boxes yet)';
+        var out = step.out ? String(step.out) : '(nothing printed yet)';
+        html += '<button type="button" class="diag-step' + (r.done && i === parting ? ' parting' : '') + '" data-diag-step="' + i + '"' +
+          ' aria-pressed="' + (r.sel === i ? 'true' : 'false') + '"' + (r.done ? ' disabled' : '') + '>' +
+          '<span class="ds-head">Step ' + (i + 1) + ' · line ' + (step.line + 1) + '</span><br>' +
+          '<span class="ds-code">' + esc((ex.code[step.line] || '').trim()) + '</span>' +
+          '<span class="ds-meta" style="display:block;">Memory: ' + esc(meta) + '</span>' +
+          '<span class="ds-meta" style="display:block;">Output so far: ' + esc(out) + '</span>' +
+          '</button>';
+      });
+      html += '</div>';
+      if (r.fb) html += '<p class="match-fb ' + (r.done ? 'good' : 'bad') + '" style="margin-top:10px;">' + r.fb + '</p>';
+      if (r.done) {
+        var dg = ex.diagnoses[d.wrong];
+        html += '<div class="otl-verdict good" style="margin-top:12px;"><strong>Parting step found: step ' + (parting + 1) + ', line ' + (ex.steps[parting].line + 1) + '.</strong>' +
+          '<p>That is where the model behind \u201C' + esc(ex.options[d.wrong]) + '\u201D stops being able to explain the machine. The tracer\u2019s own diagnosis of that prediction:</p>' +
+          '<p>' + (dg ? dg.text : '') + '</p></div>';
+        html += '<div class="lockrow" style="margin-top:14px;">' +
+          '<button class="btn ghost" type="button" id="diag-again">Do this round again</button>' +
+          (diagState.current < DIAG_ROUNDS.length - 1 ? '<button class="btn" type="button" id="diag-next">Next round →</button>' : '') +
+          '</div>';
+      } else {
+        html += '<div class="lockrow" style="margin-top:16px;"><button class="btn" type="button" id="diag-check">Check my diagnosis</button>' +
+          (diagState.current < DIAG_ROUNDS.length - 1 ? '<button class="btn ghost" type="button" id="diag-next2">Next round →</button>' : '') + '</div>';
+      }
+      body.innerHTML = html;
+      body.querySelectorAll('[data-diag-step]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (r.done) return;
+          r.sel = parseInt(btn.getAttribute('data-diag-step'), 10);
+          r.fb = '';
+          renderWpredBody();
+          diagSetMsg(r);
+        });
+      });
+      var chk = $('diag-check');
+      if (chk) chk.addEventListener('click', function () {
+        if (r.sel < 0) {
+          r.msg = 'Pick a step first — the first step where the wrong model can no longer explain what the machine did.';
+          r.msgKind = 'info';
+          renderWpredBody(); diagSetMsg(r);
+          return;
+        }
+        r.checks++;
+        if (r.sel === parting) {
+          r.done = true;
+          r.perfect = r.checks === 1;
+          r.fb = '<b>Correct.</b> Step ' + (parting + 1) + ' is where the two part — before it, the wrong model and the machine agree on every box.';
+          r.msg = r.perfect ? 'Parting step found on the first check — you read the wrong model the way its owner could not.' : 'Parting step found: step ' + (parting + 1) + '. The diagnosis below names the model behind the prediction.';
+          r.msgKind = 'good';
+          if (typeof tfSave === 'function') tfSave();
+        } else if (r.sel < parting) {
+          r.fb = '<b>Not yet.</b> At step ' + (r.sel + 1) + ' the wrong model still agrees with the machine — every box there is one it would also predict. The parting step is later.';
+          r.msg = 'Too early: the model and the machine still agree at that step. Walk further down the trace.';
+          r.msgKind = 'bad';
+        } else {
+          r.fb = '<b>Already parted.</b> By step ' + (r.sel + 1) + ' the wrong model and the machine disagree — the parting happened earlier. Look back up the trace.';
+          r.msg = 'Too late: the two had already parted before that step. Walk back up the trace.';
+          r.msgKind = 'bad';
+        }
+        renderWpred();
+        announce(r.sel === parting ? 'Parting step found correctly.' : 'That is not the parting step.');
+      });
+      var again = $('diag-again');
+      if (again) again.addEventListener('click', function () {
+        var keep = { done: r.done, perfect: r.perfect };
+        diagState.rounds[diagState.current] = diagFreshRound();
+        diagState.rounds[diagState.current].done = keep.done;
+        diagState.rounds[diagState.current].perfect = keep.perfect;
+        diagRt().msg = 'Round reset. Your earlier completion stays recorded until you finish the round again.';
+        diagRt().msgKind = 'info';
+        renderWpred();
+        announce('Round ' + (diagState.current + 1) + ' reset.');
+      });
+      var next = $('diag-next');
+      if (next) next.addEventListener('click', function () { diagState.current++; renderWpred(); });
+      var next2 = $('diag-next2');
+      if (next2) next2.addEventListener('click', function () { diagState.current++; renderWpred(); });
+      diagSetMsg(r);
+    }
     function renderOrderNav() {
       var box = $("ordernav"); if (!box) return;
       box.innerHTML = "";
@@ -35088,7 +35796,7 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       function byId(id) { return document.getElementById(id); }
       var MODE_LABELS = {
         bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", make: "Make"
+        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", diag: "Diagnose the wrong prediction", make: "Make"
       };
       /* Declutter: primary sections first in every dropdown; secondary
          entries carry more:true and fold behind one "More sections"
@@ -35167,6 +35875,10 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
           { label: "Rounds — nine programs, in order", target: "pinv-rounds" },
           { label: "Find the input that forces the output", target: "pinv-card" }
         ] },
+        { mode: "diag", items: [
+          { label: "Rounds — nine wrong predictions, in order", target: "diag-rounds" },
+          { label: "Name the parting step", target: "diag-card" }
+        ] },
         { mode: "make", items: [
           { label: "Prompts \u2014 thirty programs to write, in order", target: "make-prompts" },
           { label: "Editor & test bench", target: "make-editor-card" },
@@ -35183,7 +35895,7 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       try { reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
 
       function currentMode() {
-        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "pinv", "make"];
+        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "pinv", "diag", "make"];
         for (var i = 0; i < order.length; i++) {
           var b = byId("mode-" + order[i]);
           if (b && b.getAttribute("aria-selected") === "true") return order[i];
