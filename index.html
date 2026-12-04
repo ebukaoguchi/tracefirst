@@ -273,6 +273,20 @@
       .repred-panel h4 { font-size: .98rem; margin: 0; color: var(--accent-strong); }
       .repred-panel p { font-size: .92rem; margin-top: 5px; }
       .repred-panel .repred-done { font-weight: 600; color: var(--accent-strong); }
+      .bp-panel { margin-top: 12px; border: 1.5px solid var(--rust); background: var(--rust-soft); border-radius: 10px; padding: 13px 15px; }
+      .bp-panel[hidden] { display: none; }
+      .bp-panel h4 { font-size: .98rem; margin: 0; color: var(--rust); }
+      .bp-panel p { font-size: .92rem; margin-top: 5px; }
+      .bp-panel .bp-status { color: var(--ink-soft); }
+      .bp-panel .bp-done { font-weight: 600; }
+      .bp-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .bp-grid:empty { margin-top: 0; }
+      .bp-item { display: grid; gap: 3px; font-family: "IBM Plex Mono", monospace; font-size: .8rem; font-weight: 600; color: var(--ink-soft); }
+      .bp-input { font-family: "IBM Plex Mono", monospace; font-size: .95rem; padding: 7px 9px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); width: 112px; box-sizing: border-box; }
+      .bp-input:focus { outline: 3px solid var(--amber); outline-offset: 1px; }
+      .cline.bp-line { box-shadow: inset 3px 0 0 var(--rust); }
+      .cline.bp-line .ln { color: var(--rust); font-weight: 700; }
+      .cline .bp-tag { margin-left: auto; padding-left: 14px; font-family: "IBM Plex Sans", sans-serif; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--rust); flex: none; }
       .trans-stage.runtime { background: var(--rust-soft); border-color: var(--rust); color: var(--rust); }
       /* Narration caption line (playback): one sentence for the current step */
       .play-caption { margin-top: 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; font-size: .95rem; display: flex; gap: 10px; align-items: baseline; }
@@ -286,6 +300,7 @@
       }
       .membox .vname { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: .92rem; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
       .membox .vtype { font-size: .68rem; color: var(--ink-soft); font-weight: 500; letter-spacing: .05em; text-transform: uppercase; }
+      .mem-addr { font-family: "IBM Plex Mono", monospace; font-size: .68rem; color: var(--ink-soft); letter-spacing: .03em; margin-top: 1px; }
       .membox .vval { font-family: "IBM Plex Mono", monospace; font-size: 1.55rem; font-weight: 600; margin-top: 2px; }
       .membox.changed { border-color: var(--amber); animation: flash 0.7s ease; }
       /* One-change focus (2026-11-27): with data-focus="onechange" on the root,
@@ -2315,7 +2330,7 @@ for (int i = 0; i < 3; i++) {
             <select class="lecture-select" id="lecture-ex-select" aria-label="Choose an exercise to project"></select>
             <button class="btn" type="button" id="lecture-project-btn">Project this exercise</button>
           </div>
-          <p class="lecture-pick-note">Any of the 185 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
+          <p class="lecture-pick-note">Any of the 191 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
         </div>
 
         <div id="lecture-project" hidden>
@@ -2680,6 +2695,13 @@ for (int i = 0; i < 3; i++) {
                 </div>
                 <span class="bits-note">When on, only the box that changed at each step stays at full strength; the boxes that did not change dim, so your eye lands on the one change.</span>
               </div>
+              <div class="bits-toggle">
+                <span class="bits-label" id="addr-label">Addresses</span>
+                <div class="bits-group" role="group" aria-labelledby="addr-label">
+                  <button type="button" class="bits-btn" id="addr-toggle" aria-pressed="true">Show addresses</button>
+                </div>
+                <span class="bits-note">Every memory box carries the address it lives at — the same addresses the pointer boxes point with. A box keeps its address for the whole run.</span>
+              </div>
               <div class="stepmeta" id="stepmeta"></div>
               <div class="stepbar"><i id="stepbar-fill"></i></div>
               <div class="whatif-badge" id="whatif-badge" hidden><span id="whatif-badge-text"></span><button class="btn ghost small" type="button" id="whatif-restart">Restart clean</button></div>
@@ -2705,6 +2727,19 @@ for (int i = 0; i < 3; i++) {
                 <div class="options" id="repred-options"></div>
                 <div class="lockrow"><button class="btn small" type="button" id="repred-lock" disabled>Lock my second prediction</button><span class="locknote">The trace waits at this checkpoint until you lock.</span></div>
                 <p class="repred-done" id="repred-done" hidden></p>
+              </div>
+              <div class="bp-panel" id="bp-panel" hidden>
+                <h4>Breakpoint — your line, your values</h4>
+                <p id="bp-text">Set a breakpoint on any line of the program. When you step or run, the trace <b>fast-forwards</b> to that line and pauses — before it steps on, you predict the value of every box at that moment and lock it in. Unlike the checkpoint above, which sits at a fixed halfway line and asks for the final output, the breakpoint is a line <em>you</em> choose, and the prediction is the boxes as they stand there.</p>
+                <div class="lockrow">
+                  <button class="btn ghost small" type="button" id="bp-set-btn">Set a breakpoint</button>
+                  <select class="muddy-select" id="bp-select" aria-label="Choose the breakpoint line"></select>
+                  <button class="btn ghost small" type="button" id="bp-clear-btn" hidden>Clear breakpoint</button>
+                </div>
+                <p class="bp-status" id="bp-status" role="status"></p>
+                <div class="bp-grid" id="bp-grid"></div>
+                <div class="lockrow"><button class="btn small" type="button" id="bp-lock" hidden>Lock my values at the breakpoint</button><span class="locknote" id="bp-locknote" hidden>The trace waits at your breakpoint until you lock.</span></div>
+                <p class="bp-done" id="bp-done" hidden></p>
               </div>
               <div class="transcript-block" id="transcript-block" hidden>
                 <div class="journal-actions" style="margin-top:0;">
@@ -3832,7 +3867,7 @@ int main() {
           </div>
                     <div class="studio" id="inst-studio">
             <h4>Instructor exercise studio</h4>
-            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 185 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
+            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 191 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
             <div class="authored-field">
               <label for="inst-title">Exercise title</label>
               <input class="authored-input" type="text" id="inst-title" maxlength="80" placeholder="e.g. The average that is not an average" autocomplete="off">
@@ -14691,6 +14726,269 @@ int main() {
           correct: 0,
           explain: "At 40, both ends fail: 40 &lt; 13 is false and 40 &gt; 65 is false, so the || is false and the ! makes fullPrice true — printed as <b>1</b>. The flipped rewrite agrees: 40 is at least 13 and at most 65."
         }
+      },
+      {
+        concept: "Characters",
+        topic: "Strings and characters",
+        title: "A digit is not its number",
+        goal: "A digit stored in a <b>char</b> is a character, not the number it pictures: <b>'7'</b> is stored as the code <b>55</b>, so arithmetic on it is arithmetic on 55 — not on 7.",
+        stories: {
+          health:   "A pharmacy program stores the digit <strong>7</strong> from a dosage label in a character variable and prints the character plus one, to check the next label in the sequence.",
+          psych:    "A survey program stores the digit <strong>7</strong> from a response code in a character variable and prints the character plus one, to check the next code in the sequence.",
+          business: "A stockroom program stores the digit <strong>7</strong> from a shelf label in a character variable and prints the character plus one, to check the next label in the sequence.",
+          arts:     "A gallery program stores the digit <strong>7</strong> from a room label in a character variable and prints the character plus one, to check the next label in the sequence."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    char d = '7';",
+          "    cout << d + 1;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["56", "8", "7", "55"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: the digit character is the number it pictures.</b> The box holds the <em>character</em> '7', stored as its code, <b>55</b>. The face value 7 is not stored anywhere in the box. So d + 1 is 55 + 1 = <b>56</b>, and that is what prints. The parting step is the cout line, where the code — not the pictured digit — does the arithmetic." },
+          2: { step: 1, text: "Printing d itself would show the character 7 — but the line prints <b>d + 1</b>, an arithmetic expression. The addition happens first, on the code: '7' is stored as 55, so the expression is 56, an int, and cout prints the number <b>56</b>." },
+          3: { step: 1, text: "55 is the code for '7' <em>alone</em> — what converting d to an int would give. The expression adds 1 before anything prints: 55 + 1 = <b>56</b>." }
+        },
+        steps: [
+          { line: 3, vars: { d: ["char", "'7'"] }, out: "", note: "The char box <b>d</b> holds the character <b>'7'</b> — stored, underneath, as the number <b>55</b>, its character code. The digit's face value, 7, is not what the box contains. In the Bits view the box shows the code beside the character." },
+          { line: 4, vars: { d: ["char", "'7'"] }, out: "56", note: "<b>The parting step.</b> <b>d + 1</b> is arithmetic on the code: 55 + 1 = <b>56</b>. The result is a plain int, so cout prints the number <b>56</b> — not 8, and not the character '8'." },
+          { line: 5, vars: { d: ["char", "'7'"] }, out: "56", note: "The program ends. Final answer: <b>56</b>." }
+        ],
+        modify: {
+          prompt: "The program changes: the digit is converted to a number first, and the print adds 1 to that number. What prints now?",
+          code: 'char d = \'7\';\nint n = d - \'0\';\ncout << <mark>n + 1</mark>;',
+          options: ["8", "56", "10", "57"],
+          correct: 0,
+          explain: "d - '0' is 55 - 48 = <b>7</b> — the number the digit pictures, because the digit codes run consecutively from '0' at 48. Adding 1 to that number gives <b>8</b>."
+        }
+      },
+      {
+        concept: "Characters",
+        topic: "Strings and characters",
+        title: "Turning a digit into a number",
+        goal: "Subtracting <b>'0'</b> from a digit character is the standard conversion: the digit codes run consecutively from <b>'0' = 48</b>, so <b>d - '0'</b> leaves the digit's face value as a real <b>int</b>.",
+        stories: {
+          health:   "A clinic program reads the digit <strong>9</strong> from a pain-scale entry as a character, converts it to the number it names, and prints the number so it can be charted.",
+          psych:    "A lab program reads the digit <strong>9</strong> from a rating-scale entry as a character, converts it to the number it names, and prints the number for the results table.",
+          business: "A till program reads the digit <strong>9</strong> from a keypad entry as a character, converts it to the number it names, and prints the number for the receipt total.",
+          arts:     "A ticketing program reads the digit <strong>9</strong> from a seat-row entry as a character, converts it to the number it names, and prints the number for the seating chart."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    char d = '9';",
+          "    int n = d - '0';",
+          "    cout << n;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["9", "57", "48", "90"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: the code is the value.</b> 57 is what storing '9' into an int <em>without</em> the subtraction would give — the character's code, carried across unchanged. But the line subtracts '0' first: 57 - 48 = <b>9</b>. The subtraction is the conversion; skip it and you keep the code." },
+          2: { step: 1, text: "48 is the code of '0' — the amount being subtracted, not the result. The result is what remains: 57 - 48 = <b>9</b>." },
+          3: { step: 2, text: "Nothing here multiplies by 10 — that step belongs to building a multi-digit number one digit at a time. This program converts a single digit and prints it: <b>9</b>." }
+        },
+        steps: [
+          { line: 3, vars: { d: ["char", "'9'"] }, out: "", note: "The box <b>d</b> holds the character <b>'9'</b>, stored as its code, <b>57</b>." },
+          { line: 4, vars: { d: ["char", "'9'"], n: ["int", "9"] }, out: "", note: "<b>The parting step.</b> <b>d - '0'</b> subtracts codes: 57 - 48 = <b>9</b>. The int box <b>n</b> receives the digit's face value — a real number now, ready for arithmetic." },
+          { line: 5, vars: { d: ["char", "'9'"], n: ["int", "9"] }, out: "9", note: "<b>cout</b> prints the int: <b>9</b>." },
+          { line: 6, vars: { d: ["char", "'9'"], n: ["int", "9"] }, out: "9", note: "The program ends. Final answer: <b>9</b>." }
+        ],
+        modify: {
+          prompt: "The digit changes to '4' and the print doubles the converted number. What prints now?",
+          code: 'char d = \'4\';\nint n = d - \'0\';\ncout << <mark>n * 2</mark>;',
+          options: ["8", "104", "100", "4"],
+          correct: 0,
+          explain: "'4' has code 52, so n = 52 - 48 = <b>4</b>, and doubling the converted number gives <b>8</b>. (Doubling the code instead — 52 * 2 = 104 — is the trap: the conversion happens before the arithmetic.)"
+        }
+      },
+      {
+        concept: "Characters",
+        topic: "Strings and characters",
+        title: "Equal to sixty-five",
+        goal: "In a comparison, a <b>char</b> is promoted to its code before the test runs — so a character and a number can be compared directly: <b>'A' == 65</b> is true, because the code for 'A' is 65.",
+        stories: {
+          health:   "A results program stores the grade letter <strong>A</strong> in a character variable and tests it against the number 65 to decide whether to print the word for a top mark.",
+          psych:    "A grading program stores the letter <strong>A</strong> in a character variable and tests it against the number 65 to decide whether to print the word for a top mark.",
+          business: "A payroll program stores the band letter <strong>A</strong> in a character variable and tests it against the number 65 to decide whether to print the word for the top band.",
+          arts:     "A portfolio program stores the grade letter <strong>A</strong> in a character variable and tests it against the number 65 to decide whether to print the word for a top mark."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    char grade = 'A';",
+          "    if (grade == 65) {",
+          "        cout << \"top\";",
+          "    } else {",
+          "        cout << \"other\";",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["top", "other", "65", "A"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: a character can never equal a number.</b> The types differ, but the comparison promotes the char to its code first: grade holds 'A', whose code is <b>65</b>, so grade == 65 is <b>true</b> and the first branch runs. A char and an int compare as two numbers." },
+          2: { step: 2, text: "The test compares 65 with 65, but nothing prints the compared value — the branch that runs prints its own word, <b>top</b>." },
+          3: { step: 2, text: "The branch prints the word written in the cout, <b>top</b> — not the contents of the grade box. Printing grade itself would show A; this program never does that." }
+        },
+        steps: [
+          { line: 3, vars: { grade: ["char", "'A'"] }, out: "", note: "The box <b>grade</b> holds the character <b>'A'</b> — code <b>65</b> underneath." },
+          { line: 4, vars: { grade: ["char", "'A'"] }, out: "", note: "<b>The parting step.</b> The test promotes grade to its code: <b>65 == 65</b> is <b>true</b>, so the first branch is taken and the else branch is skipped entirely." },
+          { line: 5, vars: { grade: ["char", "'A'"] }, out: "top", note: "The branch prints <b>top</b>." },
+          { line: 10, vars: { grade: ["char", "'A'"] }, out: "top", note: "The program ends. Final answer: <b>top</b>." }
+        ],
+        modify: {
+          prompt: "The letter changes to 'B' (the marked line). The test is unchanged. What prints now?",
+          code: 'char grade = <mark>\'B\'</mark>;\nif (grade == 65) {\n    cout << "top";\n} else {\n    cout << "other";\n}',
+          options: ["other", "top", "66", "B"],
+          correct: 0,
+          explain: "'B' has code <b>66</b>, so the test 66 == 65 is false and the else branch prints <b>other</b>. The comparison is against the code, and 'B' is one past 'A'."
+        }
+      },
+      {
+        concept: "Characters",
+        topic: "Strings and characters",
+        title: "Shouting a letter",
+        goal: "The letters sit in one consecutive run of codes, so case is arithmetic: shifting a lowercase letter by the distance from <b>'a'</b> to <b>'A'</b> lands on its capital — no special function is needed.",
+        stories: {
+          health:   "A messaging program takes the lowercase letter <strong>q</strong> from a patient's reply and converts it to uppercase by arithmetic before printing it, so the reply files under the capital.",
+          psych:    "A coding program takes the lowercase letter <strong>q</strong> from a transcript and converts it to uppercase by arithmetic before printing it, so the code files under the capital.",
+          business: "A filing program takes the lowercase letter <strong>q</strong> from a form entry and converts it to uppercase by arithmetic before printing it, so the entry files under the capital.",
+          arts:     "A captioning program takes the lowercase letter <strong>q</strong> from a title and converts it to uppercase by arithmetic before printing it, so the title files under the capital."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    char c = 'q';",
+          "    c = c - 'a' + 'A';",
+          "    cout << c;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["Q", "81", "q", "P"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: whatever lands in a char box prints as a number.</b> The arithmetic does produce 81 — but it is <em>stored back into a char box</em>, so it becomes the character with code 81, and a char prints as the character: <b>Q</b>. (Printing the expression without storing it would print 81; the box it lands in decides.)" },
+          2: { step: 1, text: "<b>Named misconception: changing case takes a special function.</b> No function is called, and none is needed: 'q' - 'a' is 16, the letter's place in the alphabet, and 16 + 'A' is 81 — the capital. Functions like toupper exist as a convenience; the codes do the work either way." },
+          3: { step: 1, text: "P is code 80 — one short. 'q' is the 17th letter, so 'q' - 'a' is 16, and 16 + 65 = <b>81</b>, the code for <b>Q</b>." }
+        },
+        steps: [
+          { line: 3, vars: { c: ["char", "'q'"] }, out: "", note: "The box <b>c</b> holds 'q' — code <b>113</b>." },
+          { line: 4, vars: { c: ["char", "'Q'"] }, out: "", note: "<b>The parting step.</b> <b>c - 'a' + 'A'</b> is code arithmetic: 113 - 97 + 65 = <b>81</b>. Stored back into the char box, 81 is the character <b>'Q'</b> — the box now shows the capital beside code 81." },
+          { line: 5, vars: { c: ["char", "'Q'"] }, out: "Q", note: "<b>cout</b> prints the char box: the character <b>Q</b>, not the number 81." },
+          { line: 6, vars: { c: ["char", "'Q'"] }, out: "Q", note: "The program ends. Final answer: <b>Q</b>." }
+        ],
+        modify: {
+          prompt: "The letter changes to 'M' and the shift runs the other way, from capitals to lowercase. What prints now?",
+          code: 'char c = \'M\';\n<mark>c = c - \'A\' + \'a\';</mark>\ncout << c;',
+          options: ["m", "77", "M", "n"],
+          correct: 0,
+          explain: "'M' has code 77; 77 - 65 + 97 = <b>109</b>, the code for <b>m</b>. Stored in the char box, it prints as the character m."
+        }
+      },
+      {
+        concept: "Characters",
+        topic: "Strings and characters",
+        title: "The code, on purpose",
+        goal: "A <b>cast</b> makes a converted copy of a value in another type: <b>(int)c</b> is an int holding the character's code, and it prints as a number — while <b>c</b> itself, printed plainly, still prints as the character.",
+        stories: {
+          health:   "A devices program stores the letter <strong>z</strong> in a character variable and prints the letter and its numeric code side by side, so a technician can check the code table.",
+          psych:    "A stimuli program stores the letter <strong>z</strong> in a character variable and prints the letter and its numeric code side by side, so the experimenter can check the code table.",
+          business: "A labels program stores the letter <strong>z</strong> in a character variable and prints the letter and its numeric code side by side, so the clerk can check the code table.",
+          arts:     "A type program stores the letter <strong>z</strong> in a character variable and prints the letter and its numeric code side by side, so the designer can check the code table."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    char c = 'z';",
+          "    cout << c << \" \" << (int)c;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["z 122", "z z", "122 122", "122 z"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: a cast changes nothing.</b> The cast is not a label — it makes a temporary <b>int</b> copy of c holding the code, <b>122</b>, and the copy prints as a number. c itself is untouched; only the copy's type, and so its printing, changes." },
+          2: { step: 1, text: "<b>Named misconception: a char always prints as its code.</b> Plain <b>cout << c</b> prints the character, <b>z</b> — the code appears only where the value is converted first, here by the cast. The first half of the output is the letter; only the second half is 122." },
+          3: { step: 1, text: "The chain prints left to right: c first, then the cast. So the letter comes before the code: <b>z 122</b>, not the other way round." }
+        },
+        steps: [
+          { line: 3, vars: { c: ["char", "'z'"] }, out: "", note: "The box <b>c</b> holds 'z' — code <b>122</b> underneath, though nothing has asked for the code yet." },
+          { line: 4, vars: { c: ["char", "'z'"] }, out: "z 122", note: "<b>The parting step.</b> One line, two printings of the same box: <b>c</b> prints as the character <b>z</b>; <b>(int)c</b> is a converted copy and prints as the number <b>122</b>. The space between them is the string in the middle of the chain." },
+          { line: 5, vars: { c: ["char", "'z'"] }, out: "z 122", note: "The program ends. Final answer: <b>z 122</b>." }
+        ],
+        modify: {
+          prompt: "The cast changes: the second value printed is now (char)65. What prints now?",
+          code: 'char c = \'z\';\ncout << c << " " << <mark>(char)65</mark>;',
+          options: ["z A", "z 65", "122 A", "z z"],
+          correct: 0,
+          explain: "(char)65 converts the number 65 into a char — the character with code 65, which is <b>A</b> — so it prints as the letter. The full output is <b>z A</b>."
+        }
+      },
+      {
+        concept: "Characters",
+        topic: "Strings and characters",
+        title: "Walking the alphabet",
+        goal: "A <b>char</b> can drive a loop: comparisons test its code, and <b>++</b> moves it to the next character. A <b>while</b> loop tests before each pass, so it stops <em>at</em> the boundary value, not one past it.",
+        stories: {
+          health:   "A labelling program walks a character from <strong>x</strong> upward while it stays below <strong>z</strong>, then prints where the walk stopped, to label the last drawer in a run.",
+          psych:    "A stimuli program walks a character from <strong>x</strong> upward while it stays below <strong>z</strong>, then prints where the walk stopped, to name the last condition in a run.",
+          business: "A shelving program walks a character from <strong>x</strong> upward while it stays below <strong>z</strong>, then prints where the walk stopped, to label the last shelf in a run.",
+          arts:     "A programme program walks a character from <strong>x</strong> upward while it stays below <strong>z</strong>, then prints where the walk stopped, to name the last act in a run."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main() {",
+          "    char c = 'x';",
+          "    while (c < 'z') {",
+          "        c++;",
+          "    }",
+          "    cout << c;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["z", "{", "y", "x"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 5, text: "<b>Named misconception: the loop lets one extra through.</b> '{' is the character after 'z' (code 123), and reaching it would take one more pass. But the test runs <em>before</em> every pass: when c becomes 'z', the test 'z' < 'z' is false and the body never runs again. The loop stops at <b>z</b>." },
+          2: { step: 3, text: "After the first pass c is 'y' — but the loop does not stop there: the test runs again, 'y' < 'z' is still true, and a second pass takes c to 'z'. Only then does the test fail." },
+          3: { step: 2, text: "<b>Named misconception: incrementing a character does nothing.</b> ++ works on a char as on any number: it raises the stored code by one, 120 to 121 to 122 — 'x' to 'y' to 'z'. A char is a small integer box; ++ moves it." }
+        },
+        steps: [
+          { line: 3, vars: { c: ["char", "'x'"] }, out: "", note: "The box <b>c</b> starts at 'x' — code <b>120</b>." },
+          { line: 4, vars: { c: ["char", "'x'"] }, out: "", note: "First test: 'x' < 'z' — 120 < 122 — is <b>true</b>, so the body runs." },
+          { line: 5, vars: { c: ["char", "'y'"] }, out: "", note: "<b>c++</b> raises the code to 121: c is now 'y'." },
+          { line: 4, vars: { c: ["char", "'y'"] }, out: "", note: "Second test: 'y' < 'z' is still <b>true</b>, so the body runs again." },
+          { line: 5, vars: { c: ["char", "'z'"] }, out: "", note: "<b>c++</b> raises the code to 122: c is now 'z'." },
+          { line: 4, vars: { c: ["char", "'z'"] }, out: "", note: "<b>The parting step.</b> Third test: 'z' < 'z' is <b>false</b> — the loop ends with c holding 'z', not one past it." },
+          { line: 7, vars: { c: ["char", "'z'"] }, out: "z", note: "<b>cout</b> prints the char: <b>z</b>." },
+          { line: 8, vars: { c: ["char", "'z'"] }, out: "z", note: "The program ends. Final answer: <b>z</b>." }
+        ],
+        modify: {
+          prompt: "The test changes to while (c <= 'z') (the marked line). What prints now?",
+          code: 'char c = \'x\';\nwhile (<mark>c <= \'z\'</mark>) {\n    c++;\n}\ncout << c;',
+          options: ["{", "z", "y", "x"],
+          correct: 0,
+          explain: "With <=, the test still passes when c is 'z', so one more pass runs: c++ takes the code to 123, the character <b>{</b>. Then '{' <= 'z' is false and the loop ends, printing {."
+        }
       }
     ];
 
@@ -14701,7 +14999,7 @@ int main() {
                pair: false, pairASelected: -1, pairALocked: false,
                pairBSelected: -1, pairBLocked: false, jointSelected: -1, jointLocked: false, rationale: "", muddy: 0,
                confidence: "", followSel: -1, followLocked: false, followCorrect: null,
-               teachBack: "", lastDuel: "", reSel: -1, reLocked: false, reCorrect: null, reAtStep: -1, boxPred: {}, stage2: false, firstSel: -1, firstLocked: false, secondSel: -1, invSel: -1, trapStyle: false };
+               teachBack: "", lastDuel: "", reSel: -1, reLocked: false, reCorrect: null, reAtStep: -1, bpLine: 0, bpVals: {}, bpLocked: false, bpRight: -1, bpTotal: 0, bpAtStep: -1, boxPred: {}, stage2: false, firstSel: -1, firstLocked: false, secondSel: -1, invSel: -1, trapStyle: false };
     }
     var state = {
       skin: "health",
@@ -14928,7 +15226,8 @@ int main() {
       { name: "Loops — input validation", list: [161, 162, 163, 164, 165, 166] },
       { name: "Programs — multiple files", list: [167, 168, 169, 170, 171, 172] },
       { name: "Types — conversions & casts", list: [173, 174, 175, 176, 177, 178] },
-      { name: "Logic — De Morgan & rewriting", list: [179, 180, 181, 182, 183, 184] }
+      { name: "Logic — De Morgan & rewriting", list: [179, 180, 181, 182, 183, 184] },
+      { name: "Characters — codes, digits and case", list: [185, 186, 187, 188, 189, 190] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -15123,6 +15422,19 @@ int main() {
           var tag = document.createElement("span");
           tag.className = "muddy-tag"; tag.textContent = "Hardest line";
           div.appendChild(tag);
+        }
+        if (st && st.bpLine === i + 1) {
+          div.classList.add("bp-line");
+          var btag = document.createElement("span");
+          btag.className = "bp-tag"; btag.textContent = "● Breakpoint";
+          div.appendChild(btag);
+        }
+        if (typeof bpPicking !== "undefined" && bpPicking && line.trim()) {
+          div.setAttribute("role", "button");
+          div.setAttribute("tabindex", "0");
+          div.setAttribute("aria-label", "Set the breakpoint on line " + (i + 1));
+          div.addEventListener("click", function () { setBpLine(i + 1); });
+          div.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); setBpLine(i + 1); } });
         }
         if (typeof muddyPicking !== "undefined" && muddyPicking && line.trim()) {
           div.setAttribute("role", "button");
@@ -15606,6 +15918,73 @@ int main() {
       (frame.boxes || []).forEach(function (b) { list.push(b); });
       return list;
     }
+    /* ---------------- Addresses in memory boxes (2026-12-04) ----------------
+       Every variable's box carries a stable hex address. Stack addresses
+       are assigned per exercise by first appearance across its authored
+       steps (frames included), descending from 0x7FF0 by type size and
+       aligned to the size, so a box keeps the same address at every step
+       and in every session. Heap boxes take 0x1000 + (n - 1) * 0x40 in
+       allocation order — the numbering the heap view's "heap #n" labels
+       already use — so a pointer's "points to" line can carry the same
+       address the target box shows. Display only: predictions, values
+       and program output are untouched, and the Addresses toggle hides
+       every address line again. */
+    function addrHex(n) { return "0x" + n.toString(16).toUpperCase(); }
+    function heapAddrOf(name) {
+      var m = /^heap #(\d+)$/.exec(String(name || ""));
+      return m ? addrHex(0x1000 + (parseInt(m[1], 10) - 1) * 64) : null;
+    }
+    function addrSizeOf(type) {
+      var t = String(type || "").replace(/^const\s+/, "").trim();
+      var am = /\[(\d+)\]/.exec(t);
+      if (am) return Math.max(1, parseInt(am[1], 10)) * addrSizeOf(t.replace(/\[\d+\]/g, "").trim());
+      if (t.indexOf("*") >= 0 || t.indexOf("&") >= 0) return 8;
+      switch (t) {
+        case "bool": case "char": return 1;
+        case "short": case "unsigned short": return 2;
+        case "int": case "unsigned int": case "float": return 4;
+        case "long": case "unsigned long": case "long long": case "double": return 8;
+        case "string": return 24;
+        default: return t.indexOf("vector") === 0 ? 24 : 8;
+      }
+    }
+    function exAddrMap(ex) {
+      if (ex.__addrMap) return ex.__addrMap;
+      var map = {}, cursor = 0x7FF0;
+      function claim(name, type) {
+        if (!name || Object.prototype.hasOwnProperty.call(map, name)) return;
+        var sz = addrSizeOf(type);
+        cursor -= sz;
+        var align = Math.min(sz, 8);
+        if (align > 1) cursor -= (cursor % align);
+        map[name] = addrHex(cursor);
+      }
+      (ex.steps || []).forEach(function (st) {
+        memBoxesOf(st).forEach(function (b) { claim(b.name, b.type); });
+        if (st.frames) st.frames.forEach(function (fr) {
+          varsToBoxes(fr.vars || {}).forEach(function (b) { claim(b.name, b.type); });
+          (fr.boxes || []).forEach(function (b) { claim(b.name, b.type); });
+        });
+      });
+      ex.__addrMap = map;
+      return map;
+    }
+    var paintAddrEx = null;
+    function addrForBox(box) {
+      if (!addrPref || !paintAddrEx || !box || !box.name) return null;
+      var h = heapAddrOf(box.name);
+      if (h) return h;
+      var map = exAddrMap(paintAddrEx);
+      return Object.prototype.hasOwnProperty.call(map, box.name) ? map[box.name] : null;
+    }
+    function addrOfTarget(name) {
+      if (!addrPref || !name) return null;
+      var h = heapAddrOf(name);
+      if (h) return h;
+      if (!paintAddrEx) return null;
+      var map = exAddrMap(paintAddrEx);
+      return Object.prototype.hasOwnProperty.call(map, name) ? map[name] : null;
+    }
     function memBoxEl(box, prevBoxes, active) {
       var d = document.createElement("div");
       var prevBox = null;
@@ -15620,6 +15999,8 @@ int main() {
       d.setAttribute("aria-label", boxAria(box) + (ptrTarget ? ", points to " + ptrTarget : ""));
       d.setAttribute("tabindex", "0");
       var html = '<div class="vname"><span>' + esc(box.name) + '</span><span class="vtype">' + esc(vtype) + "</span></div>";
+      var boxAddr = addrForBox(box);
+      if (boxAddr) html += '<div class="mem-addr">' + boxAddr + "</div>";
       if (box.fields) {
         html += '<div class="mem-fields">' + box.fields.map(function (f) {
           return '<div class="mem-field"><span class="flabel">' + esc(f[0]) + '</span><span class="fval">' + esc(f[1]) + "</span></div>";
@@ -15645,7 +16026,7 @@ int main() {
         }).join("") + "</div>";
       } else if (isPtr) {
         html += '<div class="vval"><span class="ptr-arrow" aria-hidden="true"></span>' + esc(vval) + "</div>" +
-                (ptrTarget ? '<div style="font-size:.78rem;color:var(--ink-soft);font-family:monospace;">points to ' + esc(ptrTarget) + "</div>" : "");
+                (ptrTarget ? '<div style="font-size:.78rem;color:var(--ink-soft);font-family:monospace;">points to ' + esc(ptrTarget) + (addrOfTarget(ptrTarget) ? " · " + addrOfTarget(ptrTarget) : "") + "</div>" : "");
       } else {
         var fv = fmtBoxValue(vtype, vval);
         html += '<div class="vval' + (fv.cls ? " " + fv.cls : "") + '">' + fmtScalarHTML(vtype, vval) + "</div>";
@@ -15666,9 +16047,11 @@ int main() {
       return Object.keys(vars || {}).map(function (n) { return { name: n, type: vars[n][0], value: vars[n][1] }; });
     }
     /* ---------------- Heap view data (pointers exercises) ----------------
-       Heap boxes are labelled by allocation order (heap #1, heap #2) —
-       the platform models addresses abstractly, so no fake addresses are
-       shown. HEAP_STEPS is keyed by exercise index, then step index; an
+       Heap boxes are labelled by allocation order (heap #1, heap #2).
+       Since the 2026-12-04 addresses round each heap box also carries
+       its address — 0x1000 + (n - 1) * 0x40 in allocation order — and
+       stack boxes carry theirs (see exAddrMap), so a pointer's target
+       name and its address always agree. HEAP_STEPS is keyed by exercise index, then step index; an
        entry's `from` names the pointer variable whose box carries the
        "points to" link chip. Exercises 10-13 (indexes 9-12) and 60
        (index 59) get the region; on 10-12 nothing is allocated with new,
@@ -15711,6 +16094,7 @@ int main() {
       } else {
         html += '<div class="heap-boxes">' + entries.map(function (e) {
           var inner = '<div class="vname"><span>' + esc(e.name) + '</span><span class="vtype">' + esc(e.type) + "</span></div>";
+          if (addrPref) { var ha = heapAddrOf(e.name); if (ha) inner += '<div class="mem-addr">' + ha + "</div>"; }
           if (e.elems) inner += '<div class="mem-elems">' + e.elems.map(function (v, ei) { return '<span class="mem-elem">' + esc(v) + "<small>[" + ei + "]</small></span>"; }).join("") + "</div>";
           else if (e.display) inner += '<div class="vval heap-disp">' + esc(e.display) + "</div>";
           if (e.freed) inner += '<span class="heap-tag freed">freed by delete</span>';
@@ -15738,6 +16122,7 @@ int main() {
     /* Paints the memory area + unified call stack for one step. With no
        effective frames this is exactly the old flat memory display. */
     function paintMemoryStack(o) {
+      paintAddrEx = o.ex;
       var step = o.stepIdx >= 0 ? o.ex.steps[o.stepIdx] : null;
       var eff = step ? effFrames(o.ex, o.stepIdx) : null;
       var prevStep = o.stepIdx > 0 ? o.ex.steps[o.stepIdx - 1] : null;
@@ -15989,6 +16374,7 @@ int main() {
       var pn0 = $("parting-note");
       if (pn0 && !(partingPauseActive && partingPauseEx === state.current && s.step === partingStepIndex())) pn0.hidden = true;
       if (typeof renderRePred === "function") renderRePred();
+      if (typeof renderBp === "function") renderBp();
 
       wiPaint = s.locked && s.step >= 0 && !s.traceDone && s.step < ex.steps.length - 1 && !wiState && wiExEligible(ex);
       paintMemoryStack({ memEl: $("memory"), memHeadEl: $("memory-h"), layoutEl: $("stack-layout"), stackColEl: $("stack-col"), stackEl: $("callstack"), heapEl: $("heap-region"), ex: ex, stepIdx: s.step,
@@ -16618,6 +17004,7 @@ int main() {
       card.hidden = false;
       var v = $("verdict");
       var actual = ex.options[ex.correct], mine = ex.options[s.selected];
+      var bpHtml = s.bpLocked ? '<p><b>Breakpoint:</b> at line ' + s.bpLine + ' (step ' + (s.bpAtStep + 1) + '), before the machine stepped on, you predicted the boxes: <b>' + s.bpRight + ' of ' + s.bpTotal + '</b> values right' + (s.bpTotal > 0 && s.bpRight === s.bpTotal ? ' — your model of the run up to your own line was exact.' : ' — the boxes you missed mark where your model of the run had already parted from the machine before your line.') + '</p>' : "";
       var reHtml = s.reLocked ? '<p><b>Mid-trace re-prediction:</b> at the checkpoint you re-predicted <b>' + esc(ex.options[s.reSel] || "") + "</b> — it " + (s.reCorrect ? "held to the end, so the model you rebuilt mid-trace was the machine's model." : "also parted from the machine: seeing half the run was not enough to repair the model, which is the misconception to work on next.") + "</p>" : "";
       var stage2Html = "";
       if (s.stage2 && s.firstSel >= 0 && s.secondSel >= 0) {
@@ -16632,13 +17019,13 @@ int main() {
       if (s.correct) {
         v.innerHTML = '<div class="verdict good"><h3>Your model matched the machine.</h3>' +
           '<div class="vs"><div><span>You predicted</span>' + esc(mine) + '</div><div><span>The program printed</span>' + esc(actual) + "</div></div>" +
-          "<p>A correct prediction is evidence your mental model of this concept is sound — for these values. Stage 4 changes a value to check the model, not the memory.</p>" + reHtml + stage2Html + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + teachBackHtml(s) + "</div>";
+          "<p>A correct prediction is evidence your mental model of this concept is sound — for these values. Stage 4 changes a value to check the model, not the memory.</p>" + reHtml + bpHtml + stage2Html + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + teachBackHtml(s) + "</div>";
       } else {
         var d = ex.diagnoses[s.selected];
         var confNote = s.confidence === "sure" ? '<p class="confident-note">You marked this prediction “Sure” — a confident miss, and the kind worth a second look: the model felt solid and still parted from the machine.</p>' : "";
         v.innerHTML = '<div class="verdict bad"><h3>Your model and the machine parted company.</h3>' +
           '<div class="vs"><div><span>You predicted</span>' + esc(mine) + '</div><div><span>The program printed</span>' + esc(actual) + "</div></div>" +
-          tfTrapNameHtml(ex, s, d) + "<p>" + d.text + "</p>" + trapNoteHtmlForDiag(d.text) + reHtml + stage2Html + confNote + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + '<button class="btn small ghost jump" id="jump-btn" type="button">Jump to the parting step</button>' +
+          tfTrapNameHtml(ex, s, d) + "<p>" + d.text + "</p>" + trapNoteHtmlForDiag(d.text) + reHtml + bpHtml + stage2Html + confNote + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + '<button class="btn small ghost jump" id="jump-btn" type="button">Jump to the parting step</button>' +
           '<div id="followup-box"></div><p class="suggest-next" id="suggest-next"></p>' + teachBackHtml(s) + "</div>";
         $("jump-btn").addEventListener("click", function () {
           stopPlayback();
@@ -17650,6 +18037,7 @@ int main() {
     function traceAdvance() {
       var ex = EXERCISES[state.current], s = state.ex[state.current];
       if (typeof rePredGate === "function" && !rePredGate()) return false;
+      if (typeof bpGate === "function" && !bpGate()) return false;
       if (s.step < ex.steps.length - 1) {
         s.step++;
         if (s.step === ex.steps.length - 1 && !wiActiveHere()) { s.traceDone = true; }
@@ -17665,6 +18053,15 @@ int main() {
     }
     function traceRunAll() {
       var ex = EXERCISES[state.current], s = state.ex[state.current];
+      if (typeof bpPending === "function" && bpPending()) {
+        var bs = bpStopStep(ex, s), capB = bs;
+        if (typeof rePredEligible === "function" && rePredEligible(ex, s) && !s.reLocked) { var cpB = rePredCp(ex); if (cpB > s.step && cpB < capB) capB = cpB; }
+        s.step = Math.max(s.step, capB);
+        if (capB === bs) s.bpAtStep = bs;
+        renderAll();
+        announce(capB === bs ? "Breakpoint reached at line " + s.bpLine + ". Predict the value of every box at this line, then lock to step on." : "Checkpoint: lock a second prediction before the run continues.");
+        return;
+      }
       if (typeof rePredPending === "function" && rePredPending()) { s.step = Math.max(s.step, rePredCp(ex)); renderAll(); announce("Checkpoint: lock a second prediction before the run continues."); return; }
       s.step = ex.steps.length - 1; if (!wiActiveHere()) s.traceDone = true;
       renderAll();
@@ -21759,6 +22156,12 @@ int main() {
        the data-focus CSS block). A view preference only, persisted
        additively as `focusPref` exactly like the other comfort prefs. */
     var focusPref = false;
+    /* Addresses in memory boxes (2026-12-04): each box shows the hex
+       address it lives at (see exAddrMap / paintHeap). A view preference
+       only, persisted additively as `addrPref` like the other comfort
+       prefs; it defaults ON because the address is part of the model the
+       pointers material teaches, and older saves (no field) keep it on. */
+    var addrPref = true;
     var speechOk = false;
     try { speechOk = ("speechSynthesis" in window) && (typeof window.SpeechSynthesisUtterance === "function"); } catch (e) { speechOk = false; }
     function speakTrace(text) {
@@ -21793,6 +22196,7 @@ int main() {
       if (focusPref) document.documentElement.setAttribute("data-focus", "onechange");
       else document.documentElement.removeAttribute("data-focus");
       var ft = $("focus-toggle"); if (ft) ft.setAttribute("aria-pressed", focusPref ? "true" : "false");
+      var at = $("addr-toggle"); if (at) at.setAttribute("aria-pressed", addrPref ? "true" : "false");
     }
     function setReduceMotionPref(on) {
       if (reduceMotionPref === !!on) { applyComfort(); return; }
@@ -21843,6 +22247,16 @@ int main() {
         : "One-change focus off. Every memory box renders at full strength again. Nothing else about your work has changed.");
       try { tfSave(); } catch (e) {}
     }
+    function setAddrPref(on) {
+      if (addrPref === !!on) { applyComfort(); return; }
+      addrPref = !!on;
+      applyComfort();
+      if (typeof renderTrace === "function") renderTrace();
+      announce(addrPref
+        ? "Addresses on. Every memory box now shows the address it lives at, and pointer boxes name the address they point to. Nothing else about your work has changed."
+        : "Addresses off. Memory boxes no longer show addresses. Nothing else about your work has changed.");
+      try { tfSave(); } catch (e) {}
+    }
     (function wireComfort() {
       var mt = $("motion-toggle");
       if (mt) mt.addEventListener("click", function () { setReduceMotionPref(!reduceMotionPref); });
@@ -21854,6 +22268,8 @@ int main() {
       if (dt) dt.addEventListener("click", function () { setDyslexiaPref(!dyslexiaPref); });
       var ft = $("focus-toggle");
       if (ft) ft.addEventListener("click", function () { setFocusPref(!focusPref); });
+      var at = $("addr-toggle");
+      if (at) at.addEventListener("click", function () { setAddrPref(!addrPref); });
       applyComfort();
     })();
 
@@ -23617,7 +24033,7 @@ int main() {
           if (src[j3] === "\\") { var e2 = src[j3 + 1]; cs = e2 === "n" ? "\n" : (e2 || ""); j3 += 2; }
           else { cs = src[j3] || ""; j3++; }
           if (src[j3] !== "'") terr("a character in single quotes holds exactly one character, like 'a'. For longer text, use double quotes.");
-          toks.push({ t: "str", v: cs, line: line });
+          toks.push({ t: "str", v: cs, charLit: true, line: line });
           i = j3 + 1; continue;
         }
         if (/[A-Za-z_]/.test(c)) {
@@ -24088,7 +24504,7 @@ int main() {
       function parsePrimary() {
         var t = peek();
         if (t.t === "num") { next(); return t.isDbl ? { kind: "num", val: { t: "double", v: parseFloat(t.v) }, line: t.line } : { kind: "num", val: { t: "int", v: parseInt(t.v, 10) }, line: t.line }; }
-        if (t.t === "str") { next(); return { kind: "str", val: { t: "string", v: t.v }, line: t.line }; }
+        if (t.t === "str") { next(); if (t.charLit) return { kind: "str", val: { t: "char", v: t.v.length ? t.v.charCodeAt(0) : 0 }, line: t.line }; return { kind: "str", val: { t: "string", v: t.v }, line: t.line }; }
         if (t.t === "id") {
           next();
           if (t.v === "endl") return { kind: "endl", line: t.line };
@@ -24147,6 +24563,7 @@ int main() {
     }
     function makeFmtVal(val, line) {
       if (val.t === "int") return String(val.v);
+      if (val.t === "char") return String.fromCharCode(val.v);
       if (val.t === "double") return makeFmtDouble(val.v);
       if (val.t === "string") return val.v;
       if (val.t === "ptr") return "→ " + (val.name || "?");
@@ -24154,7 +24571,8 @@ int main() {
       throw makeErr(line, "a void function hands nothing back, so there is no value here to use. Call it on its own line, as a statement by itself.");
     }
     function makeDefault(type) {
-      if (type === "string" || type === "char") return { t: "string", v: "" };
+      if (type === "string") return { t: "string", v: "" };
+      if (type === "char") return { t: "char", v: 0 };
       if (type === "double") return { t: "double", v: 0 };
       return { t: "int", v: 0 };
     }
@@ -24182,17 +24600,21 @@ int main() {
         return { t: "double", v: val.v };
       }
       if (type === "string") {
+        if (val.t === "char") return { t: "string", v: String.fromCharCode(val.v) };
         if (val.t !== "string") throw makeErr(line, "the machine cannot store a number in '" + name + "', because " + name + " is a string box and holds text only.");
         return { t: "string", v: val.v };
       }
       if (type === "char") {
-        if (val.t !== "string") throw makeErr(line, "the machine cannot store a number in '" + name + "', because " + name + " is a char box and holds a single character only.");
-        return { t: "string", v: val.v.slice(0, 1) };
+        if (val.t === "char") return val;
+        if (val.t === "string") return { t: "char", v: val.v.length ? val.v.charCodeAt(0) : 0 };
+        if (val.t === "int" || val.t === "double") return { t: "char", v: ((Math.trunc(val.v) % 256) + 256) % 256 };
+        throw makeErr(line, "the machine cannot store that in '" + name + "', because " + name + " is a char box and holds a single character only.");
       }
       return val;
     }
     function makeNum(val, line, what) {
       if (val.t === "ptr") throw makeErr(line, "pointer arithmetic is beyond this machine's subset — here a pointer may only be aimed at a box (with &) and followed (with *), never added to, subtracted from, or compared by number.");
+      if (val.t === "char") return val.v;
       if (val.t === "string") throw makeErr(line, "the machine cannot use text " + what + " — that value is a string, not a number.");
       if (val.t === "void") throw makeErr(line, "a void function hands nothing back, so there is no number to use " + what + ".");
       if (val.t === "endl") throw makeErr(line, "endl belongs only inside a cout chain — it is not a number.");
@@ -24736,7 +25158,7 @@ int main() {
             if (base.t === "string") {
               var i2 = Math.trunc(makeNum(evalExpr(env, node.idx), node.line, "as a character position"));
               if (i2 < 0 || i2 >= base.v.length) fail(node.line, "position " + i2 + " does not exist — the text has " + base.v.length + " character" + (base.v.length === 1 ? "" : "s") + ", numbered 0 to " + (base.v.length - 1) + ".");
-              return { t: "string", v: base.v.charAt(i2) };
+              return { t: "char", v: base.v.charCodeAt(i2) };
             }
             fail(node.line, "square brackets reach into arrays (and into text, one character at a time). The value before them here is neither.");
             break;
@@ -24777,6 +25199,8 @@ int main() {
               return { t: "int", v: makeTruthy(evalExpr(env, node.r), node.line) ? 1 : 0 };
             }
             var lv = evalExpr(env, node.l), rw = evalExpr(env, node.r);
+            if (lv.t === "char") lv = { t: "int", v: lv.v };
+            if (rw.t === "char") rw = { t: "int", v: rw.v };
             if (lv.t === "iter" || rw.t === "iter") {
               var sameIt = lv.t === "iter" && rw.t === "iter" && lv.found === rw.found && (!lv.found || lv.key === rw.key);
               if (node.op === "==") return { t: "int", v: sameIt ? 1 : 0 };
@@ -24814,14 +25238,15 @@ int main() {
             var uv = evalExpr(env, node.expr);
             if (node.op === "!") return { t: "int", v: makeTruthy(uv, node.line) ? 0 : 1 };
             var un = makeNum(uv, node.line, "after a '" + node.op + "'");
-            if (node.op === "-") return uv.t === "int" ? { t: "int", v: -un } : { t: "double", v: -un };
+            if (node.op === "-") return (uv.t === "int" || uv.t === "char") ? { t: "int", v: -un } : { t: "double", v: -un };
             return uv;
           }
           case "pre": case "post": {
             var ref2 = targetRef(env, node.target);
             var old = ref2.get();
             var on = makeNum(old, node.line, "for '" + node.op + "'");
-            var nv = old.t === "int" ? { t: "int", v: on + (node.op === "++" ? 1 : -1) } : { t: "double", v: on + (node.op === "++" ? 1 : -1) };
+            var nv = old.t === "char" ? { t: "char", v: ((on + (node.op === "++" ? 1 : -1)) % 256 + 256) % 256 }
+              : old.t === "int" ? { t: "int", v: on + (node.op === "++" ? 1 : -1) } : { t: "double", v: on + (node.op === "++" ? 1 : -1) };
             ref2.set(nv);
             return node.kind === "pre" ? nv : old;
           }
@@ -25360,7 +25785,7 @@ int main() {
                 }
               }
               else { var tok3 = inReadToken(); val = { t: "string", v: tok3 === null ? "" : tok3 }; }
-              ref.set(val);
+              ref.set(ref.type === "char" ? makeConv(val, ref.type, node.line, "the box") : val);
             });
             return;
           }
@@ -26802,6 +27227,7 @@ int main() {
         lines.push("Correct output: " + ex.options[ex.correct]);
         lines.push("Verdict: " + (s.correct ? "correct" : "parted"));
         if (s.reLocked) lines.push("Re-prediction (mid-trace, step " + (s.reAtStep + 1) + "): " + ex.options[s.reSel] + " — " + (s.reCorrect ? "held to the end" : "also parted"));
+        if (s.bpLocked) lines.push("Breakpoint (line " + s.bpLine + ", step " + (s.bpAtStep + 1) + "): " + s.bpRight + " of " + s.bpTotal + " box values predicted right");
         if (s.followLocked) {
           var fuJ = (!s.correct && ex.diagnoses && ex.diagnoses[s.selected]) ? followFor(ex, ex.diagnoses[s.selected].text.replace(/<[^>]+>/g, "")) : null;
           lines.push("Follow-up: " + (s.followCorrect ? "Repair held" : "Still active" + (fuJ ? " — " + fuJ.fam.label : "")));
@@ -26961,7 +27387,7 @@ int main() {
        marker is strictly additive: older saves and files without it
        still validate, load, and merge exactly as before. */
     var TF_PROGRESS_SCHEMA = "tracefirst-progress/1";
-    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
+    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "addrPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
     function tfIsPlainObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
     function tfCloneJson(x) { return JSON.parse(JSON.stringify(x)); }
     function tfValidateProgressFile(d) {
@@ -26985,6 +27411,7 @@ int main() {
       if (d.largeTextPref !== undefined && typeof d.largeTextPref !== "boolean") return false;
       if (d.readAloudPref !== undefined && typeof d.readAloudPref !== "boolean") return false;
       if (d.focusPref !== undefined && typeof d.focusPref !== "boolean") return false;
+      if (d.addrPref !== undefined && typeof d.addrPref !== "boolean") return false;
       if (d.quiz !== undefined && d.quiz !== null && !tfIsPlainObj(d.quiz)) return false;
       if (d.primerRead !== undefined && typeof d.primerRead !== "boolean") return false;
       if (d.boltTourSeen !== undefined && typeof d.boltTourSeen !== "boolean") return false;
@@ -31838,6 +32265,12 @@ var PINV_ROUNDS = [
         return window.localStorage;
       } catch (e) { tfStorageOk = false; return null; }
     }
+    function tfBpValsClean(src) {
+      var out = {};
+      if (!src || typeof src !== "object") return out;
+      Object.keys(src).slice(0, 24).forEach(function (k) { if (typeof src[k] === "string") out[k] = src[k].slice(0, 40); });
+      return out;
+    }
     function tfBoxPredClean(src) {
       var out = {};
       if (!src || typeof src !== "object" || Array.isArray(src)) return out;
@@ -31847,7 +32280,7 @@ var PINV_ROUNDS = [
       return out;
     }
     function tfCollect() {
-      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], diag: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
+      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), addrPref: (typeof addrPref !== "undefined" && !!addrPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], diag: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
         lastTracer: (typeof tfLastTracer === "number" ? tfLastTracer : -1),
         testOut: (typeof testOut !== "undefined" && testOut)
           ? { passed: !!testOut.passed, score: (typeof testOut.score === "number" ? testOut.score : 0), via: (Array.isArray(testOut.via) ? testOut.via.slice() : [false, false, false]) }
@@ -31873,6 +32306,12 @@ var PINV_ROUNDS = [
           reLocked: !!s.reLocked,
           reCorrect: (s.reCorrect === true || s.reCorrect === false) ? s.reCorrect : null,
           reAtStep: (typeof s.reAtStep === "number" ? s.reAtStep : -1),
+          bpLine: (typeof s.bpLine === "number" && EXERCISES[i] && s.bpLine <= EXERCISES[i].code.length) ? s.bpLine : 0,
+          bpVals: tfBpValsClean(s.bpVals),
+          bpLocked: !!s.bpLocked,
+          bpRight: (typeof s.bpRight === "number" ? s.bpRight : -1),
+          bpTotal: (typeof s.bpTotal === "number" ? s.bpTotal : 0),
+          bpAtStep: (typeof s.bpAtStep === "number" ? s.bpAtStep : -1),
           stage2: !!s.stage2,
           firstSel: (typeof s.firstSel === "number" ? s.firstSel : -1),
           secondSel: (typeof s.secondSel === "number" ? s.secondSel : -1),
@@ -32103,6 +32542,12 @@ var PINV_ROUNDS = [
           s.reLocked = !!sv.reLocked && s.locked;
           s.reCorrect = (sv.reCorrect === true || sv.reCorrect === false) ? sv.reCorrect : null;
           if (typeof sv.reAtStep === "number") s.reAtStep = sv.reAtStep;
+          if (typeof sv.bpLine === "number" && sv.bpLine > 0 && sv.bpLine <= EXERCISES[i].code.length) s.bpLine = sv.bpLine;
+          s.bpVals = tfBpValsClean(sv.bpVals);
+          s.bpLocked = !!sv.bpLocked && s.locked;
+          if (typeof sv.bpRight === "number") s.bpRight = sv.bpRight;
+          if (typeof sv.bpTotal === "number") s.bpTotal = sv.bpTotal;
+          if (typeof sv.bpAtStep === "number") s.bpAtStep = sv.bpAtStep;
           s.boxPred = tfBoxPredClean(sv.boxPred);
           s.stage2 = !!sv.stage2;
           if (typeof sv.firstSel === "number") s.firstSel = sv.firstSel;
@@ -32318,6 +32763,7 @@ var PINV_ROUNDS = [
       if (typeof d.readAloudPref === "boolean" && typeof readAloudPref !== "undefined") readAloudPref = d.readAloudPref;
       if (typeof d.dyslexiaPref === "boolean" && typeof dyslexiaPref !== "undefined") dyslexiaPref = d.dyslexiaPref;
       if (typeof d.focusPref === "boolean" && typeof focusPref !== "undefined") focusPref = d.focusPref;
+      if (typeof d.addrPref === "boolean" && typeof addrPref !== "undefined") addrPref = d.addrPref;
       if (typeof applyComfort === "function") applyComfort();
       // Primer
       if (d.primerRead) { primerRead = true; primerOpened = true; }
@@ -33404,6 +33850,15 @@ var PINV_ROUNDS = [
       return String(name || "").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2212/g, "-").replace(/\s+/g, " ").replace(/\.\s*$/, "").trim();
     }
     var TRAP_NOTES = {
+      "the digit character is the number it pictures": "A digit character stores the character's code, not the number the digit names: '7' is stored as 55, the code for the character 7. The number 7 appears only after a conversion step — subtracting '0', whose code is 48 — which leaves the digit's face value. Until that step runs, arithmetic on the box is arithmetic on the code.",
+      "the code is the value": "A character's code and the value it stands for are different things sharing one box. '9' holds the code 57; the value the program usually wants is 9, and getting it takes an explicit step — subtracting '0'. Storing the character into an int without that step carries the code across unchanged, not the value.",
+      "a character can never equal a number": "In a comparison, a char is promoted to its code before the test runs, so a character and a number compare directly: 'A' == 65 is true, because the code for 'A' is 65. The types differ, but once the promotion happens the comparison is between two numbers.",
+      "whatever lands in a char box prints as a number": "What prints depends on the type of the box the value sits in at the moment of printing. An int expression built from a char prints as a number, but once the result is stored back into a char box it is a character again, and cout prints the character — code 81 stored in a char prints as Q, not 81.",
+      "changing case takes a special function": "Case conversion needs no function: the letters form one consecutive run of codes, so the distance from 'a' to 'A' is the same for every letter. Subtracting 'a' and adding 'A' shifts any lowercase letter to its capital by arithmetic alone; library functions such as toupper are a convenience, not a requirement.",
+      "a cast changes nothing": "A cast makes a converted copy of a value in the target type: (int)c is a new int holding the character's code, and it prints as a number. The original box is untouched — the cast changes the copy's type, and with it how the value behaves and prints.",
+      "a char always prints as its code": "Printing a char prints the character, not the code: cout << c shows the letter. The code appears only when the value is converted to a number first — by arithmetic, by storing it in an int, or by a cast. The type of the value at the moment of printing decides which one you see.",
+      "the loop lets one extra through": "A while loop tests before every pass, including the pass that never happens. When the variable reaches the boundary value, the test runs once more, fails, and the body does not execute — so a loop bounded by c < 'z' stops with c holding 'z', never one past it.",
+      "incrementing a character does nothing": "++ works on a char exactly as on a number: it moves the stored code up by one, which moves the character to the next one in the table — 'x' becomes 'y', then 'z'. A char is a small integer box wearing a character's face, and ++ treats it as the integer it is.",
       "one name can only mean one function": "A function name may be shared by several functions — that is overloading. The compiler chooses among them at each call, by the number and the types of the arguments in that call, so the same name can run different code at different calls in the same program. One name does not mean one function; it means one name with a family of parameter lists.",
       "an argument can skip a parameter": "Arguments fill parameters strictly left to right, in order, with no gaps. A call may leave out only a trailing run of parameters — the ones at the right-hand end that carry default values. The second argument always lands in the second parameter, never in a later one, so a value meant for a later parameter must be preceded by values for everything before it.",
       "one name, one variable": "A name means whichever box is in scope where the name is used. A local inside one function and a global with the same spelling are two different boxes: inside a function that declares its own local, the name means the local; in a function without one, the same spelling means the global. The same spelling never merges two boxes into one.",
@@ -35781,6 +36236,216 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
         s.reAtStep = s.step;
         if (typeof tfSave === "function") tfSave();
         announce("Second prediction locked: " + ex.options[reSelLocal] + ". The trace can step on.");
+        renderAll();
+      });
+    })();
+    /* ================= Breakpoints (2026-12-04) =================
+       The student's own checkpoint. The student sets a breakpoint on any
+       line before (or during) stepping; Step, Run-all and playback all
+       funnel through bpGate / the traceRunAll branch, which fast-forward
+       the trace to the first step on that line and hold it there until
+       the student locks a prediction of the VALUE OF EVERY BOX at that
+       line. Distinct from the mid-trace re-prediction above in both
+       ways that matter: the line is the student's choice, not the fixed
+       midpoint, and the prediction is per-box values at that line, not
+       the final output. If an un-locked re-prediction checkpoint sits
+       between the current step and the breakpoint, the fast-forward
+       stops at the checkpoint first — neither gate may leap the other.
+       Stored additively on the exercise's tracer record (bpLine /
+       bpVals / bpLocked / bpRight / bpTotal / bpAtStep); surfaced in
+       the Stage 3 verdict and the prediction journal, in the same style
+       as the re-prediction lines. No points or badges. What-if mode is
+       exempt: its runs are the interpreter's, not the authored steps. */
+    var bpPicking = false;
+    var bpPanelSig = "__none__";
+    function bpStopStep(ex, s) {
+      if (!ex || !s || !s.bpLine) return -1;
+      for (var i = 0; i < ex.steps.length; i++) if (ex.steps[i].line === s.bpLine - 1) return i;
+      return -1;
+    }
+    function bpScalarBoxes(step) {
+      return memBoxesOf(step).filter(function (b) { return !b.fields && !b.elems && !b.grid; });
+    }
+    function bpValEq(box, entered) {
+      var want = String(box.value == null ? "" : box.value).trim();
+      var got = String(entered == null ? "" : entered).trim();
+      if (!got) return false;
+      if (got === want) return true;
+      var t = String(box.type || "").trim();
+      if (t === "char") {
+        var ci = charInfo(box.value);
+        if (!ci) return false;
+        if (got === ci.ch || got === "'" + ci.ch + "'") return true;
+        return /^-?\d+$/.test(got) && parseInt(got, 10) === ci.code;
+      }
+      if (t === "bool") {
+        var g = got.toLowerCase(), wl = want.toLowerCase();
+        if (["true", "false", "1", "0"].indexOf(g) === -1) return false;
+        return (g === "true" || g === "1") === (wl === "true" || wl === "1");
+      }
+      if (/^(int|long|short|unsigned|float|double)/.test(t)) {
+        var a = parseFloat(got.replace(/,/g, "")), b = parseFloat(want.replace(/,/g, ""));
+        return !isNaN(a) && !isNaN(b) && Math.abs(a - b) < 1e-9;
+      }
+      var gs = got.replace(/^→\s*/, "").replace(/\s+/g, " ");
+      var ws = want.replace(/^→\s*/, "").replace(/\s+/g, " ");
+      return gs === ws;
+    }
+    function bpPending() {
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      if (!ex || !s || !s.locked || s.bpLocked || s.traceDone) return false;
+      if (typeof wiActiveHere === "function" && wiActiveHere()) return false;
+      if (!s.bpLine) return false;
+      var stop = bpStopStep(ex, s);
+      return stop >= 0 && s.step <= stop;
+    }
+    function bpGate() {
+      if (!bpPending()) return true;
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      var stop = bpStopStep(ex, s);
+      if (s.step < stop) {
+        var cap = stop;
+        if (typeof rePredEligible === "function" && rePredEligible(ex, s) && !s.reLocked) {
+          var cp = rePredCp(ex);
+          if (cp > s.step && cp < cap) cap = cp;
+        }
+        s.step = cap;
+        if (cap === stop) s.bpAtStep = stop;
+        renderAll();
+        announce(cap === stop
+          ? "Breakpoint reached at line " + s.bpLine + ". The trace is paused: predict the value of every box at this line, then lock your values to step on."
+          : "Checkpoint first: lock a second prediction before the run continues to your breakpoint.");
+        return false;
+      }
+      return false;
+    }
+    function setBpLine(n) {
+      var s = state.ex[state.current];
+      bpPicking = false;
+      if (!s) return;
+      if (s.bpLine !== n) {
+        s.bpLine = n; s.bpVals = {}; s.bpLocked = false; s.bpRight = -1; s.bpTotal = 0; s.bpAtStep = -1;
+        try { tfSave(); } catch (e) {}
+      }
+      announce("Breakpoint set on line " + n + ". Step or Run and the trace will fast-forward to it.");
+      renderAll();
+    }
+    function clearBp() {
+      var s = state.ex[state.current];
+      bpPicking = false;
+      if (!s) return;
+      s.bpLine = 0; s.bpVals = {}; s.bpLocked = false; s.bpRight = -1; s.bpTotal = 0; s.bpAtStep = -1;
+      try { tfSave(); } catch (e) {}
+      announce("Breakpoint cleared.");
+      renderAll();
+    }
+    function renderBp() {
+      var panel = $("bp-panel"); if (!panel) return;
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      if (!ex || !s || !s.locked || (typeof wiActiveHere === "function" && wiActiveHere())) { panel.hidden = true; bpPanelSig = "__none__"; return; }
+      panel.hidden = false;
+      var stop = bpStopStep(ex, s);
+      var standing = stop >= 0 && s.step >= stop && !s.bpLocked;
+      var sig = state.current + "|" + s.bpLine + "|" + stop + "|" + (s.bpLocked ? "L" : "O") + "|" + s.step + "|" + (standing ? "S" : "-") + "|" + (bpPicking ? "P" : "-");
+      if (sig === bpPanelSig) return;
+      bpPanelSig = sig;
+      var setBtn = $("bp-set-btn"), sel = $("bp-select"), clrBtn = $("bp-clear-btn"), status = $("bp-status"),
+          grid = $("bp-grid"), lockBtn = $("bp-lock"), lockNote = $("bp-locknote"), doneEl = $("bp-done");
+      if (sel) {
+        sel.innerHTML = "";
+        var o0 = document.createElement("option");
+        o0.value = "0"; o0.textContent = "Choose a line…";
+        sel.appendChild(o0);
+        var seen = {};
+        ex.steps.forEach(function (st) {
+          if (seen[st.line]) return;
+          seen[st.line] = true;
+          var o = document.createElement("option");
+          o.value = String(st.line + 1);
+          o.textContent = "Line " + (st.line + 1) + " — " + String(ex.code[st.line] || "").trim().slice(0, 56);
+          sel.appendChild(o);
+        });
+        sel.value = String(s.bpLine || 0);
+      }
+      if (setBtn) setBtn.textContent = bpPicking ? "Click a line of the program…" : (s.bpLine ? "Move the breakpoint" : "Set a breakpoint");
+      if (clrBtn) clrBtn.hidden = !s.bpLine;
+      if (s.bpLocked) {
+        var atStep = s.bpAtStep >= 0 ? s.bpAtStep : stop;
+        var boxes = atStep >= 0 ? bpScalarBoxes(ex.steps[atStep]) : [];
+        var detail = boxes.map(function (b) {
+          var entered = s.bpVals && s.bpVals[b.name] != null ? s.bpVals[b.name] : "";
+          var ok = bpValEq(b, entered);
+          return esc(b.name) + ": you " + esc(entered || "(blank)") + " · machine " + esc(String(b.value == null ? "" : b.value)) + " " + (ok ? "✓" : "✗");
+        }).join("<br>");
+        if (doneEl) {
+          doneEl.hidden = false;
+          doneEl.innerHTML = "Locked at line " + s.bpLine + " (step " + (atStep + 1) + "): <b>" + s.bpRight + " of " + s.bpTotal + " box values right</b>." + (detail ? "<br>" + detail : "");
+        }
+        if (status) status.textContent = "";
+      } else {
+        if (doneEl) doneEl.hidden = true;
+        var msg;
+        if (!s.bpLine) msg = "No breakpoint set yet. Pick a line — the trace will fast-forward to it and pause before stepping on.";
+        else if (stop < 0) msg = "Line " + s.bpLine + " is never reached by this trace, so the breakpoint will not pause the run. Pick a line the program steps through.";
+        else if (s.step > stop) msg = "The trace has already passed line " + s.bpLine + ". Restart the trace to pause there.";
+        else if (standing) msg = "Breakpoint reached — line " + s.bpLine + ", step " + (stop + 1) + " of " + ex.steps.length + ". Predict the value of every box as it stands now, then lock.";
+        else msg = "Breakpoint set on line " + s.bpLine + " (step " + (stop + 1) + "). Step or Run: the trace fast-forwards to it and pauses.";
+        if (status) status.textContent = msg;
+      }
+      if (grid) {
+        grid.innerHTML = "";
+        if (standing) {
+          bpScalarBoxes(ex.steps[stop]).forEach(function (b) {
+            var lab = document.createElement("label");
+            lab.className = "bp-item";
+            lab.innerHTML = "<span>" + esc(b.name) + ' <span class="vtype">' + esc(b.type) + "</span></span>";
+            var inp = document.createElement("input");
+            inp.type = "text"; inp.className = "bp-input";
+            inp.value = s.bpVals && s.bpVals[b.name] != null ? s.bpVals[b.name] : "";
+            inp.setAttribute("data-bpv-name", b.name);
+            inp.setAttribute("aria-label", "Your prediction for " + b.name + " at line " + s.bpLine);
+            inp.setAttribute("autocomplete", "off");
+            inp.addEventListener("input", function () {
+              var ss = state.ex[state.current];
+              if (!ss || ss.bpLocked) return;
+              if (!ss.bpVals) ss.bpVals = {};
+              ss.bpVals[b.name] = inp.value.slice(0, 40);
+              try { tfSave(); } catch (e) {}
+            });
+            lab.appendChild(inp);
+            grid.appendChild(lab);
+          });
+        }
+      }
+      if (lockBtn) lockBtn.hidden = !standing;
+      if (lockNote) lockNote.hidden = !standing;
+    }
+    (function wireBp() {
+      var setBtn = $("bp-set-btn"), sel = $("bp-select"), clrBtn = $("bp-clear-btn"), lockBtn = $("bp-lock");
+      if (setBtn) setBtn.addEventListener("click", function () {
+        bpPicking = !bpPicking;
+        if (bpPicking) { try { muddyPicking = false; } catch (e) {} }
+        bpPanelSig = "__none__";
+        renderAll();
+        if (!bpPicking) renderBp();
+        announce(bpPicking ? "Click a line of the program to set the breakpoint there." : "Breakpoint picking cancelled.");
+      });
+      if (sel) sel.addEventListener("change", function () {
+        var n = parseInt(sel.value, 10);
+        if (n > 0) setBpLine(n);
+      });
+      if (clrBtn) clrBtn.addEventListener("click", clearBp);
+      if (lockBtn) lockBtn.addEventListener("click", function () {
+        var ex = EXERCISES[state.current], s = state.ex[state.current];
+        if (!bpPending()) return;
+        var stop = bpStopStep(ex, s);
+        if (stop < 0 || s.step < stop) return;
+        var boxes = bpScalarBoxes(ex.steps[stop]);
+        var right = 0;
+        boxes.forEach(function (b) { if (bpValEq(b, s.bpVals && s.bpVals[b.name])) right++; });
+        s.bpLocked = true; s.bpRight = right; s.bpTotal = boxes.length; s.bpAtStep = stop;
+        try { tfSave(); } catch (e) {}
+        announce("Breakpoint values locked: " + right + " of " + boxes.length + " right. The trace can step on.");
         renderAll();
       });
     })();
