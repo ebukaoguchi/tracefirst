@@ -279,6 +279,13 @@
       .bp-panel p { font-size: .92rem; margin-top: 5px; }
       .bp-panel .bp-status { color: var(--ink-soft); }
       .bp-panel .bp-done { font-weight: 600; }
+      .watch-panel { margin-top: 12px; border: 1.5px solid var(--amber); background: var(--amber-soft); border-radius: 10px; padding: 13px 15px; }
+      .watch-panel[hidden] { display: none; }
+      .watch-panel h4 { font-size: .98rem; margin: 0; }
+      .watch-panel p { font-size: .92rem; margin-top: 5px; }
+      .watch-panel .watch-status { color: var(--ink-soft); }
+      .watch-panel .watch-value { font-family: "IBM Plex Mono", monospace; font-size: .95rem; margin-top: 8px; }
+      .watch-input { flex: 1 1 220px; padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--ink); font-family: "IBM Plex Mono", monospace; font-size: .92rem; }
       .bp-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
       .bp-grid:empty { margin-top: 0; }
       .bp-item { display: grid; gap: 3px; font-family: "IBM Plex Mono", monospace; font-size: .8rem; font-weight: 600; color: var(--ink-soft); }
@@ -2740,6 +2747,17 @@ for (int i = 0; i < 3; i++) {
                 <div class="bp-grid" id="bp-grid"></div>
                 <div class="lockrow"><button class="btn small" type="button" id="bp-lock" hidden>Lock my values at the breakpoint</button><span class="locknote" id="bp-locknote" hidden>The trace waits at your breakpoint until you lock.</span></div>
                 <p class="bp-done" id="bp-done" hidden></p>
+              </div>
+              <div class="watch-panel" id="watch-panel" hidden>
+                <h4>Watch — keep one expression in sight</h4>
+                <p>Type an expression built from this program's boxes — <span style="font-family:'IBM Plex Mono',monospace;">i * i &lt; n</span>, <span style="font-family:'IBM Plex Mono',monospace;">s.size() == count</span> — and its value is worked out again at <b>every step</b>, beside the memory boxes. A breakpoint stops the trace to test you; a watch never stops anything. It is the watch window from a real debugger: the way to check whether an expression you care about behaves the way your model says it should, all the way through the run.</p>
+                <div class="lockrow">
+                  <input type="text" class="watch-input" id="watch-input" placeholder="e.g. i * i &lt; n" aria-label="Expression to watch" autocomplete="off" spellcheck="false">
+                  <button class="btn ghost small" type="button" id="watch-set-btn">Watch it</button>
+                  <button class="btn ghost small" type="button" id="watch-clear-btn" hidden>Clear watch</button>
+                </div>
+                <p class="watch-status" id="watch-status" role="status"></p>
+                <p class="watch-value" id="watch-value" hidden></p>
               </div>
               <div class="transcript-block" id="transcript-block" hidden>
                 <div class="journal-actions" style="margin-top:0;">
@@ -14989,6 +15007,351 @@ int main() {
           correct: 0,
           explain: "With <=, the test still passes when c is 'z', so one more pass runs: c++ takes the code to 123, the character <b>{</b>. Then '{' <= 'z' is false and the loop ends, printing {."
         }
+      },
+      {
+        concept: "File Output",
+        topic: "File input and output",
+        title: "Everything written stays written",
+        goal: "Writing to a file <b>appends</b>: each insertion adds to what is already in the file — it never replaces what came before, the way assignment replaces a box's value. Files on this page are simulated — the file's contents are shown in the stream's box, exactly as the program leaves them.",
+        stories: {
+          health:   "A workout app saves three scores — 10, 20 and 30 — into a file named <strong>scores.txt</strong>, then reads the file back and prints the total.",
+          psych:    "A study app saves three quiz scores — 10, 20 and 30 — into a file named <strong>scores.txt</strong>, then reads the file back and prints the total.",
+          business: "A till app saves three sale amounts — 10, 20 and 30 — into a file named <strong>scores.txt</strong>, then reads the file back and prints the total.",
+          arts:     "A venue app saves three rehearsal ratings — 10, 20 and 30 — into a file named <strong>scores.txt</strong>, then reads the file back and prints the total."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <fstream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    ofstream fout(\"scores.txt\");",
+          "    fout << 10 << endl;",
+          "    fout << 20 << endl;",
+          "    fout << 30 << endl;",
+          "    fout.close();",
+          "    ifstream fin(\"scores.txt\");",
+          "    int v;",
+          "    int total = 0;",
+          "    while (fin >> v) {",
+          "        total += v;",
+          "    }",
+          "    cout << total;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["60", "30", "0", "3"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 3, text: "<b>Named misconception: a file is a box that holds one value.</b> A box holds one value, and a new assignment replaces it — but a file is not a box. Each insertion <em>appends</em>: the 20 lands below the 10, and the 30 below the 20. The read-back loop meets all three values, so the total is 10 + 20 + 30 = <b>60</b>." },
+          2: { step: 4, text: "0 would be right if writing to a file were invisible bookkeeping that left nothing behind. It leaves a real file: after the close, scores.txt holds three values on three lines, and the read-back loop sums what is actually there — <b>60</b>." },
+          3: { step: 8, text: "3 counts the values; the loop does not count them, it <b>adds</b> them. Three passes bank 10, then 20, then 30, and total ends at <b>60</b>." }
+        },
+        steps: [
+          { line: 5, vars: { fout: ["ofstream", "scores.txt: (open — empty)"] }, out: "", note: "The stream <b>fout</b> opens <b>scores.txt</b> for output. A file opened for output starts <b>empty</b> — created if it was not there, emptied if it was." },
+          { line: 6, vars: { fout: ["ofstream", "scores.txt: 10 ⏎"] }, out: "", note: "The first write lands: <b>10</b>, and endl ends its line." },
+          { line: 7, vars: { fout: ["ofstream", "scores.txt: 10 ⏎ 20 ⏎"] }, out: "", note: "The second write does not replace the first — it lands <b>below</b> it: 10, then 20." },
+          { line: 8, vars: { fout: ["ofstream", "scores.txt: 10 ⏎ 20 ⏎ 30 ⏎"] }, out: "", note: "<b>The parting step.</b> The third write appends again. The file now holds all three values, in the order they were written — a file keeps everything written to it, where a box would have kept only the last." },
+          { line: 9, vars: { fout: ["ofstream", "scores.txt: 10 ⏎ 20 ⏎ 30 ⏎ (closed)"] }, out: "", note: "<b>close()</b> finishes the file: anything still buffered is flushed out, and the file is complete — three values on three lines." },
+          { line: 13, vars: { fout: ["ofstream", "scores.txt: 10 ⏎ 20 ⏎ 30 ⏎ (closed)"], fin: ["ifstream", "scores.txt: ▸10 20 30"], v: ["int", "10"], total: ["int", "0"] }, out: "", note: "The same file, opened for reading: the header pulls the first value, <b>10</b>, into v." },
+          { line: 14, vars: { fout: ["ofstream", "scores.txt: 10 ⏎ 20 ⏎ 30 ⏎ (closed)"], fin: ["ifstream", "scores.txt: 10 ▸20 30"], v: ["int", "10"], total: ["int", "10"] }, out: "", note: "Pass 1 banks it: total = <b>10</b>." },
+          { line: 14, vars: { fout: ["ofstream", "scores.txt: 10 ⏎ 20 ⏎ 30 ⏎ (closed)"], fin: ["ifstream", "scores.txt: 10 20 ▸30"], v: ["int", "20"], total: ["int", "30"] }, out: "", note: "Pass 2: the header reads <b>20</b>, total = <b>30</b>." },
+          { line: 14, vars: { fout: ["ofstream", "scores.txt: 10 ⏎ 20 ⏎ 30 ⏎ (closed)"], fin: ["ifstream", "scores.txt: 10 20 30 ▸(end)"], v: ["int", "30"], total: ["int", "60"] }, out: "", note: "Pass 3: the header reads <b>30</b>, total = <b>60</b>. The header runs once more, the read fails, and the loop ends." },
+          { line: 16, vars: { fout: ["ofstream", "scores.txt: 10 ⏎ 20 ⏎ 30 ⏎ (closed)"], fin: ["ifstream", "scores.txt: (read to the end)"], v: ["int", "30"], total: ["int", "60"] }, out: "60", note: "The program prints <b>60</b> — everything it wrote, added up." },
+          { line: 17, vars: { fout: ["ofstream", "scores.txt: 10 ⏎ 20 ⏎ 30 ⏎ (closed)"], fin: ["ifstream", "scores.txt: (read to the end)"], v: ["int", "30"], total: ["int", "60"] }, out: "60", note: "The program ends. Final answer: <b>60</b>." }
+        ],
+        modify: {
+          prompt: "A fourth write is added before the close (the marked line). Nothing else changes. What prints now?",
+          code: 'ofstream fout("scores.txt");\nfout << 10 << endl;\nfout << 20 << endl;\nfout << 30 << endl;\n<mark>fout << 40 << endl;</mark>\nfout.close();\nifstream fin("scores.txt");\nint v;\nint total = 0;\nwhile (fin >> v) {\n    total += v;\n}\ncout << total;',
+          options: ["100", "60", "40", "70"],
+          correct: 0,
+          explain: "The fourth write appends like the others, so the file holds 10, 20, 30 and 40, and the read-back total is <b>100</b>."
+        }
+      },
+      {
+        concept: "File Output",
+        topic: "File input and output",
+        title: "The write that came too early",
+        goal: "A stream must be <b>attached to a file</b> before it can write. An insertion made while an ofstream has no file does not wait or queue — it <b>fails silently</b> and the value is gone. Files on this page are simulated — the stream's box shows what state it is in.",
+        stories: {
+          health:   "A clinic app declares its log stream, writes a first reading (99) <strong>before</strong> opening the log file <strong>log.txt</strong>, then opens the file and writes 7. Afterwards it reads the file's first value and prints it.",
+          psych:    "A study app declares its log stream, writes a first score (99) <strong>before</strong> opening the log file <strong>log.txt</strong>, then opens the file and writes 7. Afterwards it reads the file's first value and prints it.",
+          business: "A till app declares its log stream, writes a first amount (99) <strong>before</strong> opening the log file <strong>log.txt</strong>, then opens the file and writes 7. Afterwards it reads the file's first value and prints it.",
+          arts:     "A venue app declares its log stream, writes a first count (99) <strong>before</strong> opening the log file <strong>log.txt</strong>, then opens the file and writes 7. Afterwards it reads the file's first value and prints it."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <fstream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    ofstream fout;",
+          "    fout << 99 << endl;",
+          "    fout.open(\"log.txt\");",
+          "    fout << 7 << endl;",
+          "    fout.close();",
+          "    ifstream fin(\"log.txt\");",
+          "    int v = 0;",
+          "    fin >> v;",
+          "    cout << v;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["7", "99", "0", "106"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: writes before open are queued.</b> Nothing queues. When the 99 was written, the stream had no file: the insertion failed on the spot — silently, with no error message — and the 99 was simply lost. open() then started the stream on a fresh, empty file that never saw it." },
+          2: { step: 2, text: "0 would be right if the failed write had broken the stream for good, so that even the 7 went nowhere. It does not: <b>open()</b> gives the stream a file and a clean state, and the 7 lands normally. The reader finds <b>7</b>." },
+          3: { step: 3, text: "106 adds the two numbers as if both had landed. Only one ever reached a file — the <b>7</b>. The 99 was thrown at a stream with nowhere to put it, and nothing in the program ever sees it again." }
+        },
+        steps: [
+          { line: 5, vars: { fout: ["ofstream", "(no file — not open)"] }, out: "", note: "The stream <b>fout</b> exists, but it is attached to <b>no file</b>. It is a pipe with the far end closed." },
+          { line: 6, vars: { fout: ["ofstream", "(no file — the write failed silently)"] }, out: "", note: "<b>The parting step.</b> The program writes <b>99</b> — and nothing happens. No file receives it, no error is printed, no record is kept. The stream quietly switches to its failed state and the value is gone." },
+          { line: 7, vars: { fout: ["ofstream", "log.txt: (open — empty)"] }, out: "", note: "<b>open()</b> attaches the stream to <b>log.txt</b>, created empty, and clears the failed state. The stream is healthy now — with no memory of the 99." },
+          { line: 8, vars: { fout: ["ofstream", "log.txt: 7 ⏎"] }, out: "", note: "This write lands: the file holds <b>7</b>." },
+          { line: 9, vars: { fout: ["ofstream", "log.txt: 7 ⏎ (closed)"] }, out: "", note: "close() finishes the file. Its whole contents: one value, 7." },
+          { line: 12, vars: { fout: ["ofstream", "log.txt: 7 ⏎ (closed)"], fin: ["ifstream", "log.txt: ▸7"], v: ["int", "7"] }, out: "", note: "The read takes the file's first — and only — value: <b>7</b>." },
+          { line: 13, vars: { fout: ["ofstream", "log.txt: 7 ⏎ (closed)"], fin: ["ifstream", "log.txt: (read to the end)"], v: ["int", "7"] }, out: "7", note: "The program prints <b>7</b>." },
+          { line: 14, vars: { fout: ["ofstream", "log.txt: 7 ⏎ (closed)"], fin: ["ifstream", "log.txt: (read to the end)"], v: ["int", "7"] }, out: "7", note: "The program ends. Final answer: <b>7</b> — the early write is nowhere in it." }
+        ],
+        modify: {
+          prompt: "The open line moves up, so the stream is opened before any writing (the marked line). What prints now?",
+          code: 'ofstream fout;\n<mark>fout.open("log.txt");</mark>\nfout << 99 << endl;\nfout << 7 << endl;\nfout.close();\nifstream fin("log.txt");\nint v = 0;\nfin >> v;\ncout << v;',
+          options: ["99", "7", "106", "0"],
+          correct: 0,
+          explain: "With the file open from the start, both writes land — 99 first, then 7 below it. The read takes the file's <b>first</b> value: <b>99</b>."
+        }
+      },
+      {
+        concept: "File Output",
+        topic: "File input and output",
+        title: "Written, but not there yet",
+        goal: "An insertion hands its characters to the stream's <b>buffer</b> first. The file itself changes only when the buffer is <b>flushed</b> — by <b>endl</b>, by <b>flush()</b>, by <b>close()</b>, or when the stream is destroyed at the end of its life. A reader who arrives before the flush sees the file as it was. Files on this page are simulated — the stream's box shows what has actually landed.",
+        stories: {
+          health:   "A health app writes the word <strong>ready</strong> to its status file <strong>notes.txt</strong>, then — in the same run, before closing the stream — opens the file for reading, reads one word, and prints it inside brackets.",
+          psych:    "A study app writes the word <strong>ready</strong> to its status file <strong>notes.txt</strong>, then — in the same run, before closing the stream — opens the file for reading, reads one word, and prints it inside brackets.",
+          business: "A shop app writes the word <strong>ready</strong> to its status file <strong>notes.txt</strong>, then — in the same run, before closing the stream — opens the file for reading, reads one word, and prints it inside brackets.",
+          arts:     "A venue app writes the word <strong>ready</strong> to its status file <strong>notes.txt</strong>, then — in the same run, before closing the stream — opens the file for reading, reads one word, and prints it inside brackets."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <fstream>",
+          "#include <string>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    ofstream fout(\"notes.txt\");",
+          "    fout << \"ready\";",
+          "    ifstream fin(\"notes.txt\");",
+          "    string word;",
+          "    fin >> word;",
+          "    cout << \"[\" << word << \"]\";",
+          "    fout.close();",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["[]", "[ready]", "ready", "nothing — the program stops with an error"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 1, text: "<b>Named misconception: written means landed.</b> The insertion put \u201cready\u201d in the stream's <em>buffer</em>, not in the file. Nothing had flushed it — no endl, no flush(), no close() — so when the reader opened notes.txt, the file was still empty, and the read found nothing to give word." },
+          2: { step: 3, text: "ready on its own would need two things: word to have received it, and the brackets to vanish. word received nothing — the read was refused — and the brackets are printed by cout whatever word holds. What prints is the brackets around word's starting contents: <b>[]</b>." },
+          3: { step: 3, text: "No error stops this program. Reading from an empty file fails <em>quietly</em>: the extraction is refused, word keeps its starting value, and the program runs on to print <b>[]</b>. The failure is silent — which is exactly why it surprises people." }
+        },
+        steps: [
+          { line: 6, vars: { fout: ["ofstream", "notes.txt: (open — empty)"] }, out: "", note: "The stream opens <b>notes.txt</b> for output: the file exists and is <b>empty</b>." },
+          { line: 7, vars: { fout: ["ofstream", "notes.txt: (file still empty — “ready” waits in the buffer)"] }, out: "", note: "<b>The parting step.</b> The write runs — but its characters stop in the stream's <b>buffer</b>, a waiting room on the way to the file. There is no endl in the statement, so nothing flushes. On disk, notes.txt is still empty." },
+          { line: 8, vars: { fout: ["ofstream", "notes.txt: (file still empty — “ready” waits in the buffer)"], fin: ["ifstream", "notes.txt: (empty)"] }, out: "", note: "A second stream opens the same file <em>as it stands</em>: empty. The reader cannot see the writer's buffer — it is not part of the file." },
+          { line: 10, vars: { fout: ["ofstream", "notes.txt: (file still empty — “ready” waits in the buffer)"], fin: ["ifstream", "notes.txt: (empty — the read was refused)"], word: ["string", "\"\""] }, out: "", note: "The read is <b>refused</b>: there is nothing in the file to extract. word keeps its starting value, the empty string." },
+          { line: 11, vars: { fout: ["ofstream", "notes.txt: (file still empty — “ready” waits in the buffer)"], fin: ["ifstream", "notes.txt: (empty — the read was refused)"], word: ["string", "\"\""] }, out: "[]", note: "cout prints the brackets around what word holds — nothing: <b>[]</b>." },
+          { line: 12, vars: { fout: ["ofstream", "notes.txt: ready (closed)"], fin: ["ifstream", "notes.txt: (empty — the read was refused)"], word: ["string", "\"\""] }, out: "[]", note: "<b>close()</b> flushes at last: the file now really holds <b>ready</b> — one line too late for the reader, who has already been and gone." },
+          { line: 13, vars: { fout: ["ofstream", "notes.txt: ready (closed)"], fin: ["ifstream", "notes.txt: (empty — the read was refused)"], word: ["string", "\"\""] }, out: "[]", note: "The program ends. Final answer: <b>[]</b>. The file ends up correct; the reading was simply taken before the writing had landed." }
+        ],
+        modify: {
+          prompt: "One line is added right after the write: fout.flush(); (the marked line). What prints now?",
+          code: 'ofstream fout("notes.txt");\nfout << "ready";\n<mark>fout.flush();</mark>\nifstream fin("notes.txt");\nstring word;\nfin >> word;\ncout << "[" << word << "]";',
+          options: ["[ready]", "[]", "ready", "[ ]"],
+          correct: 0,
+          explain: "flush() pushes the buffer into the file immediately, before the reader opens it — so the read succeeds, word receives <b>ready</b>, and the program prints <b>[ready]</b>."
+        }
+      },
+      {
+        concept: "File Output",
+        topic: "File input and output",
+        title: "Two names, one line",
+        goal: "The insertion operator adds <b>exactly the characters it is given</b> — never a newline of its own. Lines exist in a file only where the program wrote line breaks, so what looks like two writes can be one line. Files on this page are simulated — the stream's box shows the file taking shape.",
+        stories: {
+          health:   "A tracker app writes two names — <strong>Ada</strong> and <strong>Byron</strong> — to <strong>names.txt</strong> one after the other, closes the file, then counts how many lines the file holds and prints the count.",
+          psych:    "A class app writes two names — <strong>Ada</strong> and <strong>Byron</strong> — to <strong>names.txt</strong> one after the other, closes the file, then counts how many lines the file holds and prints the count.",
+          business: "A shop app writes two names — <strong>Ada</strong> and <strong>Byron</strong> — to <strong>names.txt</strong> one after the other, closes the file, then counts how many lines the file holds and prints the count.",
+          arts:     "A theatre app writes two names — <strong>Ada</strong> and <strong>Byron</strong> — to <strong>names.txt</strong> one after the other, closes the file, then counts how many lines the file holds and prints the count."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <fstream>",
+          "#include <string>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    ofstream fout(\"names.txt\");",
+          "    fout << \"Ada\";",
+          "    fout << \"Byron\";",
+          "    fout.close();",
+          "    ifstream fin(\"names.txt\");",
+          "    string line;",
+          "    int lines = 0;",
+          "    while (getline(fin, line)) {",
+          "        lines++;",
+          "    }",
+          "    cout << lines;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["1", "2", "8", "0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: each insertion starts a new line.</b> An insertion adds exactly the characters it is handed — the stream never supplies a line break of its own. Neither write carried an endl or a newline, so Byron was added straight onto the end of Ada: the file holds one run of characters, <b>AdaByron</b>, on one line." },
+          2: { step: 4, text: "8 counts the file's <b>characters</b> — three for Ada, five for Byron. The loop counts something else: each successful getline is one <b>line</b>, and the whole file is a single line, so the count stops at <b>1</b>." },
+          3: { step: 3, text: "0 would be right if the writes had failed or the file had stayed empty. They landed — close() flushed them — they simply landed as <b>one line</b>, which the counting loop duly counts once." }
+        },
+        steps: [
+          { line: 6, vars: { fout: ["ofstream", "names.txt: (open — empty)"] }, out: "", note: "The stream opens <b>names.txt</b> for output, empty." },
+          { line: 7, vars: { fout: ["ofstream", "names.txt: Ada (in the buffer)"] }, out: "", note: "The first write puts <b>Ada</b> in the buffer — exactly those three characters, nothing after them." },
+          { line: 8, vars: { fout: ["ofstream", "names.txt: AdaByron (in the buffer)"] }, out: "", note: "<b>The parting step.</b> The second write adds <b>Byron</b> immediately after Ada. No line break was written by either statement, so there is no line break in the text: one continuous run, <b>AdaByron</b>." },
+          { line: 9, vars: { fout: ["ofstream", "names.txt: AdaByron — 1 line (closed)"] }, out: "", note: "close() flushes the buffer into the file. The file's whole contents: <b>AdaByron</b>, a single line." },
+          { line: 13, vars: { fout: ["ofstream", "names.txt: AdaByron — 1 line (closed)"], fin: ["ifstream", "names.txt: AdaByron"], line: ["string", "\"AdaByron\""], lines: ["int", "0"] }, out: "", note: "getline reads up to the next line break — and there is only the end of the file. It takes <b>everything</b> as one line: line holds the whole of AdaByron." },
+          { line: 14, vars: { fout: ["ofstream", "names.txt: AdaByron — 1 line (closed)"], fin: ["ifstream", "names.txt: (read to the end)"], line: ["string", "\"AdaByron\""], lines: ["int", "1"] }, out: "", note: "One pass, one count: lines = <b>1</b>. The header runs again, getline finds nothing left, and the loop ends." },
+          { line: 16, vars: { fout: ["ofstream", "names.txt: AdaByron — 1 line (closed)"], fin: ["ifstream", "names.txt: (read to the end)"], line: ["string", "\"AdaByron\""], lines: ["int", "1"] }, out: "1", note: "The program prints <b>1</b>." },
+          { line: 17, vars: { fout: ["ofstream", "names.txt: AdaByron — 1 line (closed)"], fin: ["ifstream", "names.txt: (read to the end)"], line: ["string", "\"AdaByron\""], lines: ["int", "1"] }, out: "1", note: "The program ends. Final answer: <b>1</b> — two writes, one line, because no line break was ever written." }
+        ],
+        modify: {
+          prompt: "The second write gains an endl at its front: fout << endl << \"Byron\"; (the marked line). What prints now?",
+          code: 'ofstream fout("names.txt");\nfout << "Ada";\n<mark>fout << endl << "Byron";</mark>\nfout.close();\nifstream fin("names.txt");\nstring line;\nint lines = 0;\nwhile (getline(fin, line)) {\n    lines++;\n}\ncout << lines;',
+          options: ["2", "1", "3", "8"],
+          correct: 0,
+          explain: "The endl ends Ada's line before Byron begins, so the file holds two lines — Ada, then Byron — and the counting loop prints <b>2</b>."
+        }
+      },
+      {
+        concept: "File Output",
+        topic: "File input and output",
+        title: "The newline that carries the bucket",
+        goal: "<b>endl</b> and the character <b>'\\n'</b> put the same mark in the text and do different work: endl also <b>flushes</b> the buffer, so its line is in the file from that moment. A '\\n' inside a string only joins the buffer, where it can wait — invisible to any reader of the file — until something flushes. Files on this page are simulated — the stream's box shows what has landed.",
+        stories: {
+          health:   "A notes app writes <strong>Ada</strong> to <strong>draft.txt</strong> ending the statement with endl, then writes <strong>Byron</strong> followed by a newline character inside the text. Still in the same run, it reads two lines back from the file and prints them separated by a | character.",
+          psych:    "A journal app writes <strong>Ada</strong> to <strong>draft.txt</strong> ending the statement with endl, then writes <strong>Byron</strong> followed by a newline character inside the text. Still in the same run, it reads two lines back from the file and prints them separated by a | character.",
+          business: "A receipts app writes <strong>Ada</strong> to <strong>draft.txt</strong> ending the statement with endl, then writes <strong>Byron</strong> followed by a newline character inside the text. Still in the same run, it reads two lines back from the file and prints them separated by a | character.",
+          arts:     "A programme app writes <strong>Ada</strong> to <strong>draft.txt</strong> ending the statement with endl, then writes <strong>Byron</strong> followed by a newline character inside the text. Still in the same run, it reads two lines back from the file and prints them separated by a | character."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <fstream>",
+          "#include <string>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    ofstream fout(\"draft.txt\");",
+          "    fout << \"Ada\" << endl;",
+          "    fout << \"Byron\\n\";",
+          "    ifstream fin(\"draft.txt\");",
+          "    string a;",
+          "    string b;",
+          "    getline(fin, a);",
+          "    getline(fin, b);",
+          "    cout << a << \"|\" << b;",
+          "    fout.close();",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["Ada|", "Ada|Byron", "|Byron", "Ada Byron|"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 2, text: "<b>Named misconception: a newline is a newline.</b> The two statements look alike and behave differently. endl ended Ada's line <em>and flushed it</em> into the file. The \\n inside \u201cByron\\n\u201d is only a character added to the buffer — no flush followed it — so when the reader looked, Byron had not landed. Only Ada was in the file to be read." },
+          2: { step: 3, text: "The first getline is the one that succeeds: what has landed in the file is <b>Ada</b>, flushed by her endl. Byron is the value that never arrived — b, not a, is the box left empty." },
+          3: { step: 4, text: "No space is written anywhere in this program, and the separator is the | character. a holds Ada and b holds nothing, so the print is a, the bar, and then nothing: <b>Ada|</b>." }
+        },
+        steps: [
+          { line: 6, vars: { fout: ["ofstream", "draft.txt: (open — empty)"] }, out: "", note: "The stream opens <b>draft.txt</b> for output, empty." },
+          { line: 7, vars: { fout: ["ofstream", "draft.txt: Ada ⏎"] }, out: "", note: "<b>The parting step.</b> endl does two jobs: it ends the line <em>and flushes the buffer</em>. From this moment, <b>Ada is in the file</b> — anyone who reads it now finds her." },
+          { line: 8, vars: { fout: ["ofstream", "draft.txt: Ada ⏎ (Byron waits in the buffer)"] }, out: "", note: "The second write ends its text with a newline <em>character</em> — and stops there. No flush follows, so Byron, newline and all, waits in the buffer. The file still holds only Ada." },
+          { line: 12, vars: { fout: ["ofstream", "draft.txt: Ada ⏎ (Byron waits in the buffer)"], fin: ["ifstream", "draft.txt: Ada ⏎"], a: ["string", "\"Ada\""] }, out: "", note: "The first getline takes what has landed: <b>Ada</b>." },
+          { line: 13, vars: { fout: ["ofstream", "draft.txt: Ada ⏎ (Byron waits in the buffer)"], fin: ["ifstream", "draft.txt: (nothing more has landed — the read was refused)"], a: ["string", "\"Ada\""], b: ["string", "\"\""] }, out: "", note: "The second getline is <b>refused</b> — the file has no second line yet. b keeps its starting value, the empty string." },
+          { line: 14, vars: { fout: ["ofstream", "draft.txt: Ada ⏎ (Byron waits in the buffer)"], fin: ["ifstream", "draft.txt: (nothing more has landed — the read was refused)"], a: ["string", "\"Ada\""], b: ["string", "\"\""] }, out: "Ada|", note: "The print is a, the separator, and b's nothing: <b>Ada|</b>." },
+          { line: 15, vars: { fout: ["ofstream", "draft.txt: Ada ⏎ Byron ⏎ (closed)"], fin: ["ifstream", "draft.txt: (nothing more has landed — the read was refused)"], a: ["string", "\"Ada\""], b: ["string", "\"\""] }, out: "Ada|", note: "close() flushes Byron into the file at last — after the reading is finished. The file ends complete; the print was already decided." },
+          { line: 16, vars: { fout: ["ofstream", "draft.txt: Ada ⏎ Byron ⏎ (closed)"], fin: ["ifstream", "draft.txt: (nothing more has landed — the read was refused)"], a: ["string", "\"Ada\""], b: ["string", "\"\""] }, out: "Ada|", note: "The program ends. Final answer: <b>Ada|</b>." }
+        ],
+        modify: {
+          prompt: "The second write changes to fout << \"Byron\" << endl; (the marked line). What prints now?",
+          code: 'ofstream fout("draft.txt");\nfout << "Ada" << endl;\n<mark>fout << "Byron" << endl;</mark>\nifstream fin("draft.txt");\nstring a;\nstring b;\ngetline(fin, a);\ngetline(fin, b);\ncout << a << "|" << b;',
+          options: ["Ada|Byron", "Ada|", "|Byron", "Ada Byron|"],
+          correct: 0,
+          explain: "Now Byron's statement ends with endl too, so his line is flushed into the file before the reading starts. Both getlines succeed, and the program prints <b>Ada|Byron</b>."
+        }
+      },
+      {
+        concept: "File Output",
+        topic: "File input and output",
+        title: "Opened twice, emptied twice",
+        goal: "Opening a file for output <b>truncates</b> it: the file starts empty every time it is opened, in the constructor or in a later <b>open()</b>. A second open is a new, empty file wearing the same name. Files on this page are simulated — the stream's box shows the file's contents at each stage.",
+        stories: {
+          health:   "A tracker app writes 5 to <strong>data.txt</strong> and closes the file, then opens the same file again, writes 8, and closes it. Finally it counts how many values the file holds and prints the count.",
+          psych:    "A study app writes 5 to <strong>data.txt</strong> and closes the file, then opens the same file again, writes 8, and closes it. Finally it counts how many values the file holds and prints the count.",
+          business: "A till app writes 5 to <strong>data.txt</strong> and closes the file, then opens the same file again, writes 8, and closes it. Finally it counts how many values the file holds and prints the count.",
+          arts:     "A venue app writes 5 to <strong>data.txt</strong> and closes the file, then opens the same file again, writes 8, and closes it. Finally it counts how many values the file holds and prints the count."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <fstream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    ofstream fout(\"data.txt\");",
+          "    fout << 5 << endl;",
+          "    fout.close();",
+          "    fout.open(\"data.txt\");",
+          "    fout << 8 << endl;",
+          "    fout.close();",
+          "    ifstream fin(\"data.txt\");",
+          "    int v;",
+          "    int count = 0;",
+          "    while (fin >> v) {",
+          "        count++;",
+          "    }",
+          "    cout << count;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["1", "2", "13", "0"],
+        correct: 0,
+        diagnoses: {
+          1: { step: 3, text: "<b>Named misconception: opening for output keeps what is there.</b> It does not. Opening an ofstream <em>truncates</em> the file — the second open discarded the 5 before the 8 was written, exactly as the first open would have. The file the reader meets holds one value, the <b>8</b>." },
+          2: { step: 6, text: "13 adds the two written values. The loop does not add — it <b>counts</b> — and in any case only one value survives to be counted: the 5 was wiped by the second open, leaving the 8 alone." },
+          3: { step: 4, text: "0 would be right if the second open had broken the file or the stream. Both work normally — the stream writes the 8 into the freshly emptied file, and the counting loop finds exactly that one value." }
+        },
+        steps: [
+          { line: 5, vars: { fout: ["ofstream", "data.txt: (open — empty)"] }, out: "", note: "The stream opens <b>data.txt</b> for output, empty." },
+          { line: 6, vars: { fout: ["ofstream", "data.txt: 5 ⏎"] }, out: "", note: "The first session writes <b>5</b>, and endl flushes it in." },
+          { line: 7, vars: { fout: ["ofstream", "data.txt: 5 ⏎ (closed)"] }, out: "", note: "close() finishes the first session. The file holds the 5." },
+          { line: 8, vars: { fout: ["ofstream", "data.txt: (open — empty again)"] }, out: "", note: "<b>The parting step.</b> The stream opens the same name again — and opening for output <b>truncates</b>: the 5 is discarded and the file is empty again, as if the first session had never happened." },
+          { line: 9, vars: { fout: ["ofstream", "data.txt: 8 ⏎"] }, out: "", note: "The second session writes <b>8</b> into the emptied file." },
+          { line: 10, vars: { fout: ["ofstream", "data.txt: 8 ⏎ (closed)"] }, out: "", note: "close() finishes it. The file's whole contents: one value, 8." },
+          { line: 14, vars: { fout: ["ofstream", "data.txt: 8 ⏎ (closed)"], fin: ["ifstream", "data.txt: ▸8"], v: ["int", "8"], count: ["int", "0"] }, out: "", note: "The counting loop's header reads the file's only value, <b>8</b>." },
+          { line: 15, vars: { fout: ["ofstream", "data.txt: 8 ⏎ (closed)"], fin: ["ifstream", "data.txt: (read to the end)"], v: ["int", "8"], count: ["int", "1"] }, out: "", note: "One pass: count = <b>1</b>. The header runs again, the read fails, and the loop ends." },
+          { line: 17, vars: { fout: ["ofstream", "data.txt: 8 ⏎ (closed)"], fin: ["ifstream", "data.txt: (read to the end)"], v: ["int", "8"], count: ["int", "1"] }, out: "1", note: "The program prints <b>1</b>." },
+          { line: 18, vars: { fout: ["ofstream", "data.txt: 8 ⏎ (closed)"], fin: ["ifstream", "data.txt: (read to the end)"], v: ["int", "8"], count: ["int", "1"] }, out: "1", note: "The program ends. Final answer: <b>1</b> — the second open erased the first session's work." }
+        ],
+        modify: {
+          prompt: "The second open and its close are removed, so both writes happen in one session (the marked line is the write that used to be in the second session). What prints now?",
+          code: 'ofstream fout("data.txt");\nfout << 5 << endl;\n<mark>fout << 8 << endl;</mark>\nfout.close();\nifstream fin("data.txt");\nint v;\nint count = 0;\nwhile (fin >> v) {\n    count++;\n}\ncout << count;',
+          options: ["2", "1", "13", "0"],
+          correct: 0,
+          explain: "With no second open there is no truncation: the 8 appends below the 5, the file holds both values, and the counting loop prints <b>2</b>."
+        }
       }
     ];
 
@@ -14999,7 +15362,7 @@ int main() {
                pair: false, pairASelected: -1, pairALocked: false,
                pairBSelected: -1, pairBLocked: false, jointSelected: -1, jointLocked: false, rationale: "", muddy: 0,
                confidence: "", followSel: -1, followLocked: false, followCorrect: null,
-               teachBack: "", lastDuel: "", reSel: -1, reLocked: false, reCorrect: null, reAtStep: -1, bpLine: 0, bpVals: {}, bpLocked: false, bpRight: -1, bpTotal: 0, bpAtStep: -1, boxPred: {}, stage2: false, firstSel: -1, firstLocked: false, secondSel: -1, invSel: -1, trapStyle: false };
+               teachBack: "", lastDuel: "", reSel: -1, reLocked: false, reCorrect: null, reAtStep: -1, bpLine: 0, bpVals: {}, bpLocked: false, bpRight: -1, bpTotal: 0, bpAtStep: -1, watchExpr: "", lockSecs: -1, boxPred: {}, stage2: false, firstSel: -1, firstLocked: false, secondSel: -1, invSel: -1, trapStyle: false };
     }
     var state = {
       skin: "health",
@@ -15227,7 +15590,8 @@ int main() {
       { name: "Programs — multiple files", list: [167, 168, 169, 170, 171, 172] },
       { name: "Types — conversions & casts", list: [173, 174, 175, 176, 177, 178] },
       { name: "Logic — De Morgan & rewriting", list: [179, 180, 181, 182, 183, 184] },
-      { name: "Characters — codes, digits and case", list: [185, 186, 187, 188, 189, 190] }
+      { name: "Characters — codes, digits and case", list: [185, 186, 187, 188, 189, 190] },
+      { name: "Files — writing to a file", list: [191, 192, 193, 194, 195, 196] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -16375,6 +16739,8 @@ int main() {
       if (pn0 && !(partingPauseActive && partingPauseEx === state.current && s.step === partingStepIndex())) pn0.hidden = true;
       if (typeof renderRePred === "function") renderRePred();
       if (typeof renderBp === "function") renderBp();
+      if (typeof renderWatch === "function") renderWatch();
+      if (typeof tfTimeTick === "function") tfTimeTick();
 
       wiPaint = s.locked && s.step >= 0 && !s.traceDone && s.step < ex.steps.length - 1 && !wiState && wiExEligible(ex);
       paintMemoryStack({ memEl: $("memory"), memHeadEl: $("memory-h"), layoutEl: $("stack-layout"), stackColEl: $("stack-col"), stackEl: $("callstack"), heapEl: $("heap-region"), ex: ex, stepIdx: s.step,
@@ -17081,6 +17447,7 @@ int main() {
     }
 
     function renderAll() {
+      if (typeof tfTimeTick === "function") tfTimeTick();
       if (typeof wiState !== "undefined" && wiState && wiState.exIdx !== state.current) wiRestoreSteps();
       if (typeof tfLastTracer !== "undefined") {
         var cs = state.ex[state.current];
@@ -24837,15 +25204,25 @@ int main() {
         rawInput: inputStr === null || inputStr === undefined ? "" : String(inputStr),
         inChar: 0, cinFail: false,
         fmtFixed: false, fmtPrec: 2,
-        vfiles: opts.files || {}, fileStates: {}, filesOut: {},
+        vfiles: opts.files || {}, fileStates: {}, filesOut: {}, outCells: [],
         trace: !!opts.trace, traceSteps: []
       };
       function fileState(name) {
         if (!ctx.fileStates[name]) {
-          if (!Object.prototype.hasOwnProperty.call(ctx.vfiles, name)) return null;
-          ctx.fileStates[name] = { content: String(ctx.vfiles[name]), pos: 0, fail: false, eofHit: false };
+          var provided = Object.prototype.hasOwnProperty.call(ctx.vfiles, name);
+          var written = Object.prototype.hasOwnProperty.call(ctx.filesOut, name);
+          if (!provided && !written) return null;
+          /* A file this same program has written and flushed can be read
+             back: the reader sees the file as it stands on disk — the
+             flushed contents only, never the writer's unflushed buffer. */
+          ctx.fileStates[name] = { content: String(provided ? ctx.vfiles[name] : ctx.filesOut[name]), pos: 0, fail: false, eofHit: false };
         }
         return ctx.fileStates[name];
+      }
+      function fsFlushOut(cell) {
+        if (!cell || !cell.isFileOut || !cell.val) return;
+        if (cell.val.name && cell.val.buf) ctx.filesOut[cell.val.name] = (ctx.filesOut[cell.val.name] || "") + cell.val.buf;
+        cell.val.buf = "";
       }
       function fsSkipWs(fs) { while (fs.pos < fs.content.length && /\s/.test(fs.content.charAt(fs.pos))) fs.pos++; }
       /* Stream state, modelled on a real ifstream. eofHit is a flag, set
@@ -25482,11 +25859,16 @@ int main() {
                   if (node.args.length !== 1) fail(node.line, "open takes the file's name, in quotes.");
                   var onm2 = evalExpr(env, node.args[0]);
                   if (onm2.t !== "string") fail(node.line, "open takes the file's name as text, in quotes.");
+                  /* Opening for output truncates: the file starts empty,
+                     the buffer clears, and a stream that had failed (a
+                     write before open) is healthy again. */
                   oc.val.name = onm2.v; ctx.filesOut[onm2.v] = "";
+                  oc.val.buf = ""; oc.val.fail = false; oc.val.closed = false;
                   return { t: "void", v: null };
                 }
-                if (node.name === "close") return { t: "void", v: null };
-                fail(node.line, "an output file is written with << , like cout — '." + node.name + "()' is not a file tool here.");
+                if (node.name === "close") { fsFlushOut(oc); oc.val.closed = true; return { t: "void", v: null }; }
+                if (node.name === "flush") { fsFlushOut(oc); return { t: "void", v: null }; }
+                fail(node.line, "an output file is written with << , like cout, and its own tools here are open, close and flush — '." + node.name + "()' is not one of them.");
               }
               if (oc.isObj) {
                 var viewCls = oc.viewType || oc.val.className;
@@ -25726,17 +26108,25 @@ int main() {
           case "ostream": {
             var oc9 = lookupCell(env, node.name, node.line);
             if (!oc9.isFileOut) fail(node.line, "'" + node.name + "' is not an output file — only cout and an ofstream can be written with <<.");
-            if (!oc9.val.name) fail(node.line, "this output file was never opened with a name, so there is nowhere to write.");
-            var obuf = "";
+            /* Writing to a stream with no file, a failed stream, or a
+               closed stream loses the write silently — no error, nothing
+               lands — exactly as a real ofstream behaves. */
+            if (!oc9.val.name || oc9.val.fail || oc9.val.closed) { oc9.val.fail = true; return; }
+            var obuf = "", sawEndl = false;
             for (var oi = 0; oi < node.items.length; oi++) {
               var oitem = node.items[oi];
               if (oitem.kind === "var" && oitem.name === "fixed") { ctx.fmtFixed = true; continue; }
               if (oitem.kind === "call" && oitem.name === "setprecision") { if (oitem.args.length === 1) ctx.fmtPrec = Math.max(0, Math.trunc(makeNum(evalExpr(env, oitem.args[0]), node.line, "inside setprecision()"))); continue; }
               var ov = evalExpr(env, oitem);
+              if (ov.t === "endl") sawEndl = true;
               obuf += (ov.t === "double" && ctx.fmtFixed) ? ov.v.toFixed(ctx.fmtPrec) : makeFmtVal(ov, node.line);
               if (obuf.length > 60000) fail(node.line, "this program has written an enormous amount — this looks like an infinite loop. The program has stopped.");
             }
-            ctx.filesOut[oc9.val.name] = (ctx.filesOut[oc9.val.name] || "") + obuf;
+            /* Writes collect in the stream's buffer. endl flushes (it is
+               a newline plus a flush); a "\n" character does not. close()
+               and the end of the program flush whatever remains. */
+            oc9.val.buf = (oc9.val.buf || "") + obuf;
+            if (sawEndl) fsFlushOut(oc9);
             return;
           }
           case "istream": {
@@ -26016,8 +26406,9 @@ int main() {
             return;
           }
           if (vt === "ofstream") {
-            var fo2 = { type: vt, isFileOut: true, val: { name: null } };
+            var fo2 = { type: vt, isFileOut: true, val: { name: null, buf: "", fail: false, closed: false } };
             scope[d.name] = fo2;
+            ctx.outCells.push(fo2);
             if (d.initArgs && d.initArgs.length) {
               var nm2 = evalExpr(env, d.initArgs[0]);
               if (nm2.t !== "string") fail(node.line, "an output file is opened with its name in quotes.");
@@ -26052,6 +26443,10 @@ int main() {
         if (e && e.makeThrow) return { ok: false, terminated: true, error: "Uncaught exception: a thrown " + e.value.t + " value (" + makeFmtVal(e.value, 1) + ") found no matching catch, so the program terminated. Nothing after the throw point ran.", output: ctx.out };
         throw e;
       }
+      /* The program ended normally: every still-open ofstream is
+         destroyed here, and destruction flushes whatever its buffer
+         still holds — so the finished files include the buffered tail. */
+      ctx.outCells.forEach(fsFlushOut);
       return { ok: true, output: ctx.out, steps: ctx.traceSteps, filesOut: ctx.filesOut };
     }
 
@@ -27225,6 +27620,7 @@ int main() {
         else if (s.confidence === "unsure") lines.push("Confidence: Not sure");
         if (s.rationale) lines.push("Why: " + s.rationale);
         lines.push("Correct output: " + ex.options[ex.correct]);
+        if (typeof s.lockSecs === "number" && s.lockSecs >= 0) lines.push("Time on task: " + Math.round(s.lockSecs) + " seconds");
         lines.push("Verdict: " + (s.correct ? "correct" : "parted"));
         if (s.reLocked) lines.push("Re-prediction (mid-trace, step " + (s.reAtStep + 1) + "): " + ex.options[s.reSel] + " — " + (s.reCorrect ? "held to the end" : "also parted"));
         if (s.bpLocked) lines.push("Breakpoint (line " + s.bpLine + ", step " + (s.bpAtStep + 1) + "): " + s.bpRight + " of " + s.bpTotal + " box values predicted right");
@@ -27695,7 +28091,7 @@ int main() {
       function flush(){ /* entries counted on verdict/prediction capture below */ }
       var linesAll = raw.split(/\r?\n/);
       var cur = null;
-      function ensure(n){ if (!agg[n]) agg[n] = { attempts:0, wrong:0, wrongPred:{}, parting:{}, whyByPred:{}, muddy:{}, muddyTotal:0, cw:0, uw:0, teachbacks:[] }; return agg[n]; }
+      function ensure(n){ if (!agg[n]) agg[n] = { attempts:0, wrong:0, wrongPred:{}, parting:{}, whyByPred:{}, muddy:{}, muddyTotal:0, cw:0, uw:0, teachbacks:[], times:[] }; return agg[n]; }
       linesAll.forEach(function(line){
         var L = line.trim();
         if (!L) return;
@@ -27705,12 +28101,14 @@ int main() {
         var pm = L.match(/^Prediction\s*:\s*(.+)$/i); if (pm) { cur.prediction = pm[1].trim().replace(/\s*\(pair\)\s*$/i, "").trim(); return; }
         var cfm = L.match(/^Confidence\s*:\s*(.+)$/i); if (cfm) { cur.confidence = /^not sure/i.test(cfm[1].trim()) ? "unsure" : (/^sure/i.test(cfm[1].trim()) ? "sure" : ""); return; }
         var wm = L.match(/^Why\s*:\s*(.+)$/i); if (wm) { cur.why = wm[1].trim(); return; }
+        var tmm = L.match(/^Time on task\s*:\s*(\d+)\s*seconds?/i); if (tmm) { cur.time = parseInt(tmm[1], 10); return; }
         var tbm = L.match(/^Teach-back\s*:\s*(.+)$/i); if (tbm && tbm[1].trim()) { ensure(cur.num).teachbacks.push({ text: tbm[1].trim(), prediction: cur.prediction, correct: cur.correct }); return; }
         var cm = L.match(/^(?:Correct output|Correct)\s*:\s*(.+)$/i); if (cm) { cur.correct = cm[1].trim(); return; }
         var vm = L.match(/^Verdict\s*:\s*(.+)$/i);
         if (vm) {
           cur.verdict = vm[1].trim();
           var a = ensure(cur.num); a.attempts++;
+          if (typeof cur.time === "number" && cur.time >= 0) a.times.push(cur.time);
           var isWrong = /parted|wrong|incorrect/i.test(cur.verdict) || (cur.prediction !== null && cur.correct !== null && cur.prediction !== cur.correct);
           if (isWrong) {
             a.wrong++;
@@ -27744,15 +28142,39 @@ int main() {
       var nums = Object.keys(parsed.agg).map(function(k){return parseInt(k,10);}).filter(function(n){ return parsed.agg[n].attempts > 0; }).sort(function(a,b){return a-b;});
       if (!nums.length) { countEl.textContent = "Read " + parsed.journalCount + " journal(s), but found no parseable exercise entries. Check that the text includes lines like \u201CExercise: 1 - ...\u201D, \u201CPrediction:\u201D and \u201CVerdict:\u201D."; resultBox.innerHTML = ""; return; }
       countEl.textContent = "Read " + parsed.journalCount + " journal" + (parsed.journalCount===1?"":"s") + " — " + parsed.entries + " exercise entries found, " + nums.reduce(function(s,n){return s+parsed.agg[n].attempts;},0) + " with a verdict.";
-      var html = '<div class="digest-table-wrap"><table class="digest-table"><caption class="sr-live">Instructor misconception digest by exercise</caption><thead><tr><th scope="col">Exercise</th><th scope="col">Attempts</th><th scope="col">Wrong</th><th scope="col">Confidently wrong (sure / not sure)</th><th scope="col">Most common wrong prediction</th><th scope="col">Most common parting line</th></tr></thead><tbody>';
+      function medOf(arr) { if (!arr || !arr.length) return null; var c = arr.slice().sort(function (x, y) { return x - y; }); var m = Math.floor(c.length / 2); return c.length % 2 ? c[m] : Math.round((c[m - 1] + c[m]) / 2); }
+      function fmtSecs(v) { if (v === null || v === undefined) return "—"; if (v < 90) return v + "s"; return Math.floor(v / 60) + "m " + (v % 60 ? (v % 60) + "s" : ""); }
+      var html = '<div class="digest-table-wrap"><table class="digest-table"><caption class="sr-live">Instructor misconception digest by exercise</caption><thead><tr><th scope="col">Exercise</th><th scope="col">Attempts</th><th scope="col">Wrong</th><th scope="col">Median time</th><th scope="col">Confidently wrong (sure / not sure)</th><th scope="col">Most common wrong prediction</th><th scope="col">Most common parting line</th></tr></thead><tbody>';
       var mostMissed = null;
       nums.forEach(function(n){
         var a = parsed.agg[n];
         if (!mostMissed || a.wrong > parsed.agg[mostMissed].wrong) mostMissed = n;
         var title = a.title || (EXERCISES[n-1] ? EXERCISES[n-1].title : "");
-        html += '<tr' + (a.wrong > 0 ? ' class="hot"' : '') + '><td><strong>' + n + (title ? " — " + esc(title) : "") + '</strong></td><td>' + a.attempts + '</td><td>' + a.wrong + '</td><td>' + (a.wrong ? (a.cw + " / " + a.uw) : "—") + '</td><td>' + (a.wrong ? esc(mostCommon(a.wrongPred) || "—") : "—") + '</td><td>' + (a.wrong ? esc(mostCommon(a.parting) || "—") : "—") + '</td></tr>';
+        html += '<tr' + (a.wrong > 0 ? ' class="hot"' : '') + '><td><strong>' + n + (title ? " — " + esc(title) : "") + '</strong></td><td>' + a.attempts + '</td><td>' + a.wrong + '</td><td>' + fmtSecs(medOf(a.times)) + '</td><td>' + (a.wrong ? (a.cw + " / " + a.uw) : "—") + '</td><td>' + (a.wrong ? esc(mostCommon(a.wrongPred) || "—") : "—") + '</td><td>' + (a.wrong ? esc(mostCommon(a.parting) || "—") : "—") + '</td></tr>';
       });
       html += "</tbody></table></div>";
+      // ---- Time on task: rushed (fast, wrong) vs stalled (slow, right) ----
+      var timedNums = nums.filter(function (n) { return parsed.agg[n].times && parsed.agg[n].times.length; });
+      if (timedNums.length >= 2) {
+        var medByNum = {};
+        timedNums.forEach(function (n) { medByNum[n] = medOf(parsed.agg[n].times); });
+        var classMed = medOf(timedNums.map(function (n) { return medByNum[n]; }));
+        if (classMed && classMed > 0) {
+          var rushed = timedNums.filter(function (n) { var a = parsed.agg[n]; return medByNum[n] <= classMed / 2 && a.wrong * 2 > a.attempts; });
+          var stalled = timedNums.filter(function (n) { var a = parsed.agg[n]; return medByNum[n] >= classMed * 2 && (a.attempts - a.wrong) * 2 > a.attempts; });
+          rushed.forEach(function (n) {
+            var a = parsed.agg[n], t = a.title || (EXERCISES[n - 1] ? EXERCISES[n - 1].title : "");
+            html += '<p class="digest-summary"><strong>Rushed through:</strong> Exercise ' + n + (t ? " — " + esc(t) : "") + ": median " + fmtSecs(medByNum[n]) + " against a class median of " + fmtSecs(classMed) + ", and " + a.wrong + " of " + a.attempts + " predictions wrong. Fast and wrong is a pace problem before it is a knowledge problem — worth one slow worked example in lecture.</p>";
+          });
+          stalled.forEach(function (n) {
+            var a = parsed.agg[n], t = a.title || (EXERCISES[n - 1] ? EXERCISES[n - 1].title : "");
+            html += '<p class="digest-summary"><strong>Stalled on, but landed:</strong> Exercise ' + n + (t ? " — " + esc(t) : "") + ": median " + fmtSecs(medByNum[n]) + " against a class median of " + fmtSecs(classMed) + ", with only " + a.wrong + " of " + a.attempts + " predictions wrong. Slow and right asks for more practice, not re-teaching.</p>";
+          });
+          if (!rushed.length && !stalled.length) {
+            html += '<p class="digest-summary"><strong>Time on task:</strong> medians recorded for ' + timedNums.length + ' exercises (class median ' + fmtSecs(classMed) + "); no exercise is being rushed or stalled on by the flags used here (rushed: at most half the class median and mostly wrong; stalled: at least twice the class median and mostly right).</p>";
+          }
+        }
+      }
       var cwNums = nums.filter(function(n){ return parsed.agg[n].cw > 0; }).sort(function(a,b){ return parsed.agg[b].cw - parsed.agg[a].cw || a - b; });
       var cwTotal = cwNums.reduce(function(sum,n){ return sum + parsed.agg[n].cw; }, 0);
       if (cwTotal > 0) {
@@ -32312,6 +32734,8 @@ var PINV_ROUNDS = [
           bpRight: (typeof s.bpRight === "number" ? s.bpRight : -1),
           bpTotal: (typeof s.bpTotal === "number" ? s.bpTotal : 0),
           bpAtStep: (typeof s.bpAtStep === "number" ? s.bpAtStep : -1),
+          watchExpr: (typeof s.watchExpr === "string" ? s.watchExpr.slice(0, 80) : ""),
+          lockSecs: (typeof s.lockSecs === "number" && s.lockSecs > 0 ? Math.round(s.lockSecs) : -1),
           stage2: !!s.stage2,
           firstSel: (typeof s.firstSel === "number" ? s.firstSel : -1),
           secondSel: (typeof s.secondSel === "number" ? s.secondSel : -1),
@@ -32548,6 +32972,8 @@ var PINV_ROUNDS = [
           if (typeof sv.bpRight === "number") s.bpRight = sv.bpRight;
           if (typeof sv.bpTotal === "number") s.bpTotal = sv.bpTotal;
           if (typeof sv.bpAtStep === "number") s.bpAtStep = sv.bpAtStep;
+          if (typeof sv.watchExpr === "string") s.watchExpr = sv.watchExpr.slice(0, 80);
+          if (typeof sv.lockSecs === "number" && sv.lockSecs > 0) s.lockSecs = Math.round(sv.lockSecs);
           s.boxPred = tfBoxPredClean(sv.boxPred);
           s.stage2 = !!sv.stage2;
           if (typeof sv.firstSel === "number") s.firstSel = sv.firstSel;
@@ -33859,6 +34285,12 @@ var PINV_ROUNDS = [
       "a char always prints as its code": "Printing a char prints the character, not the code: cout << c shows the letter. The code appears only when the value is converted to a number first — by arithmetic, by storing it in an int, or by a cast. The type of the value at the moment of printing decides which one you see.",
       "the loop lets one extra through": "A while loop tests before every pass, including the pass that never happens. When the variable reaches the boundary value, the test runs once more, fails, and the body does not execute — so a loop bounded by c < 'z' stops with c holding 'z', never one past it.",
       "incrementing a character does nothing": "++ works on a char exactly as on a number: it moves the stored code up by one, which moves the character to the next one in the table — 'x' becomes 'y', then 'z'. A char is a small integer box wearing a character's face, and ++ treats it as the integer it is.",
+      "a file is a box that holds one value": "A variable box holds one value, and assignment replaces it. A file is not a box: every insertion appends to what is already there, so three writes leave three values in the file, in order. Nothing about writing overwrites what came before — the only operation that empties a file is opening it for output.",
+      "writes before open are queued": "An ofstream with no file has nowhere to write. An insertion made before open() is not stored up for later: the write fails on the spot, silently, and the value is simply gone. open() then starts the stream fresh on an empty file, with no memory of what was thrown at it earlier.",
+      "written means landed": "An insertion hands its characters to the stream's buffer, not directly to the file. The file on disk changes only when the buffer is flushed — by endl, by flush(), by close(), or when the stream is destroyed at the end of its scope. Until one of those happens, anything that reads the file sees it as it was before the buffered writes: usually, empty.",
+      "each insertion starts a new line": "The insertion operator adds exactly the characters it is handed — nothing more. It never supplies a newline of its own: two insertions of names with no endl between them produce one run of characters on one line. Line breaks exist in a file only where the program wrote them.",
+      "a newline is a newline": "endl and the character '\n' differ by one act: endl writes the newline and then flushes the buffer, so the line is in the file from that moment. '\n' only adds the newline character to the buffer, where it can sit, invisible to any reader of the file, until something else flushes. Same mark on the page, different moment of arrival.",
+      "opening for output keeps what is there": "Opening a file with an ofstream truncates it: whatever the file held is discarded and it starts empty, whether the open happens in the constructor or in a later open() call. A second open is not a return to the same file — it is a fresh, empty file with the same name. Keeping old contents takes a different mode (append), which these programs do not use.",
       "one name can only mean one function": "A function name may be shared by several functions — that is overloading. The compiler chooses among them at each call, by the number and the types of the arguments in that call, so the same name can run different code at different calls in the same program. One name does not mean one function; it means one name with a family of parameter lists.",
       "an argument can skip a parameter": "Arguments fill parameters strictly left to right, in order, with no gaps. A call may leave out only a trailing run of parameters — the ones at the right-hand end that carry default values. The second argument always lands in the second parameter, never in a later one, so a value meant for a later parameter must be preceded by values for everything before it.",
       "one name, one variable": "A name means whichever box is in scope where the name is used. A local inside one function and a global with the same spelling are two different boxes: inside a function that declares its own local, the name means the local; in a function without one, the same spelling means the global. The same spelling never merges two boxes into one.",
@@ -36449,6 +36881,327 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
         renderAll();
       });
     })();
+    /* ================= Watch expressions (2026-12-05) =================
+       The debugger's watch window, as a prediction check. The student
+       types an expression built from the program's boxes; it is parsed
+       once, then re-evaluated against the memory boxes at EVERY step and
+       shown beside them. Distinct from breakpoints (Dec 4) in the way
+       that matters: a breakpoint stops the trace and demands a lock; a
+       watch never stops anything — it lets the student hold one
+       expression up against the machine continuously and notice the
+       step where the two part. Evaluation follows the Make
+       interpreter's semantics (integer division truncates, a char
+       promotes to its code, text compares as text). A watch that cannot
+       be parsed is refused with a plain message and nothing is saved;
+       a name that is not in scope at a step, or a division by zero,
+       is reported for that step only — the trace is never touched.
+       Stored additively on the exercise's tracer record (watchExpr).
+       What-if mode is exempt, as with breakpoints: its steps are the
+       interpreter's, not the authored boxes. */
+    var watchSig = "__none__";
+    function watchFail(msg) { var e = new Error(msg); e.watchMsg = msg; return e; }
+    function watchTokens(src) {
+      var toks = [], i = 0, n = src.length;
+      while (i < n) {
+        var c = src.charAt(i);
+        if (/\s/.test(c)) { i++; continue; }
+        if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(src.charAt(i + 1)))) {
+          var j = i, dot = false;
+          while (j < n && (/[0-9]/.test(src.charAt(j)) || (src.charAt(j) === "." && !dot))) { if (src.charAt(j) === ".") dot = true; j++; }
+          toks.push({ k: "num", v: parseFloat(src.slice(i, j)), isD: dot });
+          i = j; continue;
+        }
+        if (c === "'") {
+          var escMap = { n: 10, t: 9, r: 13, "0": 0, "\\": 92, "'": 39, '"': 34 };
+          var ch = src.charAt(i + 1), code;
+          if (ch === "\\") { var e2 = src.charAt(i + 2); if (!(e2 in escMap)) throw watchFail("that character escape is not one this watch reads"); code = escMap[e2]; if (src.charAt(i + 3) !== "'") throw watchFail("a character is written with one character between its quotes, like 'a'"); i += 4; }
+          else { if (src.charAt(i + 2) !== "'") throw watchFail("a character is written with one character between its quotes, like 'a'"); code = ch.charCodeAt(0); i += 3; }
+          toks.push({ k: "chr", v: code });
+          continue;
+        }
+        if (c === '"') {
+          var out = "", k2 = i + 1, closed = false;
+          while (k2 < n) {
+            var cc = src.charAt(k2);
+            if (cc === '"') { closed = true; k2++; break; }
+            if (cc === "\\") { var e3 = src.charAt(k2 + 1); out += (e3 === "n") ? "\n" : (e3 === "t") ? "\t" : e3; k2 += 2; continue; }
+            out += cc; k2++;
+          }
+          if (!closed) throw watchFail("a text value is missing its closing quote");
+          toks.push({ k: "str", v: out });
+          i = k2; continue;
+        }
+        if (/[A-Za-z_]/.test(c)) {
+          var m = i; while (m < n && /[A-Za-z0-9_]/.test(src.charAt(m))) m++;
+          toks.push({ k: "id", v: src.slice(i, m) });
+          i = m; continue;
+        }
+        var two = src.slice(i, i + 2);
+        if (["==", "!=", "<=", ">=", "&&", "||"].indexOf(two) !== -1) { toks.push({ k: "op", v: two }); i += 2; continue; }
+        if ("+-*/%<>!()[]().,".indexOf(c) !== -1) { toks.push({ k: "op", v: c }); i++; continue; }
+        throw watchFail("the character \u201C" + c + "\u201D does not belong in an expression here");
+      }
+      toks.push({ k: "end", v: "" });
+      return toks;
+    }
+    function watchParse(src) {
+      var toks = watchTokens(src), pos = 0;
+      function peek() { return toks[pos]; }
+      function next() { return toks[pos++]; }
+      function expectOp(v) { var t = next(); if (t.k !== "op" || t.v !== v) throw watchFail("expected \u201C" + v + "\u201D but found " + (t.k === "end" ? "the end of the expression" : "\u201C" + t.v + "\u201D")); }
+      function parseExpr() { return parseOr(); }
+      function parseOr() { var l = parseAnd(); while (peek().k === "op" && peek().v === "||") { next(); l = { op: "||", l: l, r: parseAnd() }; } return l; }
+      function parseAnd() { var l = parseEq(); while (peek().k === "op" && peek().v === "&&") { next(); l = { op: "&&", l: l, r: parseEq() }; } return l; }
+      function parseEq() { var l = parseRel(); while (peek().k === "op" && (peek().v === "==" || peek().v === "!=")) { var o = next().v; l = { op: o, l: l, r: parseRel() }; } return l; }
+      function parseRel() { var l = parseAdd(); while (peek().k === "op" && ["<", "<=", ">", ">="].indexOf(peek().v) !== -1) { var o = next().v; l = { op: o, l: l, r: parseAdd() }; } return l; }
+      function parseAdd() { var l = parseMul(); while (peek().k === "op" && (peek().v === "+" || peek().v === "-")) { var o = next().v; l = { op: o, l: l, r: parseMul() }; } return l; }
+      function parseMul() { var l = parseUnary(); while (peek().k === "op" && (peek().v === "*" || peek().v === "/" || peek().v === "%")) { var o = next().v; l = { op: o, l: l, r: parseUnary() }; } return l; }
+      function parseUnary() {
+        var t = peek();
+        if (t.k === "op" && (t.v === "!" || t.v === "-" || t.v === "+")) { next(); return { op: "u" + t.v, l: parseUnary() }; }
+        return parsePostfix();
+      }
+      function parsePostfix() {
+        var node = parsePrimary();
+        for (;;) {
+          var t = peek();
+          if (t.k === "op" && t.v === "[") { next(); var idx = parseExpr(); expectOp("]"); node = { op: "idx", l: node, r: idx }; continue; }
+          if (t.k === "op" && t.v === ".") {
+            next();
+            var m = next();
+            if (m.k !== "id" || (m.v !== "size" && m.v !== "length")) throw watchFail("after a dot, this watch reads only .size() or .length()");
+            expectOp("("); expectOp(")");
+            node = { op: "size", l: node };
+            continue;
+          }
+          break;
+        }
+        return node;
+      }
+      function parsePrimary() {
+        var t = next();
+        if (t.k === "num") return { lit: t.isD ? { t: "double", v: t.v } : { t: "int", v: Math.trunc(t.v) } };
+        if (t.k === "chr") return { lit: { t: "char", v: t.v } };
+        if (t.k === "str") return { lit: { t: "string", v: t.v } };
+        if (t.k === "id") {
+          if (t.v === "true") return { lit: { t: "bool", v: true } };
+          if (t.v === "false") return { lit: { t: "bool", v: false } };
+          return { name: t.v };
+        }
+        if (t.k === "op" && t.v === "(") { var e = parseExpr(); expectOp(")"); return e; }
+        throw watchFail(t.k === "end" ? "the expression ends where a value should be" : "\u201C" + t.v + "\u201D cannot start a value here");
+      }
+      var ast = parseExpr();
+      if (peek().k !== "end") throw watchFail("something is left over after the expression — \u201C" + peek().v + "\u201D does not fit");
+      return ast;
+    }
+    function watchNames(ast, acc) {
+      if (!ast) return acc;
+      if (ast.name) acc[ast.name] = true;
+      if (ast.l) watchNames(ast.l, acc);
+      if (ast.r) watchNames(ast.r, acc);
+      return acc;
+    }
+    function watchBoxVal(box) {
+      var t = String(box.type || "").trim(), raw = String(box.value == null ? "" : box.value).trim();
+      if (/^(int|long|short|unsigned)/.test(t)) { var iv = parseInt(raw.replace(/,/g, ""), 10); return isNaN(iv) ? null : { t: "int", v: iv }; }
+      if (/^(double|float)/.test(t)) { var dv = parseFloat(raw); return isNaN(dv) ? null : { t: "double", v: dv }; }
+      if (t === "char") { var ci = charInfo(raw); return ci ? { t: "char", v: ci.code } : null; }
+      if (t === "bool") { if (raw === "true" || raw === "1") return { t: "bool", v: true }; if (raw === "false" || raw === "0") return { t: "bool", v: false }; return null; }
+      if (t === "string") { var sv = raw; if (sv.length >= 2 && sv.charAt(0) === '"' && sv.charAt(sv.length - 1) === '"') sv = sv.slice(1, -1); return { t: "string", v: sv }; }
+      return null;
+    }
+    function watchEnv(step) {
+      var env = {};
+      memBoxesOf(step).forEach(function (b) {
+        if (b.fields || b.elems || b.grid) return;
+        var v = watchBoxVal(b);
+        if (v) env[b.name] = v;
+      });
+      return env;
+    }
+    function watchPromote(v) { if (v.t === "char" || v.t === "bool") return { t: "int", v: v.t === "char" ? v.v : (v.v ? 1 : 0) }; return v; }
+    function watchTruthy(v) {
+      var p = watchPromote(v);
+      if (p.t === "string") throw watchFail("text cannot be tested as true or false here — compare it with == instead");
+      return p.v !== 0;
+    }
+    function watchEval(node, env) {
+      if (node.lit) return node.lit;
+      if (node.name) {
+        if (!(node.name in env)) { var se = new Error("scope"); se.watchScope = node.name; throw se; }
+        return env[node.name];
+      }
+      var op = node.op;
+      if (op === "size") {
+        var sv = watchEval(node.l, env);
+        if (sv.t !== "string") throw watchFail(".size() needs a text box in this watch");
+        return { t: "int", v: sv.v.length };
+      }
+      if (op === "idx") {
+        var base = watchEval(node.l, env), ix = watchPromote(watchEval(node.r, env));
+        if (base.t !== "string") throw watchFail("indexing with [ ] needs a text box in this watch");
+        if (ix.t !== "int" && ix.t !== "double") throw watchFail("an index must be a number");
+        var ii = Math.trunc(ix.v);
+        if (ii < 0 || ii >= base.v.length) { var ue = new Error("undef"); ue.watchUndef = "index " + ii + " is outside the text at this step"; throw ue; }
+        return { t: "char", v: base.v.charCodeAt(ii) };
+      }
+      if (op === "u!") return { t: "bool", v: !watchTruthy(watchEval(node.l, env)) };
+      if (op === "u-" || op === "u+") {
+        var uv = watchPromote(watchEval(node.l, env));
+        if (uv.t === "string") throw watchFail("a sign cannot be put in front of text");
+        return { t: uv.t, v: op === "u-" ? -uv.v : uv.v };
+      }
+      if (op === "&&") { var la = watchEval(node.l, env); if (!watchTruthy(la)) return { t: "bool", v: false }; return { t: "bool", v: watchTruthy(watchEval(node.r, env)) }; }
+      if (op === "||") { var lo = watchEval(node.l, env); if (watchTruthy(lo)) return { t: "bool", v: true }; return { t: "bool", v: watchTruthy(watchEval(node.r, env)) }; }
+      var L = watchEval(node.l, env), R = watchEval(node.r, env);
+      if (op === "==" || op === "!=" || op === "<" || op === "<=" || op === ">" || op === ">=") {
+        var eq;
+        if (L.t === "string" || R.t === "string") {
+          if (L.t !== "string" || R.t !== "string") throw watchFail("text can only be compared with text in this watch");
+          eq = (op === "==") ? L.v === R.v : (op === "!=") ? L.v !== R.v : (op === "<") ? L.v < R.v : (op === "<=") ? L.v <= R.v : (op === ">") ? L.v > R.v : L.v >= R.v;
+          return { t: "bool", v: eq };
+        }
+        var lp = watchPromote(L), rp = watchPromote(R);
+        eq = (op === "==") ? lp.v === rp.v : (op === "!=") ? lp.v !== rp.v : (op === "<") ? lp.v < rp.v : (op === "<=") ? lp.v <= rp.v : (op === ">") ? lp.v > rp.v : lp.v >= rp.v;
+        return { t: "bool", v: eq };
+      }
+      // arithmetic
+      if (L.t === "string" || R.t === "string") {
+        if (op === "+" && L.t === "string" && (R.t === "string" || R.t === "char")) return { t: "string", v: L.v + (R.t === "char" ? String.fromCharCode(R.v) : R.v) };
+        if (op === "+" && R.t === "string" && L.t === "char") return { t: "string", v: String.fromCharCode(L.v) + R.v };
+        throw watchFail("that operation does not work on text in this watch");
+      }
+      var a = watchPromote(L), b = watchPromote(R);
+      var isD = a.t === "double" || b.t === "double";
+      if ((op === "/" || op === "%") && b.v === 0) { var de = new Error("undef"); de.watchUndef = "division by zero"; throw de; }
+      var res;
+      if (op === "+") res = a.v + b.v;
+      else if (op === "-") res = a.v - b.v;
+      else if (op === "*") res = a.v * b.v;
+      else if (op === "/") res = isD ? a.v / b.v : Math.trunc(a.v / b.v);
+      else if (op === "%") { if (isD) throw watchFail("% needs whole numbers in this watch"); res = a.v % b.v; }
+      else throw watchFail("that operator is not one this watch reads");
+      return isD ? { t: "double", v: res } : { t: "int", v: res };
+    }
+    function watchFmt(v) {
+      if (v.t === "bool") return v.v ? "true" : "false";
+      if (v.t === "char") return "'" + String.fromCharCode(v.v) + "' (" + v.v + ")";
+      if (v.t === "double") return makeFmtDouble(v.v);
+      if (v.t === "string") return '"' + v.v + '"';
+      return String(v.v);
+    }
+    function renderWatch() {
+      var panel = $("watch-panel"); if (!panel) return;
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      if (!ex || !s || !s.locked || (typeof wiActiveHere === "function" && wiActiveHere())) { panel.hidden = true; watchSig = "__none__"; return; }
+      panel.hidden = false;
+      var sig = state.current + "|" + (s.watchExpr || "") + "|" + s.step;
+      if (sig === watchSig) return;
+      watchSig = sig;
+      var input = $("watch-input"), clrBtn = $("watch-clear-btn"), status = $("watch-status"), valEl = $("watch-value");
+      if (input && document.activeElement !== input) input.value = s.watchExpr || "";
+      if (clrBtn) clrBtn.hidden = !s.watchExpr;
+      if (!s.watchExpr) {
+        if (status) status.textContent = "No watch set yet. Type an expression and press Watch it — it is then re-evaluated at every step of the trace.";
+        if (valEl) valEl.hidden = true;
+        return;
+      }
+      var ast;
+      try { ast = watchParse(s.watchExpr); }
+      catch (e) {
+        if (status) status.textContent = "That watch cannot be evaluated: " + (e.watchMsg || e.message) + ". The trace is untouched — fix the expression or clear the watch.";
+        if (valEl) valEl.hidden = true;
+        return;
+      }
+      if (s.step < 0 || !ex.steps[s.step]) {
+        if (status) status.textContent = "Watching: " + s.watchExpr + ". Step through the trace — the value is worked out again at every step.";
+        if (valEl) valEl.hidden = true;
+        return;
+      }
+      try {
+        var val = watchEval(ast, watchEnv(ex.steps[s.step]));
+        if (status) status.textContent = "Step " + (s.step + 1) + " of " + ex.steps.length + ":";
+        if (valEl) { valEl.hidden = false; valEl.textContent = s.watchExpr + "  =  " + watchFmt(val); }
+      } catch (e2) {
+        if (e2.watchScope) { if (status) status.textContent = "\u201C" + e2.watchScope + "\u201D is not in scope at step " + (s.step + 1) + " — the watch resumes when the box exists."; }
+        else if (e2.watchUndef) { if (status) status.textContent = "Undefined at step " + (s.step + 1) + ": " + e2.watchUndef + "."; }
+        else if (status) status.textContent = "That watch cannot be evaluated at this step: " + (e2.watchMsg || e2.message) + ".";
+        if (valEl) valEl.hidden = true;
+      }
+    }
+    (function wireWatch() {
+      var setBtn = $("watch-set-btn"), clrBtn = $("watch-clear-btn"), input = $("watch-input");
+      function applyWatch() {
+        var s = state.ex[state.current]; if (!s) return;
+        var expr = input ? input.value.trim().slice(0, 80) : "";
+        if (!expr) { clearWatch(); return; }
+        var ast;
+        try { ast = watchParse(expr); }
+        catch (e) {
+          var st = $("watch-status");
+          if (st) st.textContent = "That watch cannot be used: " + (e.watchMsg || e.message) + ". Nothing was saved, and the trace is untouched.";
+          watchSig = "__none__";
+          return;
+        }
+        var names = watchNames(ast, {});
+        var known = {};
+        EXERCISES[state.current].steps.forEach(function (st2) { Object.keys(watchEnv(st2)).forEach(function (nm) { known[nm] = true; }); });
+        var unknown = Object.keys(names).filter(function (nm) { return !known[nm]; });
+        if (unknown.length) {
+          var st3 = $("watch-status");
+          if (st3) st3.textContent = "\u201C" + unknown[0] + "\u201D is not a box anywhere in this program, so the watch would never have a value. Check the spelling against the memory boxes.";
+          watchSig = "__none__";
+          return;
+        }
+        s.watchExpr = expr;
+        try { tfSave(); } catch (e4) {}
+        watchSig = "__none__";
+        renderAll();
+        announce("Watching " + expr + ". It is re-evaluated at every step.");
+      }
+      function clearWatch() {
+        var s = state.ex[state.current]; if (!s) return;
+        s.watchExpr = "";
+        try { tfSave(); } catch (e) {}
+        watchSig = "__none__";
+        renderAll();
+        announce("Watch cleared.");
+      }
+      if (setBtn) setBtn.addEventListener("click", applyWatch);
+      if (clrBtn) clrBtn.addEventListener("click", clearWatch);
+      if (input) input.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); applyWatch(); } });
+    })();
+
+    /* ================= Time on task (2026-12-05) =================
+       The digest gains a clock. The first time an unlocked exercise is
+       rendered, its clock starts (kept in memory only — a page reload
+       restarts an unfinished attempt's clock, and nothing is claimed
+       for attempts finished in an earlier session). The first render
+       after the prediction locks records the elapsed seconds on the
+       tracer record (lockSecs, additive, persisted and exported like
+       the breakpoint fields). The prediction journal prints a
+       "Time on task: N seconds" line, parseJournals aggregates the
+       times per exercise, and the digest reports the median per
+       exercise and flags the two patterns accuracy cannot see: rushed
+       (at most half the class median, mostly wrong) and stalled (at
+       least twice the class median, mostly right). No points, no
+       badges, nothing shown to the student about other students. */
+    var tfSeenAt = {};
+    function tfTimeTick() {
+      if (!tfSeenAt) tfSeenAt = {};
+      if (typeof state === "undefined" || !state || !state.ex) return;
+      var s = state.ex[state.current];
+      if (!s) return;
+      if (!s.locked) {
+        if (!tfSeenAt[state.current]) tfSeenAt[state.current] = Date.now();
+        return;
+      }
+      if (typeof s.lockSecs === "number" && s.lockSecs < 0 && tfSeenAt[state.current]) {
+        s.lockSecs = Math.max(1, Math.round((Date.now() - tfSeenAt[state.current]) / 1000));
+        try { tfSave(); } catch (e) {}
+      }
+    }
     </script>
     <script>
     /* ---------------- Mode tab dropdowns ----------------
