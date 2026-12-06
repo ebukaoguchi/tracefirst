@@ -353,6 +353,13 @@
         border-radius: 10px; padding: 12px 14px; min-height: 56px;
       }
       .stepnote b { color: var(--accent-strong); }
+      .asm-block {
+        margin-top: 14px; background: var(--code-bg); color: var(--code-ink);
+        border-radius: 10px; padding: 12px 14px;
+      }
+      .asm-block .chead { font-size: .7rem; letter-spacing: .09em; text-transform: uppercase; color: var(--code-dim); margin-bottom: 5px; font-weight: 600; }
+      .asm-pre { margin: 0; white-space: pre-wrap; font-family: "IBM Plex Mono", monospace; font-size: .9rem; line-height: 1.5; }
+      .asm-note { margin: 8px 0 0; font-size: .85rem; color: var(--code-dim); }
       .transcript-block { margin-top: 14px; }
       /* Diagnose the wrong prediction: step picker + replay panel */
       .diag-pred { margin-top: 10px; border: 1.5px solid var(--amber); background: var(--amber-soft); border-radius: 10px; padding: 11px 14px; font-size: .95rem; }
@@ -2709,6 +2716,13 @@ for (int i = 0; i < 3; i++) {
                 </div>
                 <span class="bits-note">Every memory box carries the address it lives at — the same addresses the pointer boxes point with. A box keeps its address for the whole run.</span>
               </div>
+              <div class="bits-toggle">
+                <span class="bits-label" id="asm-label">Machine code</span>
+                <div class="bits-group" role="group" aria-labelledby="asm-label">
+                  <button type="button" class="bits-btn" id="asm-toggle" aria-pressed="false">See the assembly</button>
+                </div>
+                <span class="bits-note">When on, a panel under the step note shows the highlighted line as simplified assembly: the few machine instructions that line becomes. The Memory values view shows how a value is stored; this shows what the machine does with it.</span>
+              </div>
               <div class="stepmeta" id="stepmeta"></div>
               <div class="stepbar"><i id="stepbar-fill"></i></div>
               <div class="whatif-badge" id="whatif-badge" hidden><span id="whatif-badge-text"></span><button class="btn ghost small" type="button" id="whatif-restart">Restart clean</button></div>
@@ -2725,6 +2739,11 @@ for (int i = 0; i < 3; i++) {
               </div>
               <div class="console"><div class="chead">Program output</div><div class="cout" id="cout"></div></div>
               <div class="stepnote" id="stepnote"></div>
+              <div class="asm-block" id="asm-block" hidden>
+                <div class="chead">Assembly — the highlighted line as machine instructions</div>
+                <pre class="asm-pre" id="asm-pre"></pre>
+                <p class="asm-note" id="asm-note"></p>
+              </div>
               <div class="inst-step-note" id="inst-step-note" hidden><span class="isn-label">Instructor note</span><span id="inst-step-note-text"></span></div>
               <div class="parting-note" id="parting-note" hidden role="status"></div>
               <div class="inv-status" id="inv-status" hidden></div>
@@ -3825,7 +3844,7 @@ int main() {
           <div class="testbench">
             <h4>Test bench</h4>
             <div id="make-tests"></div>
-            <p class="skin-note">Run tests feeds each test's input to a fresh run of your program and compares the printed output, ignoring differences in spacing. Some prompts also have hidden tests: you see only how many of them passed, never their inputs or expected outputs. A prompt counts as complete when every visible and every hidden test passes.</p>
+            <p class="skin-note">Run tests feeds each test's input to a fresh run of your program and compares the printed output, ignoring differences in spacing. Some prompts also have hidden tests: while any visible test is failing, you see only how many hidden tests passed — but once every visible test passes, a failing hidden test names the input that broke it, with the expected output and what your program printed. A prompt counts as complete when every visible and every hidden test passes.</p>
           </div>
           <div class="testbench" style="border-top:1px dashed var(--line);margin-top:14px;padding-top:12px;">
             <h4>Work the way you learn best</h4>
@@ -15352,6 +15371,275 @@ int main() {
           correct: 0,
           explain: "With no second open there is no truncation: the 8 appends below the 5, the file holds both values, and the counting loop prints <b>2</b>."
         }
+      },
+      {
+        concept: "Command-Line Arguments",
+        topic: "Programs and the operating system",
+        title: "The Count Includes the Name",
+        goal: "A program can be handed words at the moment it is run. This one is run as <b><code>greet Ada Byron</code></b>: the operating system splits that line into words and hands them to <code>main</code> before the first statement runs. Predict what the program prints.",
+        stories: {
+          health: "A clinic's check-in greeter is started by the front-desk system as greet Ada Byron, and its first job is to report how many words it was handed.",
+          psych: "A lab's session greeter is launched as greet Ada Byron by the scheduling script, and it reports how many words arrived with the launch.",
+          business: "A shop's welcome program is run as greet Ada Byron by the till software, and it prints how many words it was started with.",
+          arts: "A gallery's tour greeter is started as greet Ada Byron, and it reports the number of words on its launch line."
+        },
+        cmdline: ["greet", "Ada", "Byron"],
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main(int argc, char* argv[]) {",
+          "    cout << argc;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The program is run as greet Ada Byron. What does it print?",
+        options: ["3", "2", "4", "1"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That count keeps only the words a person would call the arguments: Ada and Byron. But <b>argc counts every word on the command line</b>, and the first word is the program's own name — greet is a word the operating system handed over too, so the count is 3, not 2. Named misconception: <b>the count that leaves out the program's own name</b>." },
+          "2": { step: 2, text: "That count adds a word that is not there. The command line holds exactly three words — greet, Ada, Byron — and argc counts words, nothing else: there is no extra empty word waiting at the end to be counted. Named misconception: <b>the empty word counted at the end of the command line</b>." },
+          "3": { step: 2, text: "That is the count of the program's name alone. argc does not stop at the name: it counts the name <b>and</b> every word that follows it, so Ada and Byron are counted too, giving 3. Named misconception: <b>the count that keeps only the program's name</b>." }
+        },
+        steps: [
+          { line: 2, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"greet\", \"Ada\", \"Byron\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"greet\"", "\"Ada\"", "\"Byron\""] } ], out: "", note: "Before the first statement runs, the operating system has already filled both boxes. <b>argc</b> counts the words on the command line — greet, Ada, Byron: <b>3</b> — and <b>argv</b> holds the words themselves, in order. The program's own name is the first word." },
+          { line: 3, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"greet\", \"Ada\", \"Byron\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"greet\"", "\"Ada\"", "\"Byron\""] } ], out: "3", note: "cout prints the count itself: <b>3</b>. Nothing in the program had to collect the arguments — they arrived before main began." },
+          { line: 4, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"greet\", \"Ada\", \"Byron\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"greet\"", "\"Ada\"", "\"Byron\""] } ], out: "3", note: "return 0 ends the program. It printed exactly one value: the count of the command-line words, the name included." }
+        ],
+        modify: {
+          prompt: "The marked line now subtracts 1, so the program reports the count of the arguments that come after the name. Run as greet Ada Byron, what prints now?",
+          code: "#include <iostream>\nusing namespace std;\nint main(int argc, char* argv[]) {\n<mark>    cout << argc - 1;</mark>\n    return 0;\n}",
+          options: ["2", "3", "1", "4"],
+          correct: 0,
+          explain: "argc is still <b>3</b> — the run did not change — and the marked line prints 3 − 1 = <b>2</b>: the two words that follow the program's name."
+        }
+      },
+      {
+        concept: "Command-Line Arguments",
+        topic: "Programs and the operating system",
+        title: "Slot Zero Is the Program",
+        goal: "The words handed to a program at launch sit in <b>argv</b>, numbered from <b>0</b>. This program is run as <b><code>greet Ada Byron</code></b> and prints one slot. Predict which word comes out.",
+        stories: {
+          health: "A clinic greeter is started as greet Ada Byron and prints the word in slot 1 to welcome the patient by name.",
+          psych: "A lab greeter is launched as greet Ada Byron and prints slot 1, where the participant's first name should be.",
+          business: "A shop greeter is run as greet Ada Byron and prints slot 1 to put the customer's first name on the receipt.",
+          arts: "A gallery greeter is started as greet Ada Byron and prints slot 1 to name the guest on the tour list."
+        },
+        cmdline: ["greet", "Ada", "Byron"],
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main(int argc, char* argv[]) {",
+          "    cout << argv[1];",
+          "    return 0;",
+          "}"
+        ],
+        question: "The program is run as greet Ada Byron. What does it print?",
+        options: ["Ada", "Byron", "greet", "Ada Byron"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer puts Ada in slot 0 and Byron in slot 1 — as if the array held arguments only. It does not: <b>slot 0 holds the program's own name</b>, greet, so the arguments begin one slot later than that model says, and argv[1] is Ada. Named misconception: <b>argv[0] treated as the first argument</b>." },
+          "2": { step: 2, text: "That answer counts the words of the command line from 1: greet is word 1, so slot 1 must be greet. But argv's slots are numbered <b>from 0</b>, like every array in this course: slot 0 is greet, slot 1 is Ada. Named misconception: <b>the slots counted from one instead of zero</b>." },
+          "3": { step: 2, text: "That answer gives one slot the whole rest of the line. Each slot holds exactly <b>one word</b>: the operating system split the line at the spaces before the program started, so argv[1] is the single word Ada — Byron lives in the next slot. Named misconception: <b>one slot holding the whole command line</b>." }
+        },
+        steps: [
+          { line: 2, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"greet\", \"Ada\", \"Byron\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"greet\"", "\"Ada\"", "\"Byron\""] } ], out: "", note: "The slots are numbered from 0, like every array: <b>argv[0] is \"greet\"</b>, the program's own name. The words a user would call the arguments start at argv[1]." },
+          { line: 3, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"greet\", \"Ada\", \"Byron\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"greet\"", "\"Ada\"", "\"Byron\""] } ], out: "Ada", note: "argv[1] is the second slot: <b>Ada</b>. Slot 0 was the name, so the first true argument sits at index 1." },
+          { line: 4, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"greet\", \"Ada\", \"Byron\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"greet\"", "\"Ada\"", "\"Byron\""] } ], out: "Ada", note: "The program ends. It printed the word in slot 1 — the first argument — because slot 0 was taken by the program itself." }
+        ],
+        modify: {
+          prompt: "The marked line now asks for slot 0 instead of slot 1. Run as greet Ada Byron, what prints now?",
+          code: "#include <iostream>\nusing namespace std;\nint main(int argc, char* argv[]) {\n<mark>    cout << argv[0];</mark>\n    return 0;\n}",
+          options: ["greet", "Ada", "Byron", "Nothing prints"],
+          correct: 0,
+          explain: "Slot 0 always holds the program's own name, so argv[0] prints <b>greet</b> — the name the program was run under, not an argument."
+        }
+      },
+      {
+        concept: "Command-Line Arguments",
+        topic: "Programs and the operating system",
+        title: "Words Arrive as Text",
+        goal: "This program is run as <b><code>add 7 5</code></b>. Its name promises addition. Predict what it actually prints — and watch what kind of thing the operating system hands over.",
+        stories: {
+          health: "A clinic's dose helper is run as add 7 5 to total two amounts, and it prints the two words it was handed.",
+          psych: "A lab's scoring helper is run as add 7 5 to total two scores, and it prints whatever arrived on the command line.",
+          business: "A shop's price helper is run as add 7 5 to total two prices, and it prints the words from its launch line.",
+          arts: "A gallery's ticket helper is run as add 7 5 to total two party sizes, and it prints what the command line carried."
+        },
+        cmdline: ["add", "7", "5"],
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main(int argc, char* argv[]) {",
+          "    cout << argv[1] << argv[2];",
+          "    return 0;",
+          "}"
+        ],
+        question: "The program is run as add 7 5. What does it print?",
+        options: ["75", "12", "7 5", "Nothing prints — text cannot be printed"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer adds the words as if they were numbers. They are not: the operating system hands over <b>text</b>, so argv[1] is the word \"7\" and argv[2] is the word \"5\". No + appears anywhere in the program — the stream simply prints the two pieces of text one after the other, giving 75. Named misconception: <b>command-line words treated as numbers</b>." },
+          "2": { step: 2, text: "That answer leaves a gap the stream never makes. <b><< sends exactly what it is given</b> — no spaces are inserted between streamed values — so \"7\" and \"5\" land side by side as 75. (The spaces in the run command separated the words before the program started; they are not stored anywhere.) Named misconception: <b>spaces imagined between streamed values</b>." },
+          "3": { step: 2, text: "Text is the one thing cout prints most happily — every string literal it has ever printed is text. The words in argv are text, so they print exactly as they arrived: \"7\" then \"5\". Named misconception: <b>command-line text treated as unprintable</b>." }
+        },
+        steps: [
+          { line: 2, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"add\", \"7\", \"5\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"add\"", "\"7\"", "\"5\""] } ], out: "", note: "Look at the slots: argv[1] is the <b>text</b> \"7\" and argv[2] is the <b>text</b> \"5\". The operating system hands over words — it never converts them into numbers for the program." },
+          { line: 3, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"add\", \"7\", \"5\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"add\"", "\"7\"", "\"5\""] } ], out: "75", note: "The chain prints \"7\", then \"5\" immediately after it: <b>75</b>. It looks like a number, but it is two pieces of text standing side by side — no addition happened anywhere." },
+          { line: 4, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"add\", \"7\", \"5\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"add\"", "\"7\"", "\"5\""] } ], out: "75", note: "The program ends. A program named add printed 75 for the words 7 and 5 — because words are all it was ever given." }
+        ],
+        modify: {
+          prompt: "The marked line now prints the two slots in the opposite order. Run as add 7 5, what prints now?",
+          code: "#include <iostream>\nusing namespace std;\nint main(int argc, char* argv[]) {\n<mark>    cout << argv[2] << argv[1];</mark>\n    return 0;\n}",
+          options: ["57", "75", "12", "7 5"],
+          correct: 0,
+          explain: "The stream prints argv[2] first — the text \"5\" — then argv[1], the text \"7\": <b>57</b>. Still text side by side, still no addition."
+        }
+      },
+      {
+        concept: "Command-Line Arguments",
+        topic: "Programs and the operating system",
+        title: "Converting a Word into a Number",
+        goal: "The same run as before — <b><code>add 7 5</code></b> — but this time the program converts each word before it adds. <b>stoi</b> (\"string to integer\") reads a whole number out of a piece of text. Predict what prints now.",
+        stories: {
+          health: "A clinic's dose helper is run as add 7 5; this version converts each word with stoi before adding the amounts.",
+          psych: "A lab's scoring helper is run as add 7 5; this version converts the two score words into numbers first.",
+          business: "A shop's price helper is run as add 7 5; this version turns the price words into numbers before totalling.",
+          arts: "A gallery's ticket helper is run as add 7 5; this version converts the party-size words, then adds."
+        },
+        cmdline: ["add", "7", "5"],
+        code: [
+          "#include <iostream>",
+          "#include <string>",
+          "using namespace std;",
+          "int main(int argc, char* argv[]) {",
+          "    int a = stoi(argv[1]);",
+          "    int b = stoi(argv[2]);",
+          "    cout << a + b;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The program is run as add 7 5. What does it print?",
+        options: ["12", "75", "7", "It does not compile"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 4, text: "That is the answer from the version with no conversion, where the two words printed side by side. Here <b>stoi changes what the values are</b>: argv[1] becomes the number 7 and argv[2] becomes the number 5, so a + b is number + number — 12, not two texts touching. Named misconception: <b>stoi mistaken for a pass-through</b>." },
+          "2": { step: 4, text: "That answer keeps only the first conversion. Both marked conversions run: a becomes 7 <b>and</b> b becomes 5, and the cout line adds the two boxes together — 7 + 5 = 12. Named misconception: <b>the second converted value left out of the sum</b>." },
+          "3": { step: 4, text: "stoi asks for exactly one thing: a piece of text. argv[1] and argv[2] are pieces of text — where they came from (the command line, a file, the keyboard) makes no difference to the conversion. The program compiles and runs. Named misconception: <b>the conversion imagined to work only on typed input</b>." }
+        },
+        steps: [
+          { line: 3, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"add\", \"7\", \"5\"}"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"add\"", "\"7\"", "\"5\""] } ], out: "", note: "As always, the words arrive as text: argv[1] is \"7\" and argv[2] is \"5\". What happens next is the program's own doing." },
+          { line: 4, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"add\", \"7\", \"5\"}"], a: ["int", "7"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"add\"", "\"7\"", "\"5\""] }, { name: "a", type: "int", value: "7" } ], out: "", note: "<b>stoi</b> reads the text \"7\" and hands back the <b>number</b> 7, which lands in the int box a. The conversion is a deliberate step the programmer wrote — nothing converts on its own." },
+          { line: 5, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"add\", \"7\", \"5\"}"], a: ["int", "7"], b: ["int", "5"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"add\"", "\"7\"", "\"5\""] }, { name: "a", type: "int", value: "7" }, { name: "b", type: "int", value: "5" } ], out: "", note: "The same conversion turns \"5\" into the number 5, stored in b. Both boxes now hold numbers, not text." },
+          { line: 6, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"add\", \"7\", \"5\"}"], a: ["int", "7"], b: ["int", "5"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"add\"", "\"7\"", "\"5\""] }, { name: "a", type: "int", value: "7" }, { name: "b", type: "int", value: "5" } ], out: "12", note: "Now a + b is number + number: <b>12</b>. Compare the earlier exercise: the same words, with no conversion, printed 75. The difference is entirely the two stoi calls." },
+          { line: 7, vars: { argc: ["int", "3"], argv: ["char*[]", "{\"add\", \"7\", \"5\"}"], a: ["int", "7"], b: ["int", "5"] }, boxes: [ { name: "argc", type: "int", value: "3" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"add\"", "\"7\"", "\"5\""] }, { name: "a", type: "int", value: "7" }, { name: "b", type: "int", value: "5" } ], out: "12", note: "The program ends. The words had to be converted before they could be added — the machine never does that step for free." }
+        ],
+        modify: {
+          prompt: "The marked line now converts argv[1] a second time instead of converting argv[2]. Run as add 7 5, what prints now?",
+          code: "#include <iostream>\n#include <string>\nusing namespace std;\nint main(int argc, char* argv[]) {\n    int a = stoi(argv[1]);\n<mark>    int b = stoi(argv[1]);</mark>\n    cout << a + b;\n    return 0;\n}",
+          options: ["14", "12", "10", "75"],
+          correct: 0,
+          explain: "Both conversions now read the same word: a is 7 and b is also 7, so the sum is <b>14</b>. The word \"5\" in argv[2] is never converted or used."
+        }
+      },
+      {
+        concept: "Command-Line Arguments",
+        topic: "Programs and the operating system",
+        title: "Counting the Real Arguments",
+        goal: "This program is run as <b><code>list red green blue</code></b> and counts its arguments with a loop over the slots. Predict the count it prints — and be careful about which slots the loop visits.",
+        stories: {
+          health: "A clinic's supply program is run as list red green blue to count the items requested, skipping its own name.",
+          psych: "A lab's materials program is run as list red green blue and counts the conditions it was handed.",
+          business: "A shop's stock program is run as list red green blue and counts the products on the order line.",
+          arts: "A gallery's loans program is run as list red green blue and counts the pieces to collect."
+        },
+        cmdline: ["list", "red", "green", "blue"],
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int main(int argc, char* argv[]) {",
+          "    int count = 0;",
+          "    for (int i = 1; i < argc; i++) {",
+          "        count++;",
+          "    }",
+          "    cout << count;",
+          "    return 0;",
+          "}"
+        ],
+        question: "The program is run as list red green blue. What does it print?",
+        options: ["3", "4", "2", "The loop never ends"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 10, text: "That count includes slot 0 — but slot 0 holds <b>\"list\", the program's own name</b>, and the loop is written to start at 1 precisely so the name is not counted. It visits slots 1, 2 and 3: three arguments. Named misconception: <b>the loop that counts the program's own name</b>." },
+          "2": { step: 10, text: "That answer stops the loop one slot early. The test i &lt; argc lets i reach <b>3, which is argc − 1 — the last slot there is</b>. Stopping early would take a different test (i &lt; argc − 1); as written, all three arguments are counted. Named misconception: <b>the last argument fenced off by the loop bound</b>." },
+          "3": { step: 10, text: "Reading a slot does not use it up. argv and argc stay exactly as they were for the whole run — <b>argc is 4 from the first test to the last</b> — while i climbs 1, 2, 3, 4 and stops the loop when it meets the bound. Named misconception: <b>arguments used up as the loop reads them</b>." }
+        },
+        steps: [
+          { line: 2, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] } ], out: "", note: "Four words arrived: \"list\" in slot 0, then the three arguments in slots 1, 2 and 3. argc is 4 — the count of words, name included." },
+          { line: 3, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "0"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "0" } ], out: "", note: "The counter starts at 0." },
+          { line: 4, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "0"], i: ["int", "1"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "0" }, { name: "i", type: "int", value: "1" } ], out: "", note: "The loop starts at <b>slot 1</b> on purpose: slot 0 is the program's own name, not an argument. 1 &lt; 4, so the body runs." },
+          { line: 5, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "1"], i: ["int", "1"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "1" }, { name: "i", type: "int", value: "1" } ], out: "", note: "The pass for slot 1 (\"red\"): count climbs to 1." },
+          { line: 4, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "1"], i: ["int", "2"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "1" }, { name: "i", type: "int", value: "2" } ], out: "", note: "i climbs to 2. 2 &lt; 4, so the body runs again." },
+          { line: 5, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "2"], i: ["int", "2"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "2" }, { name: "i", type: "int", value: "2" } ], out: "", note: "The pass for slot 2 (\"green\"): count climbs to 2." },
+          { line: 4, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "2"], i: ["int", "3"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "2" }, { name: "i", type: "int", value: "3" } ], out: "", note: "i reaches 3 — that is argc − 1, <b>the last slot there is</b>. 3 &lt; 4, so the body runs once more." },
+          { line: 5, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "3"], i: ["int", "3"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "3" }, { name: "i", type: "int", value: "3" } ], out: "", note: "The pass for slot 3 (\"blue\"): count climbs to 3. There is no slot 4 — asking for argv[4] would read past the end of the array." },
+          { line: 4, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "3"], i: ["int", "4"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "3" }, { name: "i", type: "int", value: "4" } ], out: "", note: "i reaches 4, and 4 &lt; 4 is false: the loop stops. It visited slots 1, 2 and 3 — exactly the three arguments, never the name, never a slot past the end." },
+          { line: 7, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "3"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "3" } ], out: "3", note: "The loop is done, so i is gone. The program prints the count: <b>3</b>." },
+          { line: 8, vars: { argc: ["int", "4"], argv: ["char*[]", "{\"list\", \"red\", \"green\", \"blue\"}"], count: ["int", "3"] }, boxes: [ { name: "argc", type: "int", value: "4" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"list\"", "\"red\"", "\"green\"", "\"blue\""] }, { name: "count", type: "int", value: "3" } ], out: "3", note: "The program ends. Starting at 1 and stopping before argc walked exactly the argument slots — the standard shape for reading a command line." }
+        ],
+        modify: {
+          prompt: "The marked line now starts the loop at slot 0 instead of slot 1. Run as list red green blue, what prints now?",
+          code: "#include <iostream>\nusing namespace std;\nint main(int argc, char* argv[]) {\n    int count = 0;\n<mark>    for (int i = 0; i < argc; i++) {</mark>\n        count++;\n    }\n    cout << count;\n    return 0;\n}",
+          options: ["4", "3", "2", "0"],
+          correct: 0,
+          explain: "Starting at 0 adds one more pass — the pass for slot 0, the program's own name — so the loop counts <b>4</b>: the name plus the three arguments."
+        }
+      },
+      {
+        concept: "Command-Line Arguments",
+        topic: "Programs and the operating system",
+        title: "Testing a Word the User Chose",
+        goal: "This program is run as <b><code>check start</code></b>. It copies the second word into a string of its own and tests it. Predict what prints.",
+        stories: {
+          health: "A clinic's session program is run as check start and prints its go signal when the mode word matches.",
+          psych: "A lab's runner is launched as check start and answers when the mode word is the one it waits for.",
+          business: "A shop's till program is run as check start and prints its go signal when the mode matches.",
+          arts: "A gallery's tour program is started as check start and responds to the mode word it was given."
+        },
+        cmdline: ["check", "start"],
+        code: [
+          "#include <iostream>",
+          "#include <string>",
+          "using namespace std;",
+          "int main(int argc, char* argv[]) {",
+          "    string mode = argv[1];",
+          "    if (mode == \"start\") {",
+          "        cout << \"Go\";",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        question: "The program is run as check start. What does it print?",
+        options: ["Go", "Nothing prints", "start", "Stop"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 4, text: "That answer treats the == as a comparison that can never succeed on text from the command line. It can — because the word was first <b>copied into a string box</b>, and == between strings compares the letters: \"start\" against \"start\" is true. (Comparing the raw argv slots themselves would compare where they sit, not what they say — the copy into mode is what makes this test a text test.) Named misconception: <b>the comparison that checks the address instead of the letters</b>." },
+          "2": { step: 4, text: "That answer prints the word that was tested. The branch does not print mode — it prints the literal word in its own cout line, <b>\"Go\"</b>. mode's job was to decide, not to be displayed. Named misconception: <b>the branch mistaken for printing the tested value</b>." },
+          "3": { step: 4, text: "No line in this program can print \"Stop\": there is <b>no else branch</b> — a failed test would print nothing at all. And the test does not fail: mode holds \"start\", so the branch runs and prints Go. Named misconception: <b>the else branch that was never written</b>." }
+        },
+        steps: [
+          { line: 3, vars: { argc: ["int", "2"], argv: ["char*[]", "{\"check\", \"start\"}"] }, boxes: [ { name: "argc", type: "int", value: "2" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"check\"", "\"start\""] } ], out: "", note: "Two words arrived: \"check\" in slot 0 — the program's name — and \"start\" in slot 1." },
+          { line: 4, vars: { argc: ["int", "2"], argv: ["char*[]", "{\"check\", \"start\"}"], mode: ["string", "start"] }, boxes: [ { name: "argc", type: "int", value: "2" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"check\"", "\"start\""] }, { name: "mode", type: "string", value: "start" } ], out: "", note: "The word in slot 1 is <b>copied</b> into a string box of the program's own, called mode. Now the program holds the text itself, in a box it can compare letter by letter." },
+          { line: 5, vars: { argc: ["int", "2"], argv: ["char*[]", "{\"check\", \"start\"}"], mode: ["string", "start"] }, boxes: [ { name: "argc", type: "int", value: "2" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"check\"", "\"start\""] }, { name: "mode", type: "string", value: "start" } ], out: "", note: "The test compares the letters: \"start\" == \"start\" is <b>true</b>, so the branch runs." },
+          { line: 6, vars: { argc: ["int", "2"], argv: ["char*[]", "{\"check\", \"start\"}"], mode: ["string", "start"] }, boxes: [ { name: "argc", type: "int", value: "2" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"check\"", "\"start\""] }, { name: "mode", type: "string", value: "start" } ], out: "Go", note: "The branch prints its own literal word: <b>Go</b>." },
+          { line: 8, vars: { argc: ["int", "2"], argv: ["char*[]", "{\"check\", \"start\"}"], mode: ["string", "start"] }, boxes: [ { name: "argc", type: "int", value: "2" }, { name: "argv", type: "char*[]", wide: true, elems: ["\"check\"", "\"start\""] }, { name: "mode", type: "string", value: "start" } ], out: "Go", note: "The program ends. Copying the word into a string first is what made the test a comparison of letters — the pattern real command-line programs use." }
+        ],
+        modify: {
+          prompt: "The marked line now tests mode against \"stop\" instead of \"start\". Run as check start, what prints now?",
+          code: "#include <iostream>\n#include <string>\nusing namespace std;\nint main(int argc, char* argv[]) {\n    string mode = argv[1];\n<mark>    if (mode == \"stop\") {</mark>\n        cout << \"Go\";\n    }\n    return 0;\n}",
+          options: ["Nothing prints", "Go", "stop", "start"],
+          correct: 0,
+          explain: "mode holds \"start\", so the test against \"stop\" is false — and with no else branch, the program prints <b>nothing</b> at all."
+        }
       }
     ];
 
@@ -15591,7 +15879,8 @@ int main() {
       { name: "Types — conversions & casts", list: [173, 174, 175, 176, 177, 178] },
       { name: "Logic — De Morgan & rewriting", list: [179, 180, 181, 182, 183, 184] },
       { name: "Characters — codes, digits and case", list: [185, 186, 187, 188, 189, 190] },
-      { name: "Files — writing to a file", list: [191, 192, 193, 194, 195, 196] }
+      { name: "Files — writing to a file", list: [191, 192, 193, 194, 195, 196] },
+      { name: "Programs — command-line arguments", list: [197, 198, 199, 200, 201, 202] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -16570,7 +16859,7 @@ int main() {
       try {
         var src = ex.code.join("\n");
         if (!/cin|ifstream|ofstream/.test(src) && typeof makeRunProgram === "function") {
-          var r = makeRunProgram(src, "", {});
+          var r = makeRunProgram(src, "", ex.cmdline ? { argv: ex.cmdline } : {});
           ok = !!(r && r.ok);
         }
       } catch (e) { ok = false; }
@@ -16650,7 +16939,7 @@ int main() {
       var newCode = ex.code.slice();
       newCode.splice(insertPos, 0, "    " + name + " = " + parsed.code + ";");
       var res = null;
-      try { res = makeRunProgram(newCode.join("\n"), "", { trace: true, files: {} }); } catch (e) { res = null; }
+      try { res = makeRunProgram(newCode.join("\n"), "", { trace: true, files: {}, argv: ex.cmdline }); } catch (e) { res = null; }
       if (!res || !res.ok || !res.steps || !res.steps.length) {
         announce("What-if is not available for this program here" + (res && res.error ? ": " + res.error : ".") + " The clean run is unchanged.");
         renderAll();
@@ -16740,6 +17029,7 @@ int main() {
       if (typeof renderRePred === "function") renderRePred();
       if (typeof renderBp === "function") renderBp();
       if (typeof renderWatch === "function") renderWatch();
+      if (typeof renderAsm === "function") renderAsm();
       if (typeof tfTimeTick === "function") tfTimeTick();
 
       wiPaint = s.locked && s.step >= 0 && !s.traceDone && s.step < ex.steps.length - 1 && !wiState && wiExEligible(ex);
@@ -16758,6 +17048,754 @@ int main() {
       renderInvStatus();
       renderStepNote();
       if (typeof syncTranscriptUI === "function") syncTranscriptUI();
+    }
+
+    /* ---------------- See the assembly (2026-12-06) ----------------
+       A view layer over the authored trace: when the preference is on,
+       the highlighted line of the current step is also rendered as
+       simplified x86-flavoured assembly in a panel under the step note.
+       The rendering is generated from the line's text by the small
+       pattern translator below — a teaching simplification, and the
+       panel says so: eax is the machine's scratch box, [name] is the
+       value in the memory box of that name. It is distinct from the
+       Memory values (bits) view, which shows how a value is stored, and
+       from the call-stack view, which shows which calls are live: this
+       shows what the machine does with the line. The translator never
+       throws: a line it cannot break down earns an honest comment line
+       rather than a guess dressed as fact. It reads nothing and writes
+       nothing but its own panel, so it cannot affect the trace, the
+       prediction, or any saved work. Like the breakpoint and watch
+       panels, it hides during a what-if run, whose steps are not the
+       authored ones. */
+    function asmTok(src) {
+      var toks = [], i = 0, n = src.length;
+      while (i < n) {
+        var c = src[i];
+        if (c === " " || c === "\t" || c === "\r") { i++; continue; }
+        if (c === '"') { var j = i + 1, s = ""; while (j < n && src[j] !== '"') { if (src[j] === "\\" && j + 1 < n) { s += src[j] + src[j + 1]; j += 2; } else { s += src[j]; j++; } } if (j >= n) return null; toks.push({ t: "str", v: s }); i = j + 1; continue; }
+        if (c === "'") { var j2 = i + 1, s2 = ""; while (j2 < n && src[j2] !== "'") { if (src[j2] === "\\" && j2 + 1 < n) { s2 += src[j2] + src[j2 + 1]; j2 += 2; } else { s2 += src[j2]; j2++; } } if (j2 >= n) return null; toks.push({ t: "str", v: "'" + s2 + "'" }); i = j2 + 1; continue; }
+        if (/[0-9]/.test(c)) { var j3 = i; while (j3 < n && /[0-9.]/.test(src[j3])) j3++; toks.push({ t: "num", v: src.slice(i, j3) }); i = j3; continue; }
+        if (/[A-Za-z_]/.test(c)) { var j4 = i; while (j4 < n && /[A-Za-z0-9_]/.test(src[j4])) j4++; toks.push({ t: "id", v: src.slice(i, j4) }); i = j4; continue; }
+        var two = src.substr(i, 2);
+        if (["==", "!=", "<=", ">=", "&&", "||", "++", "--", "<<", ">>", "+=", "-=", "*=", "/=", "%=", "::"].indexOf(two) >= 0) { toks.push({ t: "op", v: two }); i += 2; continue; }
+        if ("+-*/%<>=!()[]{};,.:&|^~".indexOf(c) >= 0) { toks.push({ t: "op", v: c }); i++; continue; }
+        return null;
+      }
+      return toks;
+    }
+    /* Compile a tokenised expression to instructions that leave its
+       value in eax. Throws on anything outside the covered shapes; the
+       caller turns a throw into the honest comment line. */
+    function asmExprAsm(toks) {
+      if (!toks || !toks.length) throw new Error("asm");
+      var p = 0, out = [], lastLval = null;
+      function peek() { return toks[p]; }
+      function isOp(v) { var t = toks[p]; return !!(t && t.t === "op" && t.v === v); }
+      function fail() { throw new Error("asm"); }
+      function emitBin(op) {
+        if (op === "+") out.push("add eax, ebx");
+        else if (op === "-") out.push("sub eax, ebx");
+        else if (op === "*") out.push("imul eax, ebx");
+        else if (op === "/") { out.push("cdq", "idiv ebx"); }
+        else if (op === "%") { out.push("cdq", "idiv ebx", "mov eax, edx"); }
+        else if (op === "==" || op === "!=" || op === "<" || op === "<=" || op === ">" || op === ">=") {
+          var cc = { "==": "e", "!=": "ne", "<": "l", "<=": "le", ">": "g", ">=": "ge" }[op];
+          out.push("cmp eax, ebx", "set" + cc + " al", "movzx eax, al");
+        }
+        else if (op === "&&") { out.push("test ebx, ebx", "setne bl", "movzx ebx, bl", "test eax, eax", "setne al", "movzx eax, al", "and eax, ebx"); }
+        else if (op === "||") { out.push("test ebx, ebx", "setne bl", "movzx ebx, bl", "test eax, eax", "setne al", "movzx eax, al", "or eax, ebx"); }
+        else if (op === "&") out.push("and eax, ebx");
+        else if (op === "|") out.push("or eax, ebx");
+        else if (op === "^") out.push("xor eax, ebx");
+        else if (op === "<<") { out.push("mov ecx, ebx", "shl eax, cl"); }
+        else if (op === ">>") { out.push("mov ecx, ebx", "sar eax, cl"); }
+        else fail();
+      }
+      function chain(next, ops) {
+        next();
+        for (;;) {
+          var t = peek();
+          if (!t || t.t !== "op" || ops.indexOf(t.v) < 0) return;
+          var op = t.v; p++;
+          out.push("push eax");
+          next();
+          out.push("mov ebx, eax");
+          out.push("pop eax");
+          emitBin(op);
+        }
+      }
+      function parseOr() { chain(parseAnd, ["||"]); }
+      function parseAnd() { chain(parseBitOr, ["&&"]); }
+      function parseBitOr() { chain(parseBitXor, ["|"]); }
+      function parseBitXor() { chain(parseBitAnd, ["^"]); }
+      function parseBitAnd() { chain(parseEq, ["&"]); }
+      function parseEq() { chain(parseRel, ["==", "!="]); }
+      function parseRel() { chain(parseShift, ["<", "<=", ">", ">="]); }
+      function parseShift() { chain(parseAdd, ["<<", ">>"]); }
+      function parseAdd() { chain(parseMul, ["+", "-"]); }
+      function parseMul() { chain(parseUnary, ["*", "/", "%"]); }
+      function parseUnary() {
+        if (isOp("-")) { p++; parseUnary(); out.push("neg eax"); return; }
+        if (isOp("!")) { p++; parseUnary(); out.push("test eax, eax", "sete al", "movzx eax, al"); return; }
+        if (isOp("~")) { p++; parseUnary(); out.push("not eax"); return; }
+        if (isOp("++") || isOp("--")) {
+          var inc = toks[p].v === "++"; p++;
+          var t = peek();
+          if (!t || t.t !== "id") fail();
+          var nm = t.v; p++;
+          var ref = "[" + nm + "]";
+          if (isOp("[")) { p++; parseOr(); out.push("mov ebx, eax"); if (!isOp("]")) fail(); p++; ref = "[" + nm + " + ebx]"; }
+          out.push((inc ? "inc " : "dec ") + ref, "mov eax, " + ref);
+          lastLval = ref;
+          return;
+        }
+        if (isOp("&")) { p++; var t2 = peek(); if (!t2 || t2.t !== "id") fail(); out.push("lea eax, [" + t2.v + "]"); p++; lastLval = null; return; }
+        if (isOp("*")) { p++; parseUnary(); out.push("mov eax, [eax]"); lastLval = null; return; }
+        parsePostfix();
+      }
+      function parsePostfix() {
+        parsePrimary();
+        for (;;) {
+          if (isOp("++") || isOp("--")) {
+            if (!lastLval) fail();
+            out.push((toks[p].v === "++" ? "inc " : "dec ") + lastLval);
+            p++;
+            return;
+          }
+          return;
+        }
+      }
+      function parseArgs() {
+        /* On entry the "(" is current. Emits one push per argument and
+           returns the argument count. */
+        p++;
+        var count = 0;
+        if (isOp(")")) { p++; return 0; }
+        for (;;) {
+          var t = peek();
+          if (t && t.t === "id" && (t.v === "cin" || t.v === "cout") && toks[p + 1] && toks[p + 1].t === "op" && (toks[p + 1].v === "," || toks[p + 1].v === ")")) {
+            out.push("; the stream itself is handed over");
+            p++;
+          } else {
+            parseOr();
+            out.push("push eax");
+          }
+          count++;
+          if (isOp(",")) { p++; continue; }
+          break;
+        }
+        if (!isOp(")")) fail();
+        p++;
+        return count;
+      }
+      function parsePrimary() {
+        var t = peek();
+        if (!t) fail();
+        if (t.t === "num") { out.push("mov eax, " + t.v); p++; lastLval = null; return; }
+        if (t.t === "str") {
+          if (t.v.charAt(0) === "'") out.push("mov eax, " + t.v);
+          else out.push("mov eax, offset \"" + t.v + "\"");
+          p++; lastLval = null; return;
+        }
+        if (isOp("(")) {
+          var n1 = toks[p + 1], n2 = toks[p + 2];
+          if (n1 && n1.t === "id" && n2 && n2.t === "op" && n2.v === ")" && ["int", "double", "char", "float", "long", "short", "unsigned", "bool", "string"].indexOf(n1.v) >= 0) {
+            p += 3;
+            parseUnary();
+            out.push("; the value is converted to " + n1.v);
+            lastLval = null; return;
+          }
+          p++; parseOr(); if (!isOp(")")) fail(); p++; lastLval = null; return;
+        }
+        if (t.t === "id") {
+          var name = t.v; p++;
+          if (name === "true") { out.push("mov eax, 1"); lastLval = null; return; }
+          if (name === "false") { out.push("mov eax, 0"); lastLval = null; return; }
+          if (name === "new") {
+            var nt = peek();
+            if (!nt || nt.t !== "id") fail();
+            p++;
+            if (isOp("[")) {
+              p++; parseOr();
+              if (!isOp("]")) fail();
+              p++;
+              out.push("call allocate  ; claim that many fresh slots — the address lands in eax");
+            } else {
+              out.push("call allocate  ; claim one fresh slot — its address lands in eax");
+            }
+            lastLval = null; return;
+          }
+          if (/^(static_cast|dynamic_cast|reinterpret_cast|const_cast)$/.test(name)) {
+            if (!isOp("<")) fail();
+            var ty = "";
+            p++;
+            while (peek() && !isOp(">")) { ty += peek().v; p++; }
+            if (!isOp(">")) fail();
+            p++;
+            if (!isOp("(")) fail();
+            p++; parseOr();
+            if (!isOp(")")) fail();
+            p++;
+            out.push("; the value is converted to " + ty);
+            lastLval = null; return;
+          }
+          if (isOp("::")) { p++; var m2 = peek(); if (!m2 || m2.t !== "id") fail(); name = name + "::" + m2.v; p++; }
+          if (isOp("(")) {
+            var na = parseArgs();
+            out.push("call " + name);
+            if (na) out.push("add rsp, " + (8 * na) + "  ; clear the arguments");
+            lastLval = null; return;
+          }
+          if (isOp("[")) {
+            var lvl = 0;
+            while (isOp("[")) {
+              if (lvl > 0) out.push("push eax");
+              p++; parseOr();
+              out.push("mov ebx, eax");
+              if (!isOp("]")) fail();
+              p++;
+              if (lvl === 0) { out.push("mov eax, [" + name + " + ebx]"); lastLval = "[" + name + " + ebx]"; }
+              else { out.push("pop eax", "mov eax, [eax + ebx]"); lastLval = null; }
+              lvl++;
+            }
+            if (isOp(".")) {
+              p++;
+              var mem2 = peek();
+              if (!mem2 || mem2.t !== "id") fail();
+              p++;
+              if (isOp("(")) { var na3 = parseArgs(); out.push("call " + mem2.v + "  ; on the element"); if (na3) out.push("add rsp, " + (8 * na3) + "  ; clear the arguments"); }
+              else out.push("mov eax, [eax." + mem2.v + "]");
+              lastLval = null;
+            }
+            return;
+          }
+          if (isOp(".")) {
+            p++;
+            var mem = peek();
+            if (!mem || mem.t !== "id") fail();
+            p++;
+            if (isOp("(")) {
+              var nm2 = parseArgs();
+              if (mem.v === "length" || mem.v === "size") { out.push("mov eax, [" + name + "]", "call text_length  ; the length of " + name); }
+              else { out.push("call " + mem.v + "  ; on " + name); }
+              if (nm2) out.push("add rsp, " + (8 * nm2) + "  ; clear the arguments");
+              lastLval = null; return;
+            }
+            out.push("mov eax, [" + name + "." + mem.v + "]");
+            lastLval = "[" + name + "." + mem.v + "]";
+            return;
+          }
+          out.push("mov eax, [" + name + "]");
+          lastLval = "[" + name + "]";
+          return;
+        }
+        fail();
+      }
+      parseOr();
+      if (p !== toks.length) fail();
+      return out;
+    }
+    /* Compile a condition to a comparison plus a conditional jump to
+       `target`, taken when the condition is true (whenTrue) or when it
+       is false. */
+    function asmCond(toks, target, whenTrue) {
+      if (!toks || !toks.length) throw new Error("asm");
+      var depth = 0, cmpIdx = -1, cmpOp = null, i, t;
+      for (i = 0; i < toks.length; i++) {
+        t = toks[i];
+        if (t.t === "op" && (t.v === "(" || t.v === "[")) depth++;
+        else if (t.t === "op" && (t.v === ")" || t.v === "]")) depth--;
+        else if (depth === 0 && t.t === "op" && ["==", "!=", "<", "<=", ">", ">="].indexOf(t.v) >= 0) { cmpIdx = i; cmpOp = t.v; break; }
+      }
+      var lines;
+      if (cmpIdx > 0) {
+        lines = asmExprAsm(toks.slice(0, cmpIdx));
+        lines.push("push eax");
+        lines = lines.concat(asmExprAsm(toks.slice(cmpIdx + 1)));
+        lines.push("mov ebx, eax", "pop eax", "cmp eax, ebx");
+        var cc = whenTrue ? { "==": "je", "!=": "jne", "<": "jl", "<=": "jle", ">": "jg", ">=": "jge" }[cmpOp]
+                          : { "==": "jne", "!=": "je", "<": "jge", "<=": "jg", ">": "jle", ">=": "jl" }[cmpOp];
+        lines.push(cc + " " + target);
+        return lines;
+      }
+      /* An assignment standing where a test belongs (the classic
+         if (x = 5) trap): the store happens, and the stored value is
+         what gets tested. */
+      depth = 0;
+      var asIdx = -1;
+      for (i = 0; i < toks.length; i++) {
+        t = toks[i];
+        if (t.t === "op" && (t.v === "(" || t.v === "[")) depth++;
+        else if (t.t === "op" && (t.v === ")" || t.v === "]")) depth--;
+        else if (depth === 0 && t.t === "op" && t.v === "=") { asIdx = i; break; }
+      }
+      if (asIdx === 1 && toks[0].t === "id") {
+        lines = asmExprAsm(toks.slice(2));
+        lines.push("mov [" + toks[0].v + "], eax", "test eax, eax", (whenTrue ? "jne " : "je ") + target);
+        return lines;
+      }
+      lines = asmExprAsm(toks);
+      lines.push("test eax, eax", (whenTrue ? "jne " : "je ") + target);
+      return lines;
+    }
+    function asmSplitTop(s, sep) {
+      var parts = [], depth = 0, cur = "", i, c;
+      for (i = 0; i < s.length; i++) {
+        c = s[i];
+        if (c === '"' || c === "'") {
+          var q = c; cur += c; i++;
+          while (i < s.length && s[i] !== q) { if (s[i] === "\\" && i + 1 < s.length) { cur += s[i] + s[i + 1]; i += 2; } else { cur += s[i]; i++; } }
+          if (i < s.length) cur += s[i];
+          continue;
+        }
+        if (c === "(" || c === "[" || c === "{") depth++;
+        if (c === ")" || c === "]" || c === "}") depth--;
+        if (c === sep && depth === 0) { parts.push(cur); cur = ""; continue; }
+        cur += c;
+      }
+      parts.push(cur);
+      return parts;
+    }
+    function asmExprText(text) {
+      var toks = asmTok(text);
+      if (!toks) throw new Error("asm");
+      return asmExprAsm(toks);
+    }
+    function asmCondText(text, target, whenTrue) {
+      var toks = asmTok(text);
+      if (!toks) throw new Error("asm");
+      return asmCond(toks, target, whenTrue);
+    }
+    /* A condition that is a stream extraction (fin >> value) is a read
+       plus a test of the stream's state, not a comparison. */
+    function asmCondOrStream(text, target) {
+      var sc = /^([A-Za-z_]\w*)\s*>>\s*([A-Za-z_]\w*)$/.exec(String(text).trim());
+      if (sc) return ["call read_value  ; from " + sc[1], "mov [" + sc[2] + "], eax", "test eax, eax  ; the stream reports whether a value arrived", "je " + target];
+      return asmCondText(text, target, false);
+    }
+    /* One statement (no trailing semicolon needed) to instructions. */
+    function asmStmt(s0) {
+      var s = s0.replace(/;\s*$/, "").trim();
+      if (!s) return [];
+      var m;
+      if ((m = /^([A-Za-z_]\w*(?:\s*\[[^\]]*\])?)\s*(\+\+|--)$/.exec(s))) {
+        return [(m[2] === "++" ? "inc " : "dec ") + "[" + m[1].replace(/\s+/g, "") + "]"];
+      }
+      if ((m = /^([A-Za-z_]\w*)\s*\[\s*(.+?)\s*\]\s*\[\s*(.+?)\s*\]\s*(\+|-|\*|\/|%)?=\s*(.+)$/.exec(s))) {
+        var a2 = m[1], i1 = m[2], i2 = m[3], cop2 = m[4], rhs3 = m[5];
+        if (!cop2) {
+          var l3 = asmExprText(rhs3);
+          l3.push("push eax");
+          l3 = l3.concat(asmExprText(i1));
+          l3.push("mov ebx, eax", "mov eax, [" + a2 + " + ebx]", "push eax");
+          l3 = l3.concat(asmExprText(i2));
+          l3.push("mov ebx, eax", "pop eax", "pop ecx", "mov [eax + ebx], ecx");
+          return l3;
+        }
+        return ["mov eax, [" + a2 + " + " + i1 + " + " + i2 + "]", { "+": "add", "-": "sub", "*": "imul", "/": "idiv", "%": "idiv" }[cop2] + " eax, " + rhs3, "mov [" + a2 + " + " + i1 + " + " + i2 + "], eax"];
+      }
+      if ((m = /^([A-Za-z_]\w*)\s*\[\s*(.+?)\s*\]\s*\.\s*([A-Za-z_]\w*)\s*(\+|-|\*|\/|%)?=\s*(.+)$/.exec(s))) {
+        var a3 = m[1], i3 = m[2], fld = m[3], cop3 = m[4], rhs4 = m[5];
+        if (!cop3) {
+          var l4 = asmExprText(rhs4);
+          l4.push("push eax");
+          l4 = l4.concat(asmExprText(i3));
+          l4.push("mov ebx, eax", "pop eax", "mov [" + a3 + " + ebx]." + fld + ", eax");
+          return l4;
+        }
+        return ["mov eax, [" + a3 + " + " + i3 + "]." + fld, { "+": "add", "-": "sub", "*": "imul", "/": "idiv", "%": "idiv" }[cop3] + " eax, " + rhs4, "mov [" + a3 + " + " + i3 + "]." + fld + ", eax"];
+      }
+      if ((m = /^([A-Za-z_]\w*)\s*\[\s*(.+?)\s*\]\s*(\+|-|\*|\/|%)?=\s*(.+)$/.exec(s))) {
+        var arr = m[1], idx = m[2], cop = m[3], rhs = m[4], lines;
+        if (!cop) {
+          lines = asmExprText(rhs);
+          lines.push("push eax");
+          lines = lines.concat(asmExprText(idx));
+          lines.push("mov ebx, eax", "pop eax", "mov [" + arr + " + ebx], eax");
+          return lines;
+        }
+        return ["mov eax, [" + arr + " + " + idx + "]", { "+": "add", "-": "sub", "*": "imul", "/": "idiv", "%": "idiv" }[cop] + " eax, " + rhs, "mov [" + arr + " + " + idx + "], eax"];
+      }
+      if ((m = /^\*([A-Za-z_]\w*)\s*(\+|-|\*|\/|%)?=\s*(.+)$/.exec(s))) {
+        var pl = asmExprText(m[3]);
+        if (!m[2]) {
+          pl.push("mov ebx, [" + m[1] + "]", "mov [ebx], eax");
+          return pl;
+        }
+        pl.push("push eax", "mov ebx, [" + m[1] + "]", "mov eax, [ebx]", "pop ecx", { "+": "add", "-": "sub", "*": "imul", "/": "idiv", "%": "idiv" }[m[2]] + " eax, ecx", "mov [ebx], eax");
+        return pl;
+      }
+      if ((m = /^([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?)\s*(\+|-|\*|\/|%)?=\s*(.+)$/.exec(s)) && !/==|<=|>=|!=/.test(s)) {
+        var nm = m[1], op2 = m[2], rhs2 = m[3], l2;
+        if (!op2) {
+          l2 = asmExprText(rhs2);
+          l2.push("mov [" + nm + "], eax");
+          return l2;
+        }
+        l2 = asmExprText(rhs2);
+        l2.push("mov ebx, eax", "mov eax, [" + nm + "]", { "+": "add", "-": "sub", "*": "imul", "/": "idiv", "%": "idiv" }[op2] + " eax, ebx", "mov [" + nm + "], eax");
+        return l2;
+      }
+      if ((m = /^cout\s*(<<.*)$/.exec(s)) || (m = /^([A-Za-z_]\w*)\s*(<<.*)$/.exec(s))) {
+        var chain = m[m.length - 1], stream = m.length === 3 ? m[1] : "cout", toFile = stream !== "cout";
+        var out = [toFile ? "; write to " + stream + ", left to right" : "; print, left to right"];
+        /* Split the chain on the two-character << operator, at the top
+           level and outside string literals. */
+        var items = [];
+        var rest = chain, guard = 0;
+        while (rest && guard++ < 40) {
+          rest = rest.replace(/^\s*<<\s*/, "");
+          var d = 0, cut = -1, k, ch;
+          for (k = 0; k < rest.length; k++) {
+            ch = rest[k];
+            if (ch === '"' || ch === "'") { var q2 = ch; k++; while (k < rest.length && rest[k] !== q2) { if (rest[k] === "\\") k++; k++; } continue; }
+            if (ch === "(" || ch === "[") d++;
+            if (ch === ")" || ch === "]") d--;
+            if (d === 0 && rest.substr(k, 2) === "<<") { cut = k; break; }
+          }
+          if (cut === -1) { items.push(rest); break; }
+          items.push(rest.slice(0, cut));
+          rest = rest.slice(cut);
+        }
+        items.forEach(function (it0) {
+          var it = it0.trim();
+          if (!it) return;
+          if (it === "endl") { out.push(toFile ? "call write_newline" : "call print_newline"); return; }
+          var tk = asmTok(it);
+          if (tk && tk.length === 1 && tk[0].t === "str" && tk[0].v.charAt(0) !== "'") { out.push("mov eax, offset \"" + tk[0].v + "\"", toFile ? "call write_text" : "call print_text"); return; }
+          var il = asmExprText(it);
+          il.forEach(function (x) { out.push(x); });
+          out.push(toFile ? "call write_value" : "call print_value");
+        });
+        return out;
+      }
+      if ((m = /^cin\s*(>>.*)$/.exec(s)) || (m = /^([A-Za-z_]\w*)\s*(>>.*)$/.exec(s))) {
+        var rchain = m[m.length - 1], rstream = m.length === 3 ? m[1] : "cin", fromFile = rstream !== "cin";
+        var rparts = rchain.split(">>").map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+        var rout = [fromFile ? "; read from " + rstream + ", one value at a time" : "; read, one value at a time"];
+        rparts.forEach(function (rp) {
+          var im = /^([A-Za-z_]\w*)\s*\[\s*(.+?)\s*\]$/.exec(rp);
+          if (im) {
+            var il2 = asmExprText(im[2]);
+            il2.forEach(function (x) { rout.push(x); });
+            rout.push("mov ebx, eax", "call read_value", "mov [" + im[1] + " + ebx], eax");
+          } else if (/^[A-Za-z_]\w*$/.test(rp)) {
+            rout.push("call read_value", "mov [" + rp + "], eax");
+          } else { throw new Error("asm"); }
+        });
+        return rout;
+      }
+      if ((m = /^([A-Za-z_]\w*(?:\s*\[[^\]]*\])?)\s*\.\s*([A-Za-z_]\w*)\s*\((.*)\)$/.exec(s))) {
+        var obj = m[1].replace(/\s+/g, ""), meth = m[2], aStr = m[3].trim(), ml = [];
+        if (aStr) {
+          asmSplitTop(aStr, ",").forEach(function (a0) {
+            var al = asmExprText(a0.trim());
+            al.forEach(function (x) { ml.push(x); });
+            ml.push("push eax");
+          });
+        }
+        ml.push("call " + meth + "  ; on " + obj);
+        return ml;
+      }
+      if ((m = /^([A-Za-z_]\w*)\s*\((.*)\)$/.exec(s))) {
+        var fn = m[1], aStr2 = m[2].trim(), fl = [];
+        var na2 = 0;
+        if (aStr2) {
+          asmSplitTop(aStr2, ",").forEach(function (a0) {
+            var al2 = asmExprText(a0.trim());
+            al2.forEach(function (x) { fl.push(x); });
+            fl.push("push eax");
+            na2++;
+          });
+        }
+        fl.push("call " + fn);
+        if (na2) fl.push("add rsp, " + (8 * na2) + "  ; clear the arguments");
+        return fl;
+      }
+      throw new Error("asm");
+    }
+    function asmForLineInner(raw) {
+      var line = String(raw || "").trim();
+      var qi = line.indexOf('"'), ci = line.indexOf("//");
+      if (ci >= 0 && (qi === -1 || ci < qi)) line = line.slice(0, ci).trim();
+      if (!line) return ["; (a blank line — nothing for the machine to do)"];
+      if (line.charAt(0) === "#") return ["; a direction for the compiler — it produces no machine instructions"];
+      if (/^using\s+namespace/.test(line)) return ["; a direction for the compiler — it produces no machine instructions"];
+      if (line === "{" ) return ["; the block opens — nothing for the machine to do on this line"];
+      if (line === "}") return ["; the block ends — nothing for the machine to do on this line"];
+      if (line === "};") return ["; the definition ends — nothing for the machine to do on this line"];
+      if (/^(struct|class|enum(\s+class)?)\s+[A-Za-z_]\w*(\s*:\s*[^{]+)?\s*\{?$/.test(line)) return ["; a new type is described here — it shapes boxes, but no machine instructions run yet"];
+      if (/^(struct|class|enum(\s+class)?)\s+[A-Za-z_]\w*[^{]*\{[^{}]*\}\s*;?$/.test(line)) return ["; a new type is described here — it shapes boxes, but no machine instructions run yet"];
+      if (/^(public|private|protected)\s*:$/.test(line)) return ["; an access label — it steers the compiler, not the machine"];
+      var m;
+      if ((m = /^delete\s*(\[\])?\s+([A-Za-z_]\w*)\s*;$/.exec(line))) {
+        return ["mov eax, [" + m[2] + "]", "call free  ; hand the claimed memory back"];
+      }
+      if (line === "try {") return ["; the guarded block opens — the machine also notes where to jump if a value is thrown"];
+      if ((m = /^}\s*catch\s*\((.*)\)\s*\{$/.exec(line)) || (m = /^catch\s*\((.*)\)\s*\{$/.exec(line))) {
+        return ["Lcatch:", "; a thrown value lands here, caught in the box the header names"];
+      }
+      if ((m = /^throw\s+(.+?)\s*;$/.exec(line))) {
+        return asmExprText(m[1]).concat(["; the value is thrown — control jumps to the matching catch"]);
+      }
+      if ((m = /^(?:}\s*)?else\s+if\s*\((.*)\)\s*\{?$/.exec(line))) {
+        return ["Lelse:"].concat(asmCondText(m[1], "Lelse2", false), ["; this branch body runs from here"]);
+      }
+      if ((m = /^}\s*else\s*\{$/.exec(line)) || (m = /^else\s*\{$/.exec(line)) || line === "else") {
+        return ["jmp Lend  ; the taken branch skips over this part", "Lelse:", "; the else branch runs from here"];
+      }
+      if ((m = /^(?:}\s*)?else\s*\{\s*(.+)\}\s*$/.exec(line))) {
+        var eb = [];
+        asmSplitTop(m[1].replace(/;\s*$/, ""), ";").map(function (x) { return x.trim(); }).filter(function (x) { return x; }).forEach(function (bf) { eb = eb.concat(asmForLine(bf)); });
+        return ["jmp Lend  ; the taken branch skips over this part", "Lelse:"].concat(eb);
+      }
+      if ((m = /^}\s*while\s*\((.*)\)\s*;$/.exec(line))) {
+        var dl = ["; the do-while test runs here, after the body"];
+        return dl.concat(asmCondText(m[1], "Ltop", true), ["; false: fall through and leave the loop"]);
+      }
+      if ((m = /^([A-Za-z_][\w:<>,\s\*&]*?)\s+([A-Za-z_]\w*)\s*\((.*)\)\s*\{$/.exec(line)) && ["if", "while", "for", "switch", "catch"].indexOf(m[2]) === -1) {
+        return [m[2] + ":", "push rbp", "mov rbp, rsp", "; a fresh frame opens: this call's boxes live below here"];
+      }
+      if ((m = /^([A-Za-z_]\w*)\s*\(.*\)\s*\{$/.exec(line)) && ["if", "while", "for", "switch", "catch", "else", "do"].indexOf(m[1]) === -1 && /^[A-Z]/.test(m[1])) {
+        return [m[1] + ":", "push rbp", "mov rbp, rsp", "; a constructor: the new box is set up inside this frame"];
+      }
+      if ((m = /^(?:}\s*)?else\s+if\s*\((.*)\)\s*\{\s*(.+)\}\s*$/.exec(line))) {
+        var ebl = [];
+        asmSplitTop(m[2].replace(/;\s*$/, ""), ";").map(function (x) { return x.trim(); }).filter(function (x) { return x; }).forEach(function (bf) { ebl = ebl.concat(asmForLine(bf)); });
+        return ["Lelse:"].concat(asmCondOrStream(m[1], "Lelse2"), ebl);
+      }
+      if ((m = /^(?:}\s*)?else\s+([^{].*?)\s*$/.exec(line)) && !/^if\b/.test(m[1])) {
+        return ["jmp Lend  ; the taken branch skips over this part", "Lelse:"].concat(asmForLine(m[1]));
+      }
+      if (/^(?:}\s*)?else\s+if\s*\(/.test(line)) {
+        var eps = asmParenSplit(line);
+        if (eps) {
+          var erest = eps[1].trim();
+          if (erest && erest.charAt(0) !== "{") {
+            return ["Lelse:"].concat(asmCondOrStream(eps[0], "Lelse2"), asmForLine(erest), ["Lelse2:"]);
+          }
+        }
+      }
+      if ((m = /^if\s*\((.*)\)\s*\{?$/.exec(line))) {
+        return asmCondOrStream(m[1], "Lelse").concat(["; the branch body runs from here"]);
+      }
+      if ((m = /^while\s*\((.*)\)\s*\{?$/.exec(line))) {
+        return ["Ltop:"].concat(asmCondOrStream(m[1], "Lend"), ["; the body runs, then jumps back to Ltop"]);
+      }
+      if ((m = /^for\s*\(\s*(?:const\s+)?[A-Za-z_][\w:<>]*\s*[&*]?\s*([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*)\s*\)\s*\{?$/.exec(line))) {
+        return ["Ltop:", "; load the next element of " + m[2], "mov [" + m[1] + "], eax", "; the body runs here — then the walk moves on to the next element", "jmp Ltop", "Lend:"];
+      }
+      if ((m = /^for\s*\((.*)\)\s*\{?$/.exec(line))) {
+        var parts = asmSplitTop(m[1], ";");
+        var fl2 = [];
+        if (parts[0] && parts[0].trim()) fl2 = fl2.concat(asmStmtOrDecl(parts[0].trim()));
+        fl2.push("Ltop:");
+        if (parts[1] && parts[1].trim()) fl2 = fl2.concat(asmCondText(parts[1].trim(), "Lend", false));
+        fl2.push("; the body runs here — then the step:");
+        if (parts[2] && parts[2].trim()) fl2 = fl2.concat(asmStmt(parts[2].trim()));
+        fl2.push("jmp Ltop", "Lend:");
+        return fl2;
+      }
+      if ((m = /^do\s*\{$/.exec(line)) || line === "do {") {
+        return ["Ltop:", "; the body runs first — a do-while tests afterwards"];
+      }
+      if ((m = /^switch\s*\((.*)\)\s*\{?$/.exec(line))) {
+        return asmExprText(m[1]).concat(["; the machine compares the value in eax against each case in turn"]);
+      }
+      if ((m = /^case\s+(.+?)\s*:\s*(.*)$/.exec(line))) {
+        if (m[2]) return ["case " + m[1] + ":"].concat(asmForLine(m[2]));
+        return ["case " + m[1] + ":"];
+      }
+      if ((m = /^default\s*:\s*(.*)$/.exec(line))) {
+        if (m[1]) return ["default:"].concat(asmForLine(m[1]));
+        return ["default:"];
+      }
+      if (/^break\s*;$/.test(line)) return ["jmp Lend  ; break: leave the loop or switch now"];
+      if (/^continue\s*;$/.test(line)) return ["jmp Ltop  ; continue: start the next pass"];
+      if ((m = /^return\b\s*(.*?)\s*;?$/.exec(line))) {
+        if (!m[1]) return ["leave", "ret  ; hand control back to the caller"];
+        return asmExprText(m[1]).concat(["leave", "ret  ; the value in eax goes back to the caller"]);
+      }
+      if (/^(if|while)\s*\(/.test(line)) {
+        var ps = asmParenSplit(line);
+        if (ps) {
+          var restB = ps[1].trim();
+          if (restB && restB.charAt(0) !== "{") {
+            var sbl = asmForLine(restB);
+            if (/^if\b/.test(line)) return asmCondOrStream(ps[0], "Lelse").concat(sbl, ["Lelse:"]);
+            return ["Ltop:"].concat(asmCondOrStream(ps[0], "Lend"), sbl, ["jmp Ltop", "Lend:"]);
+          }
+        }
+      }
+      if (/^for\s*\(/.test(line)) {
+        var fps = asmParenSplit(line);
+        if (fps) {
+          var frest = fps[1].trim();
+          if (frest && frest.charAt(0) !== "{") {
+            var bp = asmSplitTop(fps[0], ";");
+            var bfl = [];
+            if (bp[0] && bp[0].trim()) bfl = bfl.concat(asmStmtOrDecl(bp[0].trim()));
+            bfl.push("Ltop:");
+            if (bp[1] && bp[1].trim()) bfl = bfl.concat(asmCondOrStream(bp[1].trim(), "Lend"));
+            bfl = bfl.concat(asmForLine(frest));
+            bfl.push("; then the step:");
+            if (bp[2] && bp[2].trim()) bfl = bfl.concat(asmStmt(bp[2].trim()));
+            bfl.push("jmp Ltop", "Lend:");
+            return bfl;
+          }
+        }
+      }
+      if ((m = /^([A-Za-z_][\w:<>,\s\*&]*?)\s+([A-Za-z_]\w*)\s*\((.*)\)\s*\{\s*(.+)\}\s*$/.exec(line)) && ["if", "while", "for", "switch", "catch"].indexOf(m[2]) === -1) {
+        var fb2 = [];
+        asmSplitTop(m[4].replace(/;\s*$/, ""), ";").map(function (x) { return x.trim(); }).filter(function (x) { return x; }).forEach(function (bf) { fb2 = fb2.concat(asmForLine(bf)); });
+        return [m[2] + ":", "push rbp", "mov rbp, rsp"].concat(fb2);
+      }
+      if ((m = /^([A-Za-z_]\w*)\s*\((.*)\)\s*\{\s*(.+)\}\s*$/.exec(line)) && /^[A-Z]/.test(m[1]) && ["if", "while", "for", "switch", "catch"].indexOf(m[1]) === -1) {
+        var cb2 = [];
+        asmSplitTop(m[3].replace(/;\s*$/, ""), ";").map(function (x) { return x.trim(); }).filter(function (x) { return x; }).forEach(function (bf) { cb2 = cb2.concat(asmForLine(bf)); });
+        return [m[1] + ":", "push rbp", "mov rbp, rsp"].concat(cb2, ["leave", "ret  ; the finished box goes back to the caller"]);
+      }
+      if ((m = /^(if|while)\s*\((.*)\)\s*\{\s*(.+)\}\s*$/.exec(line))) {
+        var bl = [];
+        asmSplitTop(m[3].replace(/;\s*$/, ""), ";").map(function (x) { return x.trim(); }).filter(function (x) { return x; }).forEach(function (bf) { bl = bl.concat(asmForLine(bf)); });
+        if (m[1] === "if") return asmCondOrStream(m[2], "Lelse").concat(bl, ["Lelse:"]);
+        return ["Ltop:"].concat(asmCondOrStream(m[2], "Lend"), bl, ["jmp Ltop", "Lend:"]);
+      }
+      if ((m = /^for\s*\((.*)\)\s*\{\s*(.+)\}\s*$/.exec(line))) {
+        var fp = asmSplitTop(m[1], ";");
+        var fl3 = [];
+        if (fp[0] && fp[0].trim()) fl3 = fl3.concat(asmStmtOrDecl(fp[0].trim()));
+        fl3.push("Ltop:");
+        if (fp[1] && fp[1].trim()) fl3 = fl3.concat(asmCondText(fp[1].trim(), "Lend", false));
+        asmSplitTop(m[2].replace(/;\s*$/, ""), ";").map(function (x) { return x.trim(); }).filter(function (x) { return x; }).forEach(function (bf) { fl3 = fl3.concat(asmForLine(bf)); });
+        fl3.push("; then the step:");
+        if (fp[2] && fp[2].trim()) fl3 = fl3.concat(asmStmt(fp[2].trim()));
+        fl3.push("jmp Ltop", "Lend:");
+        return fl3;
+      }
+      var frags = asmSplitTop(line.replace(/;\s*$/, ""), ";").map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+      if (frags.length > 1 && frags.every(function (f) { return f.indexOf("{") === -1 && f.indexOf("}") === -1; })) {
+        var ml3 = [];
+        frags.forEach(function (f) { ml3 = ml3.concat(asmForLine(f)); });
+        return ml3;
+      }
+      var dl2 = asmDecl(line);
+      if (dl2) return dl2;
+      return asmStmt(line);
+    }
+    function asmStmtOrDecl(s) {
+      var d = asmDecl(s);
+      if (d) return d;
+      return asmStmt(s);
+    }
+    /* Split a line at its first balanced parenthesis: returns
+       [insideText, restText] or null. String-aware. */
+    function asmParenSplit(line) {
+      var i = line.indexOf("(");
+      if (i === -1) return null;
+      var depth = 0, j, c;
+      for (j = i; j < line.length; j++) {
+        c = line[j];
+        if (c === '"' || c === "'") { var q = c; j++; while (j < line.length && line[j] !== q) { if (line[j] === "\\") j++; j++; } continue; }
+        if (c === "(") depth++;
+        else if (c === ")") { depth--; if (depth === 0) return [line.slice(i + 1, j), line.slice(j + 1)]; }
+      }
+      return null;
+    }
+    /* A declaration line, or null when the line is not one. A line
+       declaring several boxes at once (int first = 0, last = 6;) is
+       translated declarator by declarator. */
+    function asmDecl(line, nested) {
+      if (!nested) {
+        var noSemi = line.replace(/;\s*$/, "");
+        var dparts = asmSplitTop(noSemi, ",");
+        if (dparts.length > 1 && /^(?:const\s+)?[A-Za-z_][\w:<>]*\s*[A-Za-z_]\w*/.test(dparts[0]) && dparts.slice(1).every(function (dp) { return /^\s*[A-Za-z_]\w*\s*(\[[^\]]*\])?\s*(=.*)?$/.test(dp); })) {
+          var tyM = /^(?:const\s+)?([A-Za-z_][\w:<>]*(?:\s+(?:int|long|short|char|double))?)\s/.exec(dparts[0]);
+          if (tyM) {
+            var dl = [];
+            var okAll = true;
+            dparts.forEach(function (dp, k) {
+              var sub = asmDecl(k === 0 ? dp : tyM[1] + " " + dp.trim(), true);
+              if (!sub) { okAll = false; return; }
+              sub.forEach(function (x) { dl.push(x); });
+            });
+            if (okAll) return dl;
+          }
+        }
+      }
+      var cm = /^(?:const\s+)?([A-Za-z_]\w*<.+>)(?:\s*([*&]+)\s*|\s+)([A-Za-z_]\w*)\s*(.*)$/.exec(line);
+      if (cm) {
+        var crest = (cm[4] || "").trim();
+        if (crest === "" || crest === ";") return ["; a slot for " + cm[3] + " is reserved on the stack — the collection starts empty"];
+        if (crest.charAt(0) === "=" && crest.charAt(1) !== "=") {
+          var cinit = crest.slice(1).replace(/;\s*$/, "").trim();
+          if (cinit.charAt(0) === "{") {
+            var ce = asmSplitTop(cinit.slice(1, cinit.lastIndexOf("}")), ",").map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+            var cl = ["; the values are stored one by one"];
+            ce.forEach(function (el, k) {
+              if (/^-?[0-9.]+$/.test(el) || /^'[^']*'$/.test(el) || /^"[^"]*"$/.test(el) || /^[A-Za-z_]\w*$/.test(el)) cl.push("mov [" + cm[3] + " + " + k + "], " + el);
+              else cl.push("; slot " + k + ": " + el + " is worked out, then stored");
+            });
+            return cl;
+          }
+          var cil = asmExprText(cinit);
+          cil.push("mov [" + cm[3] + "], eax");
+          return cil;
+        }
+        if (crest.charAt(0) === "(") return ["; " + cm[3] + " is built by its constructor — the setup work happens inside the call"];
+        return null;
+      }
+      var m = /^(?:const\s+)?([A-Za-z_][\w:<>]*(?:\s+(?:int|long|short|char|double))?)(?:\s*([*&]+)\s*|\s+)(?:const\s+)?([A-Za-z_]\w*)\s*(\[[^\]]*\])?\s*(.*)$/.exec(line);
+      if (!m) return null;
+      var type = m[1], name = m[3], arrPart = m[4], rest = (m[5] || "").trim();
+      if (["if", "while", "for", "return", "switch", "else", "do", "case", "break", "continue", "cout", "cin"].indexOf(type) >= 0) return null;
+      if (rest.charAt(0) === "(") {
+        return ["; " + name + " is built by its constructor — the setup work happens inside the call"];
+      }
+      if (arrPart) {
+        var sz = arrPart.slice(1, -1).trim();
+        if (rest.charAt(0) === "=" && rest.charAt(1) === "{") {
+          var listTxt = rest.slice(rest.indexOf("{") + 1, rest.lastIndexOf("}"));
+          var elems = asmSplitTop(listTxt, ",").map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+          var al = ["; the values are stored one by one"];
+          elems.forEach(function (el, k) {
+            if (/^-?[0-9.]+$/.test(el) || /^'[^']*'$/.test(el) || /^"[^"]*"$/.test(el) || /^[A-Za-z_]\w*$/.test(el)) al.push("mov [" + name + " + " + k + "], " + el);
+            else al.push("; slot " + k + ": " + el + " is worked out, then stored");
+          });
+          return al;
+        }
+        return ["; " + (sz ? sz + " slots" : "the slots") + " for " + name + " are reserved on the stack"];
+      }
+      if (rest.charAt(0) === "=") {
+        var init = rest.slice(1).replace(/;\s*$/, "").trim();
+        if (init.charAt(0) === "{") {
+          return ["; " + name + " is built from the listed values, one by one"];
+        }
+        var il = asmExprText(init);
+        il.push("mov [" + name + "], eax");
+        if (type === "string") il.push("; the text is copied into " + name + "'s own storage");
+        return il;
+      }
+      if (rest === "" || rest === ";") {
+        return ["; a slot for " + name + " is reserved on the stack — no value is stored in it yet"];
+      }
+      return null;
+    }
+    function asmForLine(raw) {
+      try { return asmForLineInner(raw); }
+      catch (e) { return ["; (this line's assembly is not shown — it does the same kind of work:", ";  values move between memory and the registers, one small operation at a time)"]; }
+    }
+    function renderAsm() {
+      var block = $("asm-block"); if (!block) return;
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      var show = !!(asmPref && s && s.locked && s.step >= 0 && !(typeof wiActiveHere === "function" && wiActiveHere()));
+      block.hidden = !show;
+      if (!show) return;
+      var step = ex.steps[s.step];
+      var lines = asmForLine(ex.code[step.line] || "");
+      if (!lines || !lines.length) lines = ["; (no machine instructions for this line)"];
+      $("asm-pre").textContent = lines.join("\n");
+      $("asm-note").textContent = "Simplified assembly, x86-style. eax is the register the machine uses as its scratch box; [name] means the value in the memory box of that name, and the step note above says what the line did. A real compiler emits more — and cleverer — instructions, and scales an array index by the size of an element, but every line of the program becomes a handful of moves, arithmetic and jumps like these.";
     }
 
     /* ---------------- Plain-text trace transcript ----------------
@@ -22529,6 +23567,13 @@ int main() {
        prefs; it defaults ON because the address is part of the model the
        pointers material teaches, and older saves (no field) keep it on. */
     var addrPref = true;
+    /* See the assembly (2026-12-06): when on, a panel under the step note
+       shows the highlighted line as simplified assembly (see asmForLine /
+       renderAsm). A view preference only, persisted additively as
+       `asmPref` like the other comfort prefs; it defaults OFF because it
+       is an enrichment layer over the trace, not part of the core model,
+       and older saves (no field) keep it off. */
+    var asmPref = false;
     var speechOk = false;
     try { speechOk = ("speechSynthesis" in window) && (typeof window.SpeechSynthesisUtterance === "function"); } catch (e) { speechOk = false; }
     function speakTrace(text) {
@@ -22564,6 +23609,7 @@ int main() {
       else document.documentElement.removeAttribute("data-focus");
       var ft = $("focus-toggle"); if (ft) ft.setAttribute("aria-pressed", focusPref ? "true" : "false");
       var at = $("addr-toggle"); if (at) at.setAttribute("aria-pressed", addrPref ? "true" : "false");
+      var sm = $("asm-toggle"); if (sm) sm.setAttribute("aria-pressed", asmPref ? "true" : "false");
     }
     function setReduceMotionPref(on) {
       if (reduceMotionPref === !!on) { applyComfort(); return; }
@@ -22624,6 +23670,16 @@ int main() {
         : "Addresses off. Memory boxes no longer show addresses. Nothing else about your work has changed.");
       try { tfSave(); } catch (e) {}
     }
+    function setAsmPref(on) {
+      if (asmPref === !!on) { applyComfort(); return; }
+      asmPref = !!on;
+      applyComfort();
+      if (typeof renderTrace === "function") renderTrace();
+      announce(asmPref
+        ? "See the assembly on. As you step, a panel under the step note shows the highlighted line as simplified assembly: the few machine instructions that line becomes. Nothing else about your work has changed."
+        : "See the assembly off. The assembly panel is hidden. Nothing else about your work has changed.");
+      try { tfSave(); } catch (e) {}
+    }
     (function wireComfort() {
       var mt = $("motion-toggle");
       if (mt) mt.addEventListener("click", function () { setReduceMotionPref(!reduceMotionPref); });
@@ -22637,6 +23693,8 @@ int main() {
       if (ft) ft.addEventListener("click", function () { setFocusPref(!focusPref); });
       var at = $("addr-toggle");
       if (at) at.addEventListener("click", function () { setAddrPref(!addrPref); });
+      var sm = $("asm-toggle");
+      if (sm) sm.addEventListener("click", function () { setAsmPref(!asmPref); });
       applyComfort();
     })();
 
@@ -24465,10 +25523,12 @@ int main() {
             if (pt === "void") fail(peek(), "a parameter cannot be void — give it a real type: int, double, or string.");
             var pref = false;
             if (isOp("&")) { next(); pref = true; }
+            var pPtr = 0;
+            while (isOp("*")) { next(); pPtr++; }
             var pn = expectId();
             var pArr = false;
             if (isOp("[")) { next(); pArr = true; if (!isOp("]")) { var psz = peek(); if (psz.t === "num") next(); } expectOp("]"); }
-            params.push({ type: pt, name: pn.v, isArr: pArr, ref: pref, isConst: pConst });
+            params.push({ type: pt, name: pn.v, isArr: pArr, ref: pref, isConst: pConst, ptr: pPtr });
             if (isOp(",")) { next(); continue; }
             break;
           }
@@ -25729,6 +26789,24 @@ int main() {
               gref.set(makeConv({ t: "string", v: gval }, gref.type, node.line, "the box"));
               return { t: "int", v: 1 };
             }
+            if (!ctx.funcs[node.name] && (node.name === "stoi" || node.name === "stod")) {
+              /* The deliberate text-to-number conversions. stoi reads a
+                 whole number from the start of the text (an optional sign
+                 and leading spaces are fine) and stops at the first
+                 character that is not a digit; text that does not begin
+                 with a number cannot be converted at all. */
+              if (node.args.length !== 1) fail(node.line, node.name + " takes exactly one value — the text to convert.");
+              var cvv = evalExpr(env, node.args[0]);
+              if (cvv.t !== "string") fail(node.line, node.name + " converts text into a number — hand it text, like a word from the command line or a line of input.");
+              if (node.name === "stoi") {
+                var im = /^\s*[+-]?\d+/.exec(cvv.v);
+                if (!im) fail(node.line, "stoi found no whole number at the start of \"" + cvv.v + "\" — the text has to begin with digits (a sign may come first) before it can be converted.");
+                return { t: "int", v: parseInt(im[0], 10) };
+              }
+              var dm = /^\s*[+-]?(\d+\.?\d*|\.\d+)/.exec(cvv.v);
+              if (!dm) fail(node.line, "stod found no number at the start of \"" + cvv.v + "\" — the text has to begin with digits (a sign may come first) before it can be converted.");
+              return { t: "double", v: parseFloat(dm[0]) };
+            }
             var callee = ctx.funcs[node.name];
             var args = [];
             for (var ai = 0; ai < node.args.length; ai++) {
@@ -26184,6 +27262,7 @@ int main() {
       }
       function bindParam(scope, pr, arg, line, fname) {
         if (arg && arg.t === "varRef") { scope[pr.name] = pr.isConst ? constViewCell(arg.cell, pr.type) : arg.cell; return; }
+        if (arg && arg.t === "arrayRef") { scope[pr.name] = { type: pr.type, isArr: true, val: arg.cell.val }; return; }
         if (pr.isArr) {
           if (!arg || arg.t !== "arrayRef") fail(line, "the parameter '" + pr.name + "' of '" + fname + "' is an array — hand it an array, like " + pr.name + " itself, at the call.");
           scope[pr.name] = { type: pr.type, isArr: true, val: arg.cell.val };
@@ -26437,7 +27516,26 @@ int main() {
         return makeConv(retVal, f.ret, line, name);
       }
       try {
-        callFunc("main", [], 1);
+        /* A main that declares parameters is handed the command line:
+           argc counts every word of it, the program's own name first,
+           and argv holds those words as text, in order. The words come
+           from opts.argv (an exercise's stated run, or a caller's own
+           list); with none supplied, the program runs under the single
+           name "program", so argc is 1 — exactly what a run with no
+           arguments looks like on a real machine. */
+        var mainF = funcs.main;
+        if (mainF.params && mainF.params.length) {
+          var cmdWords = (opts.argv && opts.argv.length) ? opts.argv.map(function (a) { return String(a); }) : ["program"];
+          var argvCell = { type: "char*", isArr: true, val: cmdWords.map(function (w) { return { t: "string", v: w }; }) };
+          var mainArgs = mainF.params.map(function (pr, pi) {
+            if (pi === 0) return { t: "int", v: cmdWords.length };
+            if (pi === 1) return { t: "arrayRef", cell: argvCell };
+            return makeDefault(pr.type);
+          });
+          callFunc("main", mainArgs, 1);
+        } else {
+          callFunc("main", [], 1);
+        }
       } catch (e) {
         if (e && e.makeError) return { ok: false, error: e.msg, output: ctx.out };
         if (e && e.makeThrow) return { ok: false, terminated: true, error: "Uncaught exception: a thrown " + e.value.t + " value (" + makeFmtVal(e.value, 1) + ") found no matching catch, so the program terminated. Nothing after the throw point ran.", output: ctx.out };
@@ -26453,7 +27551,7 @@ int main() {
     /* ---------------- Make mode: page behaviour ---------------- */
     var makeState = {
       current: 0, built: false,
-      items: MAKE_PROMPTS.map(function () { return { code: null, done: false, results: null, hiddenPassed: null }; })
+      items: MAKE_PROMPTS.map(function () { return { code: null, done: false, results: null, hiddenPassed: null, hiddenResults: null }; })
     };
     function makeSkeleton(i) { return MAKE_PROMPTS[i].skel === "fn" ? MAKE_SKEL_FN : MAKE_PROMPTS[i].skel === "blank" ? MAKE_SKEL_BLANK : MAKE_SKEL; }
     function makeDoneCount() { return makeState.items.filter(function (s) { return s.done; }).length; }
@@ -26522,11 +27620,48 @@ int main() {
         else hhtml += '<span class="mstatus fail">Fail</span>';
         hhtml += "</div>";
         hhtml += '<div class="mtest-detail"><div>' + (st.hiddenPassed === null || st.hiddenPassed === undefined
-          ? "Hidden tests: not run yet. Run tests to check them — only the count is ever shown."
-          : "Hidden tests: " + st.hiddenPassed + " of " + hidden.length + " passed") + "</div></div>";
+          ? "Hidden tests: not run yet. Run tests to check them. While any visible test is failing, only the count is shown — once every visible test passes, the first failing hidden input is named below."
+          : "Hidden tests: " + st.hiddenPassed + " of " + hidden.length + " passed") + "</div>";
+        var reveal = hiddenReveal(pr, st);
+        if (reveal) {
+          var rt = reveal.test, rr = reveal.result;
+          hhtml += '<div><span class="lbl">The input that broke it</span><br><span class="mono">' + esc(hiddenInputLabel(rt)) + "</span></div>";
+          if (rr.error) hhtml += '<div><span class="lbl">The machine stopped</span><br><span class="mono">' + esc(rr.error) + "</span>" + translatorLinkHtml(rr.error) + "</div>";
+          else {
+            hhtml += '<div><span class="lbl">Expected output</span><br><span class="mono">' + esc(rt.expected) + "</span></div>";
+            hhtml += '<div><span class="lbl">Your program printed</span><br><span class="mono">' + esc(rr.actual.trim() === "" ? "(nothing)" : rr.actual) + "</span></div>";
+          }
+        }
+        hhtml += "</div>";
         hdiv.innerHTML = hhtml;
         box.appendChild(hdiv);
       }
+    }
+    /* The hidden-test reveal (2026-12-06): hidden tests still run on
+       every Run tests, and their per-test results are kept for the
+       session (never saved). The bargain is deliberate: while any
+       visible test is failing, the hidden row shows the count only —
+       the visible rows already carry the clue. Once every visible test
+       passes and a hidden test still fails, the row names the first
+       failing hidden input, with the expected and actual output, so a
+       solution that merely fits the visible examples meets the input
+       that breaks it. Only the first failure is named; the rest stay
+       hidden. */
+    function hiddenInputLabel(t) {
+      if (t.fileContent) return "a run whose starting file holds: " + t.fileContent + (t.input ? " — with input: " + t.input : "");
+      if (t.fileOut) return "a run checked on the file " + t.fileOut + (t.input ? " — with input: " + t.input : "");
+      return t.input ? t.input : "(no input)";
+    }
+    function hiddenReveal(pr, st) {
+      if (!st || !st.results || !st.hiddenResults) return null;
+      var visAll = st.results.every(function (r) { return r.pass; });
+      if (!visAll) return null;
+      var hidden = pr.hiddenTests || [];
+      for (var i = 0; i < hidden.length; i++) {
+        var r = st.hiddenResults[i];
+        if (r && !r.pass) return { test: hidden[i], result: r };
+      }
+      return null;
     }
     function selectMakePrompt(i) {
       var ed = $("make-editor");
@@ -26596,12 +27731,17 @@ int main() {
       st.results = results;
       var hidden = pr.hiddenTests || [];
       var hiddenPassed = 0;
+      var hiddenResults = [];
       hidden.forEach(function (t) {
         var res = makeRunProgram(code, t.input, makeFileOpts(pr, t));
+        if (!res.ok) { hiddenResults.push({ pass: false, error: res.error, actual: res.output || "" }); return; }
         var actualOut2 = t.fileOut ? ((res.filesOut && res.filesOut[t.fileOut]) || "") : res.output;
-        if (res.ok && normMakeOut(actualOut2) === normMakeOut(t.expected)) hiddenPassed++;
+        var okH = normMakeOut(actualOut2) === normMakeOut(t.expected);
+        if (okH) hiddenPassed++;
+        hiddenResults.push({ pass: okH, actual: actualOut2 });
       });
       st.hiddenPassed = hidden.length ? hiddenPassed : null;
+      st.hiddenResults = hidden.length ? hiddenResults : null;
       var wasDone = st.done;
       st.done = passed === pr.tests.length && hiddenPassed === hidden.length;
       renderMakeTests();
@@ -26611,11 +27751,13 @@ int main() {
         makeMsg("good", (wasDone ? "Still passing" : "Every test passes") + " — " + esc(pr.title) + " is complete. Make prompts completed: " + makeDoneCount() + " of " + MAKE_PROMPTS.length + ".");
         announce("All tests pass. " + pr.title + " is complete.");
       } else {
+        var revealNow = hidden.length ? hiddenReveal(pr, st) : null;
         var msg = passed + " of " + pr.tests.length + " visible test" + (pr.tests.length === 1 ? "" : "s") + " passed.";
         if (hidden.length) msg += " Hidden tests: " + hiddenPassed + " of " + hidden.length + " passed.";
-        msg += " Each failing visible row shows what the machine expected next to what your program printed — the difference is the clue.";
+        if (revealNow) msg += " Every visible test passes, so the hidden row below names the first input that broke your program, with what the machine expected and what it printed.";
+        else msg += " Each failing visible row shows what the machine expected next to what your program printed — the difference is the clue.";
         makeMsg("info", msg);
-        announce(passed + " of " + pr.tests.length + " visible tests passed." + (hidden.length ? " Hidden tests: " + hiddenPassed + " of " + hidden.length + " passed." : ""));
+        announce(passed + " of " + pr.tests.length + " visible tests passed." + (hidden.length ? " Hidden tests: " + hiddenPassed + " of " + hidden.length + " passed." : "") + (revealNow ? " The hidden row names the input that broke it." : ""));
       }
     });
     $("make-reset").addEventListener("click", function () {
@@ -26623,6 +27765,7 @@ int main() {
       st.code = null;
       st.results = null;
       st.hiddenPassed = null;
+      st.hiddenResults = null;
       $("make-editor").value = makeSkeleton(makeState.current);
       $("make-out").textContent = "";
       renderMakeTests();
@@ -27783,7 +28926,7 @@ int main() {
        marker is strictly additive: older saves and files without it
        still validate, load, and merge exactly as before. */
     var TF_PROGRESS_SCHEMA = "tracefirst-progress/1";
-    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "addrPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
+    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "addrPref", "asmPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
     function tfIsPlainObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
     function tfCloneJson(x) { return JSON.parse(JSON.stringify(x)); }
     function tfValidateProgressFile(d) {
@@ -27808,6 +28951,7 @@ int main() {
       if (d.readAloudPref !== undefined && typeof d.readAloudPref !== "boolean") return false;
       if (d.focusPref !== undefined && typeof d.focusPref !== "boolean") return false;
       if (d.addrPref !== undefined && typeof d.addrPref !== "boolean") return false;
+      if (d.asmPref !== undefined && typeof d.asmPref !== "boolean") return false;
       if (d.quiz !== undefined && d.quiz !== null && !tfIsPlainObj(d.quiz)) return false;
       if (d.primerRead !== undefined && typeof d.primerRead !== "boolean") return false;
       if (d.boltTourSeen !== undefined && typeof d.boltTourSeen !== "boolean") return false;
@@ -32702,7 +33846,7 @@ var PINV_ROUNDS = [
       return out;
     }
     function tfCollect() {
-      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), addrPref: (typeof addrPref !== "undefined" && !!addrPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], diag: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
+      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), addrPref: (typeof addrPref !== "undefined" && !!addrPref), asmPref: (typeof asmPref !== "undefined" && !!asmPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], diag: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
         lastTracer: (typeof tfLastTracer === "number" ? tfLastTracer : -1),
         testOut: (typeof testOut !== "undefined" && testOut)
           ? { passed: !!testOut.passed, score: (typeof testOut.score === "number" ? testOut.score : 0), via: (Array.isArray(testOut.via) ? testOut.via.slice() : [false, false, false]) }
@@ -33190,6 +34334,7 @@ var PINV_ROUNDS = [
       if (typeof d.dyslexiaPref === "boolean" && typeof dyslexiaPref !== "undefined") dyslexiaPref = d.dyslexiaPref;
       if (typeof d.focusPref === "boolean" && typeof focusPref !== "undefined") focusPref = d.focusPref;
       if (typeof d.addrPref === "boolean" && typeof addrPref !== "undefined") addrPref = d.addrPref;
+      if (typeof d.asmPref === "boolean" && typeof asmPref !== "undefined") asmPref = d.asmPref;
       if (typeof applyComfort === "function") applyComfort();
       // Primer
       if (d.primerRead) { primerRead = true; primerOpened = true; }
@@ -34411,7 +35556,25 @@ var PINV_ROUNDS = [
       "the cast arrives after the arithmetic": "A cast applies to the value inside its angle brackets and parentheses at the point where it appears, before the surrounding arithmetic runs. static_cast<double>(total) / count divides in decimals because the cast converts total first; static_cast<double>(total / count) converts only the finished, already-truncated result. Placement, not presence, decides what a cast changes.",
       "unsigned is an int that merely warns about negatives": "An unsigned type has no sign and no negative values: its arithmetic is circular over its range (0 to 4294967295 for unsigned int). A result that would be negative wraps around the top of the range — subtracting 1 from 0 gives 4294967295. The compiler does not warn and the program does not stop; the wrapped value is simply what the box holds.",
       "an unsigned value clamps at zero": "Unsigned arithmetic does not stop at the bottom of its range. Going one step below 0 lands at the top of the range, the way an odometer rolls over, and further steps count down from there. Nothing in the type clamps, saturates, or raises an error — the wrap is the defined behaviour, which is what makes it dangerous in counters that can be decremented past zero.",
-      "one int operand makes the whole expression int": "Mixed-type arithmetic promotes to the wider type: if either operand of an operation is a double, the other is converted and the operation runs in decimals. A single double is enough — 7 / 2.0 is 3.5, not 3. The int type of one operand never drags the whole expression down; the conversion ladder only climbs."
+      "one int operand makes the whole expression int": "Mixed-type arithmetic promotes to the wider type: if either operand of an operation is a double, the other is converted and the operation runs in decimals. A single double is enough — 7 / 2.0 is 3.5, not 3. The int type of one operand never drags the whole expression down; the conversion ladder only climbs.",
+      "the count that leaves out the program's own name": "argc counts every word on the command line, and the first word is always the name the program was run under. A run of greet Ada Byron therefore has argc 3, not 2: the two arguments a person means, plus the name itself. Programs that report 'how many arguments did I get' almost always print argc − 1 for exactly this reason.",
+      "the empty word counted at the end of the command line": "argc counts words and nothing else. There is no trailing empty word after the last argument for the count to include: the operating system splits the line at the spaces, hands over exactly the words it found, and argc is that number. A count one higher than the words you can see has added a slot that does not exist.",
+      "the count that keeps only the program's name": "argc does not count the program's name instead of the arguments; it counts the name and the arguments together. The name is one word among the words on the line, so a run with two arguments gives 3. Keeping only the name in the count throws away every word that followed it.",
+      "argv[0] treated as the first argument": "argv holds the whole command line, not just the arguments: slot 0 is the name the program was run under, and the arguments a user means begin at slot 1. Reading argv[1] as 'the second argument' double-counts the shift — the array starts one slot earlier than the argument list does.",
+      "the slots counted from one instead of zero": "argv is an array, and its slots are numbered from 0 like every array in C++: the program's name is slot 0, the first argument slot 1. Counting the words of the command line from 1 puts every word one slot too late, so slot 1 is mistaken for the first word of the line instead of the second.",
+      "one slot holding the whole command line": "Each argv slot holds exactly one word. The operating system splits the command line at its spaces before the program starts, so nothing in the array contains a space or a second word: the whole line is spread across the slots, one word each, and no slot can hand back two words at once.",
+      "command-line words treated as numbers": "The operating system hands a program text, never numbers: the word 7 in argv is the character '7', not the value seven. Arithmetic on it does not happen until the program converts it — with stoi or a similar step it wrote itself. Printing two such words side by side gives 75, which only looks like the answer to 7 + 5.",
+      "spaces imagined between streamed values": "<< sends exactly what it is given and inserts nothing of its own: no spaces, no commas, no newlines appear between streamed values unless the program streams them. Two words printed one after the other land touching, as 75 — the spaces that separated them on the command line were consumed by the operating system when it split the line, and are stored nowhere.",
+      "command-line text treated as unprintable": "cout prints text constantly — every string literal it has ever shown is text. The words in argv are text of exactly the same kind, so they print as they arrived, with no conversion and no special permission. Text from the command line is not a lesser kind of value inside the program.",
+      "stoi mistaken for a pass-through": "stoi does not hand its text along unchanged: it reads a whole number out of the text and returns that number, in an int. After int a = stoi(argv[1]), the box a holds a number that arithmetic treats as a number — 7 + 5 is 12 — where the untouched words would only have printed side by side as 75.",
+      "the second converted value left out of the sum": "Each conversion line runs in full, in order, whether or not its result is the one a prediction happened to follow. When a program converts two words and adds the two boxes, both conversions have happened by the time the sum is computed; dropping one of them from the prediction drops a real value from the sum.",
+      "the conversion imagined to work only on typed input": "stoi takes a piece of text — any piece of text. It does not know or care where the text came from: typed at the keyboard, read from a file, or handed over on the command line, the conversion is the same. argv exists largely to be fed to conversions like this one.",
+      "the loop that counts the program's own name": "A loop over the argument slots that starts at 0 counts the program's own name as if it were an argument, because slot 0 is the name. Starting at 1 is not an off-by-one error; it is the deliberate skip of the one slot that is not an argument, and it is the standard shape of a command-line loop.",
+      "the last argument fenced off by the loop bound": "The slots run from 0 to argc − 1, so the last argument sits at index argc − 1 — and the test i &lt; argc lets i reach exactly that index before stopping. Fencing the last argument off would take i &lt; argc − 1. The bound argc is the count of slots, and a less-than test against a count visits every slot below it, the last one included.",
+      "arguments used up as the loop reads them": "Reading a value does not consume it. argv and argc are fixed for the whole run: the loop can read slot 1 a hundred times and it still holds the same word, and argc never shrinks as slots are visited. What changes across the passes is the loop variable, climbing toward a bound that stands still.",
+      "the comparison that checks the address instead of the letters": "Two raw argv slots compared with == would compare where the words sit, not what they say — the slots are pointers. Copying a word into a string box first changes the comparison completely: == between strings compares the letters, one by one. That copy is why real programs move argv words into strings before testing them.",
+      "the branch mistaken for printing the tested value": "A variable in a test decides; it is not displayed by being tested. When the branch body prints a literal, the literal is what comes out — the tested variable's value stays in its box, and appears on the screen only if some cout line names it.",
+      "the else branch that was never written": "An if with no else does exactly one thing when its test fails: nothing. There is no built-in opposite message waiting to print — a program prints only what its lines say, so a missing else means a failed test leaves the screen exactly as it was."
     };
     function trapNoteFor(name) {
       try {
