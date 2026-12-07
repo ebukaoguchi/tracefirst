@@ -2778,6 +2778,16 @@ for (int i = 0; i < 3; i++) {
                 <p class="watch-status" id="watch-status" role="status"></p>
                 <p class="watch-value" id="watch-value" hidden></p>
               </div>
+              <div class="bp-panel" id="ns-panel" hidden>
+                <h4>Next-step prediction — name the box that changes</h4>
+                <p id="ns-text">Turn it on and the trace pauses <b>before every step</b>: you name the one memory box that will change on the next step — or say none will — and only then does the machine step. It is not the checkpoint (one fixed moment, asking for the final output) and not the breakpoint (one line you choose, asking for every value): this runs at <em>every</em> step and asks only <em>which</em> box moves, never its value — it catches a model that reaches the right output while misunderstanding how the run gets there. A box counts as changing if its contents differ after the step, or if it appears or vanishes. While it is on, Run-all advances one step at a time.</p>
+                <div class="lockrow">
+                  <button class="btn ghost small" type="button" id="ns-toggle-btn">Turn on next-step prediction</button>
+                </div>
+                <p class="bp-status" id="ns-status" role="status"></p>
+                <div class="bp-grid" id="ns-grid"></div>
+                <p class="bp-done" id="ns-done" hidden></p>
+              </div>
               <div class="transcript-block" id="transcript-block" hidden>
                 <div class="journal-actions" style="margin-top:0;">
                   <button class="btn small ghost" type="button" id="transcript-view-btn">View trace transcript</button>
@@ -2888,6 +2898,15 @@ for (int i = 0; i < 3; i++) {
         <label style="font-weight:600;font-size:.92rem;display:block;margin-top:10px;" for="tfp-code-out">Your progress code</label>
         <textarea class="digest-textarea" id="tfp-code-out" rows="3" readonly style="margin-top:6px;" placeholder="Your TFP1: code will appear here"></textarea>
         <p style="font-size:.88rem;color:var(--ink-soft);margin-top:6px;">Show this code to your instructor — it contains your progress on this device, nothing else.</p>
+        <h4 style="margin-top:18px;font-size:.95rem;">Students: join your class</h4>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">If your instructor gave you a <strong>class code</strong>, enter it once here. Your record on this device is tagged with it, and the tag rides inside your progress code — so when your instructor builds the class roster from the codes they collect, your progress shows under your class. There is still no account and no server: the code is a label stored on this device and carried by your progress code, nothing more. Enter it once; change or leave it any time.</p>
+        <label style="font-weight:600;font-size:.92rem;display:block;margin-top:10px;" for="cc-input">Class code from your instructor</label>
+        <div class="journal-actions">
+          <input type="text" id="cc-input" maxlength="24" placeholder="e.g. FALL26-A" aria-label="Class code from your instructor" autocomplete="off" spellcheck="false" style="font:inherit;font-size:.95rem;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:min(240px,100%);">
+          <button class="btn" type="button" id="cc-join-btn">Join this class</button>
+          <button class="btn ghost" type="button" id="cc-leave-btn" hidden>Leave class</button>
+          <span class="journal-status" id="cc-status" role="status"></span>
+        </div>
         <h4 style="margin-top:18px;font-size:.95rem;">Students: notes from your instructor</h4>
         <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">If your instructor hands you a note code (TFN1:) after office hours, paste it here. The notes attach to your exercises on this device, and you will see each one beside its exercise in the Prediction Tracer. Nothing is sent anywhere — the code is the only transfer, as with your progress code.</p>
         <label style="font-weight:600;font-size:.92rem;display:block;margin-top:8px;" for="tfn-paste">Paste an instructor note code</label>
@@ -3114,7 +3133,7 @@ for (int i = 0; i < 3; i++) {
           <span class="journal-status" id="catalogue-status" role="status"></span>
         </div>
         <h4 style="margin-top:22px;font-size:.95rem;">Class roster — named students, kept on this device</h4>
-        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Paste several students' TFP1: progress codes at once — <strong>one student per line, their name first, then their code</strong> — and TraceFirst keeps a named roster in this browser. The catalogue gains a per-student breakdown below, and the heatmap can be switched to any roster student. Each code is decoded here and never leaves this device: there are no accounts and nothing is uploaded. The roster is separate from the imported counts above — a code on the roster is not double-counted there.</p>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Paste several students' TFP1: progress codes at once — <strong>one student per line, their name first, then their code</strong> — and TraceFirst keeps a named roster in this browser. The catalogue gains a per-student breakdown below, and the heatmap can be switched to any roster student. Each code is decoded here and never leaves this device: there are no accounts and nothing is uploaded. The roster is separate from the imported counts above — a code on the roster is not double-counted there. If a student entered a <strong>class code</strong> on their device before making their code, the tag travels inside their code and their row shows their class.</p>
         <label style="font-weight:600;font-size:.92rem;display:block;margin-top:10px;" for="roster-paste">Names and TFP1: codes — one student per line</label>
         <textarea class="digest-textarea" id="roster-paste" rows="4" placeholder="Ada — TFP1:…" aria-label="Paste students' names and TFP1 progress codes, one student per line" style="margin-top:6px;"></textarea>
         <label style="font-weight:600;font-size:.92rem;display:block;margin-top:10px;" for="roster-section">Section label for this batch (optional)</label>
@@ -15640,6 +15659,301 @@ int main() {
           correct: 0,
           explain: "mode holds \"start\", so the test against \"stop\" is false — and with no else branch, the program prints <b>nothing</b> at all."
         }
+      },
+      {
+        concept: "Function Templates",
+        topic: "Functions",
+        title: "The Type Comes From the Argument",
+        goal: "A <b>function template</b> is a recipe with a blank where a type goes. The blank is filled at each call, from the argument itself — a process called <b>deduction</b>. Predict what this one prints, and watch which version of the recipe the call builds.",
+        stories: {
+          health: "A clinic program halves a whole-number dose count before printing the amount to prepare, using one halving recipe it expects to reuse for other kinds of numbers later.",
+          psych: "A lab program halves a whole-number trial count to split a session into two halves, using one halving recipe written to serve any kind of number.",
+          business: "A shop program halves a whole-number stock count for a two-for-one display, using one halving recipe meant to work for any kind of number.",
+          arts: "A gallery program halves a whole-number visitor count to size two tour groups, using one halving recipe written for any kind of number."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "template <typename T>",
+          "T half(T x) {",
+          "    return x / 2;",
+          "}",
+          "int main() {",
+          "    cout << half(7) << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "main calls half(7). What does the program print?",
+        options: ["3", "3.5", "4", "7"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer gives the recipe a double to work with, as if deduction upgraded the argument for safety. It does not: the argument <b>7 is an int</b>, so deduction fixes T = int and the machine builds <b>half&lt;int&gt;</b>. Inside that version, x / 2 is int divided by int — and integer division discards the fraction, giving 3. Named misconception: <b>deduction imagined to prefer double</b>." },
+          "2": { step: 2, text: "That answer rounds 3.5 up to the nearest whole number. Integer division never rounds: <b>7 / 2 discards the .5 entirely</b> and keeps 3 — the same rule that makes 9 / 2 come out 4, not 5. The fraction is not kept anywhere, in any form. Named misconception: <b>integer division rounds to the nearest whole</b>." },
+          "3": { step: 3, text: "That answer lets the argument walk straight through the recipe unchanged. A template is not a pipe: once the type is fixed, <b>the body runs exactly as written</b> — and this body divides. What reaches the print is the quotient 3, not the 7 that went in. Named misconception: <b>the template hands the argument through untouched</b>." }
+        },
+        steps: [
+          { line: 7, vars: {}, frames: [{ name: "main", vars: {} }], out: "", note: "main reaches the print — but first the call <b>half(7)</b> must run. As written, half is only a recipe: the name of a type, T, stands where a real type will go." },
+          { line: 3, vars: { x: ["int", "7"] }, frames: [{ name: "main", vars: {} }, { name: "half<int>", vars: { x: ["int", "7"] } }], out: "", note: "The argument 7 is an <b>int</b>, so deduction fixes <b>T = int</b> and the machine builds a real function, <b>half&lt;int&gt;</b>. Its parameter box x is an int box, holding 7. The frame's name tells you which version is running." },
+          { line: 4, vars: { x: ["int", "7"] }, frames: [{ name: "main", vars: {} }, { name: "half<int>", vars: { x: ["int", "7"] } }], out: "", note: "The body divides: 7 / 2, int by int. <b>Integer division discards the fraction</b>: the result is <b>3</b>, and that is what half&lt;int&gt; returns." },
+          { line: 7, vars: {}, frames: [{ name: "main", vars: {} }], out: "3", note: "The print lands: <b>3</b>. No double was ever involved — the argument's own type decided everything." },
+          { line: 8, vars: {}, frames: [{ name: "main", vars: {} }], out: "3", note: "The program ends. Exactly one version of the recipe was built in this run: half&lt;int&gt;, because 7 is the only argument the recipe ever saw." }
+        ],
+        modify: {
+          prompt: "The marked line now hands the recipe 9.5 instead of 7. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\ntemplate <typename T>\nT half(T x) {\n    return x / 2;\n}\nint main() {\n<mark>    cout << half(9.5) << endl;</mark>\n    return 0;\n}",
+          options: ["4.75", "4", "5", "9.5"],
+          correct: 0,
+          explain: "9.5 is a <b>double</b>, so this call builds a different version, <b>half&lt;double&gt;</b>: 9.5 / 2 = <b>4.75</b>, and the fraction survives because the division is double division now. Same recipe, new type, different arithmetic."
+        }
+      },
+      {
+        concept: "Function Templates",
+        topic: "Functions",
+        title: "The Plain Function Wins",
+        goal: "A template and an ordinary function may share a name. When a call matches the ordinary function <b>exactly</b>, the ordinary function is the one that runs — the template is never even built. Predict which body executes here.",
+        stories: {
+          health: "A clinic app has two helpers named triple: a general recipe that multiplies its input by 3, and a hand-written whole-number version that adds 3. The app calls it with the whole number 4.",
+          psych: "A lab app has two helpers named triple: a general recipe that multiplies by 3, and a hand-written whole-number version that adds 3. It calls the helper with the whole number 4.",
+          business: "A till app has two helpers named triple: a general recipe that multiplies a price by 3, and a hand-written whole-number version that adds 3. It calls the helper with the whole number 4.",
+          arts: "A box-office app has two helpers named triple: a general recipe that multiplies by 3, and a hand-written whole-number version that adds 3. It calls the helper with the whole number 4."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "template <typename T>",
+          "T triple(T x) {",
+          "    return x * 3;",
+          "}",
+          "int triple(int x) {",
+          "    return x + 3;",
+          "}",
+          "int main() {",
+          "    cout << triple(4) << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What does the program print?",
+        options: ["7", "12", "21", "Nothing prints — the name is defined twice"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer runs the recipe: 4 * 3 = 12. But the call never reaches the recipe. triple(4) hands over an int, and the <b>plain function matches that exactly</b> — int argument, int parameter, no conversion and no deduction. An exact plain match beats a template, so the template is not built at all. Named misconception: <b>the template beats the plain function at its own type</b>." },
+          "2": { step: 1, text: "That answer runs both bodies in sequence: 4 + 3 = 7, then 7 * 3 = 21. A call runs <b>exactly one</b> function. The two definitions are candidates, not a chain: the call picks the plain one, and the recipe's body contributes nothing. Named misconception: <b>every matching definition runs</b>." },
+          "3": { step: 1, text: "The two definitions do not clash. A template and a plain function with the same name form one <b>overload set</b>, and each call chooses among them by its arguments — the normal way a hand-written special case lives beside a general recipe. The program compiles and runs. Named misconception: <b>a template and a plain function cannot share a name</b>." }
+        },
+        steps: [
+          { line: 10, vars: {}, frames: [{ name: "main", vars: {} }], out: "", note: "main reaches the print, and the call <b>triple(4)</b> must be settled first. Two candidates carry the name: a template recipe and a plain int function." },
+          { line: 6, vars: { x: ["int", "4"] }, frames: [{ name: "main", vars: {} }, { name: "triple", vars: { x: ["int", "4"] } }], out: "", note: "<b>The parting step.</b> The argument 4 is an int, and the plain function's parameter is an int: an <b>exact match</b>. The plain function is chosen — and the template is never built. No triple&lt;int&gt; exists in this run." },
+          { line: 7, vars: { x: ["int", "4"] }, frames: [{ name: "main", vars: {} }, { name: "triple", vars: { x: ["int", "4"] } }], out: "", note: "The plain body runs: x + 3 = 4 + 3 = <b>7</b>. The recipe's x * 3 line never executes — it was never even turned into a function." },
+          { line: 10, vars: {}, frames: [{ name: "main", vars: {} }], out: "7", note: "The print lands: <b>7</b> — the plain function's answer, not the recipe's 12." },
+          { line: 11, vars: {}, frames: [{ name: "main", vars: {} }], out: "7", note: "The program ends. A template that no call selects produces no code at all: in this run, the recipe might as well not have been written." }
+        ],
+        modify: {
+          prompt: "The marked line changes the plain function's body: it now returns x + 30. The template is untouched. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\ntemplate <typename T>\nT triple(T x) {\n    return x * 3;\n}\nint triple(int x) {\n<mark>    return x + 30;</mark>\n}\nint main() {\n    cout << triple(4) << endl;\n    return 0;\n}",
+          options: ["34", "12", "42", "7"],
+          correct: 0,
+          explain: "The call still matches the plain function exactly, so the plain function still runs — with its new body: 4 + 30 = <b>34</b>. The template remains unbuilt, exactly as before."
+        }
+      },
+      {
+        concept: "Function Templates",
+        topic: "Functions",
+        title: "Each Type Gets Its Own Counter",
+        goal: "Each type a template is used with produces its own separate function — its own <b>instantiation</b> — and a <b>static</b> box inside the recipe is duplicated along with it: one counter per type. Predict the three numbers this program prints.",
+        stories: {
+          health: "A clinic check-in program reports how many times its report helper has run. The helper keeps a static counter, and main calls it twice with whole numbers and once with a decimal measurement.",
+          psych: "A lab program reports how many times its report helper has run. The helper keeps a static counter, and main calls it twice with whole-number codes and once with a decimal rating.",
+          business: "A shop program reports how many times its report helper has run. The helper keeps a static counter, and main calls it twice with whole-number counts and once with a decimal price.",
+          arts: "A gallery program reports how many times its report helper has run. The helper keeps a static counter, and main calls it twice with whole-number group sizes and once with a decimal tour length."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "template <typename T>",
+          "int report(T tag) {",
+          "    static int calls = 0;",
+          "    calls++;",
+          "    return calls;",
+          "}",
+          "int main() {",
+          "    cout << report(1) << \" \" << report(2) << \" \" << report(1.5) << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What does the program print?",
+        options: ["1 2 1", "1 2 3", "1 1 1", "0 1 0"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 10, text: "That answer gives all three calls one shared counter, climbing 1, 2, 3. But the third call's argument is a <b>double</b>, so it runs a <b>different instantiation</b> — report&lt;double&gt;, a separate function with its own static box, created at 0 on its first call. Its first count is 1, not 3. Named misconception: <b>one static box shared by every instantiation</b>." },
+          "2": { step: 6, text: "That answer resets the counter on every call, as if calls were an ordinary local. A <b>static</b> box is created once and keeps its value between calls: the second call arrives to find the 1 the first call left, and takes it to 2. Named misconception: <b>the static is rebuilt on every call</b>." },
+          "3": { step: 3, text: "That answer hands back the counter's starting value, as if the return ran before the increment. The lines run in the order written: <b>calls++ stands before the return</b>, so the first call already returns 1. Named misconception: <b>the return hands back the count before the increment</b>." }
+        },
+        steps: [
+          { line: 9, vars: {}, frames: [{ name: "main", vars: {} }], out: "", note: "main's single print line holds three calls. They run <b>left to right</b>: report(1), then report(2), then report(1.5)." },
+          { line: 3, vars: { tag: ["int", "1"] }, frames: [{ name: "main", vars: {} }, { name: "report<int>", vars: { tag: ["int", "1"] } }], out: "", note: "First call: the argument 1 is an int, so the machine builds and enters <b>report&lt;int&gt;</b>. tag holds 1 — its only job is to fix the type." },
+          { line: 4, vars: { tag: ["int", "1"], "calls (static) in report<int>": ["int", "0"] }, frames: [{ name: "main", vars: {} }, { name: "report<int>", vars: { tag: ["int", "1"], "calls (static)": ["int", "0"] } }], out: "", note: "First entry into report&lt;int&gt;: its <b>static</b> box <b>calls</b> is created, holding <b>0</b>. This box belongs to report&lt;int&gt; alone — remember that when the type changes." },
+          { line: 5, vars: { tag: ["int", "1"], "calls (static) in report<int>": ["int", "1"] }, frames: [{ name: "main", vars: {} }, { name: "report<int>", vars: { tag: ["int", "1"], "calls (static)": ["int", "1"] } }], out: "", note: "<b>calls++</b>: the counter becomes <b>1</b>, and the return on the next line hands back 1." },
+          { line: 9, vars: { "calls (static) in report<int>": ["int", "1"] }, frames: [{ name: "main", vars: {} }], out: "1 ", note: "The first value lands: <b>1</b>, then the space. report&lt;int&gt;'s static box stays alive, holding 1, while main moves to the second call." },
+          { line: 3, vars: { tag: ["int", "2"], "calls (static) in report<int>": ["int", "1"] }, frames: [{ name: "main", vars: {} }, { name: "report<int>", vars: { tag: ["int", "2"], "calls (static)": ["int", "1"] } }], out: "1 ", note: "Second call, same type: <b>report&lt;int&gt;</b> again — the same function, so the same static box, still holding <b>1</b>. The declaration line will be skipped this time." },
+          { line: 5, vars: { tag: ["int", "2"], "calls (static) in report<int>": ["int", "2"] }, frames: [{ name: "main", vars: {} }, { name: "report<int>", vars: { tag: ["int", "2"], "calls (static)": ["int", "2"] } }], out: "1 ", note: "No reset happened, so calls++ takes the remembered 1 to <b>2</b>. This call returns 2." },
+          { line: 9, vars: { "calls (static) in report<int>": ["int", "2"] }, frames: [{ name: "main", vars: {} }], out: "1 2 ", note: "The second value lands: <b>1 2</b> so far. One call remains — with a different kind of argument." },
+          { line: 3, vars: { tag: ["double", "1.5"], "calls (static) in report<int>": ["int", "2"] }, frames: [{ name: "main", vars: {} }, { name: "report<double>", vars: { tag: ["double", "1.5"] } }], out: "1 2 ", note: "<b>The parting step.</b> The third argument, 1.5, is a double — so this call builds a <b>new instantiation, report&lt;double&gt;</b>: a different function, with its own frame and its own boxes. The int counter, holding 2, sits in the other function and is not in this frame." },
+          { line: 4, vars: { tag: ["double", "1.5"], "calls (static) in report<int>": ["int", "2"], "calls (static) in report<double>": ["int", "0"] }, frames: [{ name: "main", vars: {} }, { name: "report<double>", vars: { tag: ["double", "1.5"], "calls (static)": ["int", "0"] } }], out: "1 2 ", note: "First entry into report&lt;double&gt;, so <b>its</b> static box is created now — at <b>0</b>. Two static boxes named calls now exist, one per instantiation, holding different values." },
+          { line: 5, vars: { tag: ["double", "1.5"], "calls (static) in report<int>": ["int", "2"], "calls (static) in report<double>": ["int", "1"] }, frames: [{ name: "main", vars: {} }, { name: "report<double>", vars: { tag: ["double", "1.5"], "calls (static)": ["int", "1"] } }], out: "1 2 ", note: "The double counter's own calls++ takes it from 0 to <b>1</b>. This call returns 1 — not 3." },
+          { line: 9, vars: { "calls (static) in report<int>": ["int", "2"], "calls (static) in report<double>": ["int", "1"] }, frames: [{ name: "main", vars: {} }], out: "1 2 1", note: "The third value lands: <b>1 2 1</b>. The counters never met: each instantiation counted only its own calls." },
+          { line: 10, vars: { "calls (static) in report<int>": ["int", "2"], "calls (static) in report<double>": ["int", "1"] }, frames: [{ name: "main", vars: {} }], out: "1 2 1", note: "The program ends, and only now do both static boxes cease to exist. Final answer: <b>1 2 1</b> — two instantiations, two counters." }
+        ],
+        modify: {
+          prompt: "The marked line adds one more whole-number call, report(3), before the decimal call. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\ntemplate <typename T>\nint report(T tag) {\n    static int calls = 0;\n    calls++;\n    return calls;\n}\nint main() {\n<mark>    cout << report(1) << \" \" << report(2) << \" \" << report(3) << \" \" << report(1.5) << endl;</mark>\n    return 0;\n}",
+          options: ["1 2 3 1", "1 2 3 4", "1 2 1 1", "1 2 3 3"],
+          correct: 0,
+          explain: "The three whole-number calls all run <b>report&lt;int&gt;</b>, so its counter climbs 1, 2, 3. The decimal call still runs <b>report&lt;double&gt;</b>, whose own counter starts fresh: <b>1 2 3 1</b>."
+        }
+      },
+      {
+        concept: "Function Templates",
+        topic: "Functions",
+        title: "The Named Type Overrules",
+        goal: "A call may name the template's type itself, as in <code>larger&lt;int&gt;(...)</code>. The named type rules: the arguments are <b>converted</b> to it before the function ever sees them. Predict what prints.",
+        stories: {
+          health: "A clinic program compares two decimal dose measurements, 2.9 and 1.5, with a general larger-of-two recipe — but the call names whole numbers as the type it wants used.",
+          psych: "A lab program compares two decimal ratings, 2.9 and 1.5, with a general larger-of-two recipe — but the call names whole numbers as the type it wants used.",
+          business: "A shop program compares two decimal prices, 2.9 and 1.5, with a general larger-of-two recipe — but the call names whole numbers as the type it wants used.",
+          arts: "A gallery program compares two decimal tour lengths, 2.9 and 1.5, with a general larger-of-two recipe — but the call names whole numbers as the type it wants used."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "template <typename T>",
+          "T larger(T a, T b) {",
+          "    if (a > b) { return a; }",
+          "    return b;",
+          "}",
+          "int main() {",
+          "    cout << larger<int>(2.9, 1.5) << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What does the program print?",
+        options: ["2", "2.9", "3", "1"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer keeps the arguments as decimals, as if the &lt;int&gt; in the call were a comment. It is an instruction: naming int builds <b>larger&lt;int&gt;</b>, whose parameters are int boxes, so the arguments are <b>converted on the way in</b> — 2.9 becomes 2 and 1.5 becomes 1 before the body runs. The function never sees a decimal. Named misconception: <b>the named type is only a label</b>." },
+          "2": { step: 1, text: "That answer converts 2.9 by rounding it up to the nearest whole number. Conversion to int does not round: it <b>truncates</b>, dropping the fraction whole — 2.9 becomes 2, and 2.1 would become 2 as well. Named misconception: <b>conversion to int rounds to the nearest whole</b>." },
+          "3": { step: 2, text: "That answer returns the second box, as if the arguments had swapped places on the way in. They bind <b>in order</b>: a takes the first argument (2 after conversion), b the second (1). The test 2 > 1 is true, so the function returns a. Named misconception: <b>the parameters trade places on the way in</b>." }
+        },
+        steps: [
+          { line: 8, vars: {}, frames: [{ name: "main", vars: {} }], out: "", note: "main reaches the print. Look at the call: <b>larger&lt;int&gt;</b> — the type is <b>named in the call itself</b>. No deduction will happen; the programmer has fixed T = int before the arguments are even considered." },
+          { line: 3, vars: { a: ["int", "2"], b: ["int", "1"] }, frames: [{ name: "main", vars: {} }, { name: "larger<int>", vars: { a: ["int", "2"], b: ["int", "1"] } }], out: "", note: "<b>The parting step.</b> larger&lt;int&gt; is built, and the arguments are <b>converted to int</b> as they are bound: 2.9 becomes <b>2</b> and 1.5 becomes <b>1</b> — conversion drops the fraction. The boxes inside are int boxes; the decimals no longer exist." },
+          { line: 4, vars: { a: ["int", "2"], b: ["int", "1"] }, frames: [{ name: "main", vars: {} }, { name: "larger<int>", vars: { a: ["int", "2"], b: ["int", "1"] } }], out: "", note: "The test compares the converted values: <b>2 > 1 is true</b>, so the function returns a: <b>2</b>." },
+          { line: 8, vars: {}, frames: [{ name: "main", vars: {} }], out: "2", note: "The print lands: <b>2</b>. Not the larger of the two decimals — the larger of the two whole numbers they were converted into." },
+          { line: 9, vars: {}, frames: [{ name: "main", vars: {} }], out: "2", note: "The program ends. Naming the type did not describe the arguments; it <b>remade</b> them." }
+        ],
+        modify: {
+          prompt: "The marked line names double instead of int. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\ntemplate <typename T>\nT larger(T a, T b) {\n    if (a > b) { return a; }\n    return b;\n}\nint main() {\n<mark>    cout << larger<double>(2.9, 1.5) << endl;</mark>\n    return 0;\n}",
+          options: ["2.9", "2", "1.5", "3"],
+          correct: 0,
+          explain: "With T named as <b>double</b>, the arguments arrive unconverted: a holds 2.9 and b holds 1.5, and the larger of them is <b>2.9</b>. The named type decides what the function sees."
+        }
+      },
+      {
+        concept: "Function Templates",
+        topic: "Functions",
+        title: "Words Compare Letter by Letter",
+        goal: "Deduction works for text too, and string comparison runs <b>letter by letter</b> from the first letter — length has no vote until one word runs out. Predict which word this program prints.",
+        stories: {
+          health: "A clinic program compares two words, apple and fig, with a general bigger-of-two recipe, and prints whichever word the recipe hands back.",
+          psych: "A lab program compares two words, apple and fig, with a general bigger-of-two recipe, and prints whichever word the recipe hands back.",
+          business: "A shop program compares two product words, apple and fig, with a general bigger-of-two recipe, and prints whichever word the recipe hands back.",
+          arts: "A gallery program compares two words, apple and fig, with a general bigger-of-two recipe, and prints whichever word the recipe hands back."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "template <typename T>",
+          "T bigger(T a, T b) {",
+          "    if (a > b) { return a; }",
+          "    return b;",
+          "}",
+          "int main() {",
+          "    cout << bigger(\"apple\", \"fig\") << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What does the program print?",
+        options: ["fig", "apple", "f", "Nothing prints — words cannot be compared with >"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer awards the win to the longer word. String comparison does not measure length first: it runs <b>letter by letter from the first letter</b>, and the first letters already differ — 'f' comes after 'a' in the alphabet, so \"fig\" is the greater word before length is ever reached. Named misconception: <b>the longer word is the greater word</b>." },
+          "2": { step: 3, text: "That answer hands back the letter that settled the comparison. A comparison produces a <b>truth value</b>, not a piece of the words: the test decided which box to return, and the function returns the whole of b — the word \"fig\". The letter 'f' stays inside the test. Named misconception: <b>the comparison hands back the letter that decided it</b>." },
+          "3": { step: 2, text: "Words compare perfectly well: <b>&gt; between two strings</b> is defined, and it compares them letter by letter in dictionary order — no loop and no library call needed. The program runs, and prints a word. Named misconception: <b>words cannot be compared</b>." }
+        },
+        steps: [
+          { line: 8, vars: {}, frames: [{ name: "main", vars: {} }], out: "", note: "main reaches the print. The call hands the recipe two words: deduction reads their type — both are <b>string</b> — so T = string." },
+          { line: 3, vars: { a: ["string", "apple"], b: ["string", "fig"] }, frames: [{ name: "main", vars: {} }, { name: "bigger<string>", vars: { a: ["string", "apple"], b: ["string", "fig"] } }], out: "", note: "<b>bigger&lt;string&gt;</b> is built: a holds \"apple\" and b holds \"fig\". The same recipe that compared numbers now compares words — only the type in the blank changed." },
+          { line: 4, vars: { a: ["string", "apple"], b: ["string", "fig"] }, frames: [{ name: "main", vars: {} }, { name: "bigger<string>", vars: { a: ["string", "apple"], b: ["string", "fig"] } }], out: "", note: "<b>The parting step.</b> The test a &gt; b compares <b>letter by letter</b>: first letters 'a' against 'f'. 'f' comes later in the alphabet, so \"apple\" &gt; \"fig\" is <b>false</b> — decided at the very first letter. The words' lengths are never consulted." },
+          { line: 5, vars: { a: ["string", "apple"], b: ["string", "fig"] }, frames: [{ name: "main", vars: {} }, { name: "bigger<string>", vars: { a: ["string", "apple"], b: ["string", "fig"] } }], out: "", note: "The test failed, so the function returns b: the whole word <b>\"fig\"</b>." },
+          { line: 8, vars: {}, frames: [{ name: "main", vars: {} }], out: "fig", note: "The print lands: <b>fig</b> — the shorter word, because the first letter decided the contest." },
+          { line: 9, vars: {}, frames: [{ name: "main", vars: {} }], out: "fig", note: "The program ends. Dictionary order is letter order, not length order." }
+        ],
+        modify: {
+          prompt: "The marked line now compares \"kiwi\" and \"plum\". What prints now?",
+          code: "#include <iostream>\nusing namespace std;\ntemplate <typename T>\nT bigger(T a, T b) {\n    if (a > b) { return a; }\n    return b;\n}\nint main() {\n<mark>    cout << bigger(\"kiwi\", \"plum\") << endl;</mark>\n    return 0;\n}",
+          options: ["plum", "kiwi", "p", "Nothing prints — words cannot be compared with >"],
+          correct: 0,
+          explain: "The first letters decide it again: 'p' comes after 'k', so the test a &gt; b — \"kiwi\" against \"plum\" — is false, and the function returns b: <b>plum</b>."
+        }
+      },
+      {
+        concept: "Function Templates",
+        topic: "Functions",
+        title: "Naming Char Changes the Print",
+        goal: "What cout prints depends on the <b>type of the box</b> a value sits in: an int prints as a number, a char as the character itself. Two calls to one template, two different boxes — predict the exact output, character for character.",
+        stories: {
+          health: "A clinic program shows the value 65 twice through one general display recipe: once letting the recipe work out the type, and once naming char as the type to use.",
+          psych: "A lab program shows the value 65 twice through one general display recipe: once letting the recipe work out the type, and once naming char as the type to use.",
+          business: "A till program shows the value 65 twice through one general display recipe: once letting the recipe work out the type, and once naming char as the type to use.",
+          arts: "A box-office program shows the value 65 twice through one general display recipe: once letting the recipe work out the type, and once naming char as the type to use."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "template <typename T>",
+          "T show(T v) {",
+          "    return v;",
+          "}",
+          "int main() {",
+          "    cout << show(65) << show<char>(65) << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What does the program print?",
+        options: ["65A", "6565", "AA", "A65"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 6, text: "That answer prints the second call's value as a number too, as if cout printed every value the same way. It does not: cout goes by the <b>type of the box</b> it is handed. show&lt;char&gt; returns a char, and a char prints as the character — the value 65 in a char box is the letter A. Named misconception: <b>cout prints every value the same way</b>." },
+          "2": { step: 1, text: "That answer makes both calls return characters, as if 65 were a char from the start. A whole-number literal is an <b>int</b>, whatever its size: 65 only fits in a char, it is not one. Deduction from the plain 65 therefore builds <b>show&lt;int&gt;</b>, and the first value prints as the number 65. Named misconception: <b>a whole number in a char-sized range is a char</b>." },
+          "3": { step: 0, text: "That answer runs the calls right to left, printing the char first. The chain of &lt;&lt; is worked <b>left to right</b>: show(65) is called and printed before show&lt;char&gt;(65) begins. The number reaches the screen first. Named misconception: <b>the chained calls run right to left</b>." }
+        },
+        steps: [
+          { line: 7, vars: {}, frames: [{ name: "main", vars: {} }], out: "", note: "One print line, two calls to the same recipe. The chain runs <b>left to right</b>: show(65) first, then show&lt;char&gt;(65). Watch the type each call settles on — that is the whole story." },
+          { line: 3, vars: { v: ["int", "65"] }, frames: [{ name: "main", vars: {} }, { name: "show<int>", vars: { v: ["int", "65"] } }], out: "", note: "First call: the argument is the plain whole number 65 — an <b>int</b>. Deduction builds <b>show&lt;int&gt;</b>, and v is an int box holding 65." },
+          { line: 4, vars: { v: ["int", "65"] }, frames: [{ name: "main", vars: {} }, { name: "show<int>", vars: { v: ["int", "65"] } }], out: "", note: "show&lt;int&gt; returns its box unchanged: the int 65." },
+          { line: 7, vars: {}, frames: [{ name: "main", vars: {} }], out: "65", note: "An int prints as a number: <b>65</b> lands on the screen. The second call starts now." },
+          { line: 3, vars: { v: ["char", "A"] }, frames: [{ name: "main", vars: {} }, { name: "show<char>", vars: { v: ["char", "A"] } }], out: "65", note: "<b>The parting step.</b> The second call names its type: <b>show&lt;char&gt;</b>. The argument 65 is converted to char on the way in, so v is a <b>char box</b> — and the character with code 65 is the letter <b>A</b>. Same value, different box." },
+          { line: 4, vars: { v: ["char", "A"] }, frames: [{ name: "main", vars: {} }, { name: "show<char>", vars: { v: ["char", "A"] } }], out: "65", note: "show&lt;char&gt; returns the char A." },
+          { line: 7, vars: {}, frames: [{ name: "main", vars: {} }], out: "65A", note: "A char prints as the character itself: <b>A</b> lands directly against the 65, with nothing between them: <b>65A</b>." },
+          { line: 8, vars: {}, frames: [{ name: "main", vars: {} }], out: "65A", note: "The program ends. One value, two boxes, two printings: the type of the box decided each one." }
+        ],
+        modify: {
+          prompt: "The marked line uses 66 in both calls instead of 65. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\ntemplate <typename T>\nT show(T v) {\n    return v;\n}\nint main() {\n<mark>    cout << show(66) << show<char>(66) << endl;</mark>\n    return 0;\n}",
+          options: ["66B", "6666", "BB", "B66"],
+          correct: 0,
+          explain: "The int call prints the number <b>66</b>, exactly as before. The char call converts 66 into a char box — and the character with code 66 is the letter <b>B</b>: <b>66B</b>."
+        }
       }
     ];
 
@@ -15650,7 +15964,7 @@ int main() {
                pair: false, pairASelected: -1, pairALocked: false,
                pairBSelected: -1, pairBLocked: false, jointSelected: -1, jointLocked: false, rationale: "", muddy: 0,
                confidence: "", followSel: -1, followLocked: false, followCorrect: null,
-               teachBack: "", lastDuel: "", reSel: -1, reLocked: false, reCorrect: null, reAtStep: -1, bpLine: 0, bpVals: {}, bpLocked: false, bpRight: -1, bpTotal: 0, bpAtStep: -1, watchExpr: "", lockSecs: -1, boxPred: {}, stage2: false, firstSel: -1, firstLocked: false, secondSel: -1, invSel: -1, trapStyle: false };
+               teachBack: "", lastDuel: "", reSel: -1, reLocked: false, reCorrect: null, reAtStep: -1, bpLine: 0, bpVals: {}, bpLocked: false, bpRight: -1, bpTotal: 0, bpAtStep: -1, nsOn: false, nsPicks: {}, nsRight: 0, nsTotal: 0, watchExpr: "", lockSecs: -1, boxPred: {}, stage2: false, firstSel: -1, firstLocked: false, secondSel: -1, invSel: -1, trapStyle: false };
     }
     var state = {
       skin: "health",
@@ -15880,7 +16194,8 @@ int main() {
       { name: "Logic — De Morgan & rewriting", list: [179, 180, 181, 182, 183, 184] },
       { name: "Characters — codes, digits and case", list: [185, 186, 187, 188, 189, 190] },
       { name: "Files — writing to a file", list: [191, 192, 193, 194, 195, 196] },
-      { name: "Programs — command-line arguments", list: [197, 198, 199, 200, 201, 202] }
+      { name: "Programs — command-line arguments", list: [197, 198, 199, 200, 201, 202] },
+      { name: "Templates — one recipe, many types", list: [203, 204, 205, 206, 207, 208] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -17030,6 +17345,7 @@ int main() {
       if (typeof renderBp === "function") renderBp();
       if (typeof renderWatch === "function") renderWatch();
       if (typeof renderAsm === "function") renderAsm();
+      if (typeof renderNs === "function") renderNs();
       if (typeof tfTimeTick === "function") tfTimeTick();
 
       wiPaint = s.locked && s.step >= 0 && !s.traceDone && s.step < ex.steps.length - 1 && !wiState && wiExEligible(ex);
@@ -18409,6 +18725,7 @@ int main() {
       var v = $("verdict");
       var actual = ex.options[ex.correct], mine = ex.options[s.selected];
       var bpHtml = s.bpLocked ? '<p><b>Breakpoint:</b> at line ' + s.bpLine + ' (step ' + (s.bpAtStep + 1) + '), before the machine stepped on, you predicted the boxes: <b>' + s.bpRight + ' of ' + s.bpTotal + '</b> values right' + (s.bpTotal > 0 && s.bpRight === s.bpTotal ? ' — your model of the run up to your own line was exact.' : ' — the boxes you missed mark where your model of the run had already parted from the machine before your line.') + '</p>' : "";
+      bpHtml += (s.nsTotal > 0) ? '<p><b>Next-step prediction:</b> before each step you named the box that would change: <b>' + s.nsRight + ' of ' + s.nsTotal + '</b> steps called right' + (s.nsRight === s.nsTotal ? ' — you saw every change coming, including the steps where nothing moved.' : ' — the steps missed are the ones where your model of the mechanics parted from the machine, whatever the final answer said.') + '</p>' : "";
       var reHtml = s.reLocked ? '<p><b>Mid-trace re-prediction:</b> at the checkpoint you re-predicted <b>' + esc(ex.options[s.reSel] || "") + "</b> — it " + (s.reCorrect ? "held to the end, so the model you rebuilt mid-trace was the machine's model." : "also parted from the machine: seeing half the run was not enough to repair the model, which is the misconception to work on next.") + "</p>" : "";
       var stage2Html = "";
       if (s.stage2 && s.firstSel >= 0 && s.secondSel >= 0) {
@@ -19443,6 +19760,7 @@ int main() {
       var ex = EXERCISES[state.current], s = state.ex[state.current];
       if (typeof rePredGate === "function" && !rePredGate()) return false;
       if (typeof bpGate === "function" && !bpGate()) return false;
+      if (typeof nsGate === "function" && !nsGate()) return false;
       if (s.step < ex.steps.length - 1) {
         s.step++;
         if (s.step === ex.steps.length - 1 && !wiActiveHere()) { s.traceDone = true; }
@@ -19468,6 +19786,11 @@ int main() {
         return;
       }
       if (typeof rePredPending === "function" && rePredPending()) { s.step = Math.max(s.step, rePredCp(ex)); renderAll(); announce("Checkpoint: lock a second prediction before the run continues."); return; }
+      if (typeof nsActive === "function" && nsActive()) {
+        if (nsPending()) { renderAll(); announce("Next-step prediction is on: name the box that will change on the next step, then step on."); return; }
+        if (s.step < ex.steps.length - 1) { s.step++; if (s.step === ex.steps.length - 1) s.traceDone = true; renderAll(); var dsNs = describeStep(); announce(dsNs); if (typeof speakTrace === "function") speakTrace(dsNs); }
+        return;
+      }
       s.step = ex.steps.length - 1; if (!wiActiveHere()) s.traceDone = true;
       renderAll();
       var dsAll = describeStep(); announce(dsAll); if (typeof speakTrace === "function") speakTrace(dsAll);
@@ -25481,12 +25804,20 @@ int main() {
       var p = 0;
       var TYPES = { "int": 1, "double": 1, "string": 1, "void": 1, "char": 1, "bool": 1, "auto": 1, "ifstream": 1, "ofstream": 1 };
       var classes = {};
+      /* Function templates: `template <typename T>` before a function
+         definition stores the function in `templates` (keyed by name,
+         with its type-parameter name on the node) instead of `funcs`;
+         the evaluator builds a concrete copy per type on first use.
+         One type parameter only — the shape the tracer teaches. */
+      var templates = {};
+      var templateNames = {};
+      var typeParams = null;
       function peek() { return toks[p]; }
       function next() { return toks[p++]; }
       function fail(tok, msg) { throw makeErr(tok.line, msg); }
       function isOp(v) { var t = toks[p]; return t.t === "op" && t.v === v; }
       function isId(v) { var t = toks[p]; return t.t === "id" && t.v === v; }
-      function isType() { var t = toks[p]; return t.t === "id" && !!TYPES[t.v]; }
+      function isType() { var t = toks[p]; return t.t === "id" && (!!TYPES[t.v] || !!(typeParams && typeParams[t.v])); }
       function isCompositeStart() { var t = toks[p]; return t.t === "id" && (t.v === "vector" || t.v === "map" || t.v === "set" || t.v === "unordered_map" || t.v === "unordered_set") && toks[p + 1] && toks[p + 1].t === "op" && toks[p + 1].v === "<"; }
       function isTypeStart() { var t = toks[p]; return isType() || isCompositeStart() || (t.t === "id" && !!MAKE_CLASS_NAMES[t.v]) || (t.t === "id" && t.v === "unsigned"); }
       function parseTypeName() {
@@ -25601,10 +25932,28 @@ int main() {
         while (peek().t !== "eof") {
           if (isId("using")) { while (peek().t !== "eof" && !isOp(";")) p++; if (isOp(";")) p++; continue; }
           if (isId("class") || isId("struct")) { parseClassDef(); continue; }
+          if (isId("template")) {
+            var tt0 = next();
+            expectOp("<");
+            if (isId("typename") || isId("class")) next();
+            else fail(peek(), "a template here is written template <typename T> — one type name in the brackets, then the function itself.");
+            var tpTok = expectId();
+            if (!isOp(">")) fail(peek(), "this machine's templates take exactly one type name, like template <typename T> — a list of type names is beyond it.");
+            expectOp(">");
+            var savedTP = typeParams;
+            typeParams = {}; typeParams[tpTok.v] = 1;
+            var tf2 = parseFunction();
+            typeParams = savedTP;
+            tf2.tparam = tpTok.v;
+            tf2.line = tt0.line;
+            templates[tf2.name] = tf2;
+            templateNames[tf2.name] = 1;
+            continue;
+          }
           var f = parseFunction();
           funcs[f.name] = f;
         }
-        return { funcs: funcs, classes: classes };
+        return { funcs: funcs, classes: classes, templates: templates };
       }
       function parseFunction() {
         var tt = peek();
@@ -25729,6 +26078,7 @@ int main() {
         var t = peek();
         if (isOp("{")) return parseBlock();
         if (isOp(";")) { next(); return { kind: "empty", line: t.line }; }
+        if (isId("static")) { next(); var sd = parseDeclCore(); sd.dstatic = true; expectOp(";"); return sd; }
         if (isId("const") || isTypeStart()) { var d = parseDeclCore(); expectOp(";"); return d; }
         if (t.t === "id") {
           if (t.v === "if") {
@@ -25903,6 +26253,29 @@ int main() {
             while (isOp(">>")) { next(); xtargets.push(parseUnary()); }
             node = { kind: "extract", name: node.name, targets: xtargets, line: t.line };
             continue;
+          }
+          if (isOp("<") && node.kind === "var" && templateNames[node.name]) {
+            /* An explicit template call, name<Type>(args): try to read
+               < Type > ( — on any mismatch, rewind and let the '<' be
+               an ordinary comparison instead. */
+            var saveTc = p;
+            var tcOk = false, tcType = null, tcArgs = null;
+            try {
+              next();
+              tcType = parseTypeName();
+              if (isOp(">")) {
+                next();
+                if (isOp("(")) {
+                  next();
+                  tcArgs = [];
+                  if (!isOp(")")) { for (;;) { tcArgs.push(parseExpr()); if (isOp(",")) { next(); continue; } break; } }
+                  expectOp(")");
+                  tcOk = true;
+                }
+              }
+            } catch (tcErr) { tcOk = false; }
+            if (tcOk) { node = { kind: "tcall", name: node.name, ttype: tcType, args: tcArgs, line: t.line }; continue; }
+            p = saveTc;
           }
           if (isOp("(")) {
             if (node.kind !== "var") fail(t, "only a function name can be called with '(...)'.");
@@ -26260,7 +26633,7 @@ int main() {
       var funcs = parsedAll.funcs;
       if (!funcs.main) return { ok: false, error: "There is no main() in this program. Every C++ program starts inside main — the skeleton has one; keep its shape and write inside its braces.", output: "" };
       var ctx = {
-        funcs: funcs, classes: parsedAll.classes || {}, out: "", steps: 0, depth: 0,
+        funcs: funcs, classes: parsedAll.classes || {}, templates: parsedAll.templates || {}, statics: {}, curFunc: null, out: "", steps: 0, depth: 0,
         rawInput: inputStr === null || inputStr === undefined ? "" : String(inputStr),
         inChar: 0, cinFail: false,
         fmtFixed: false, fmtPrec: 2,
@@ -26807,6 +27180,15 @@ int main() {
               if (!dm) fail(node.line, "stod found no number at the start of \"" + cvv.v + "\" — the text has to begin with digits (a sign may come first) before it can be converted.");
               return { t: "double", v: parseFloat(dm[0]) };
             }
+            if (!ctx.funcs[node.name] && ctx.templates[node.name]) {
+              /* A plain call to a template: the type is deduced from
+                 the argument values, then the matching instantiation
+                 runs. Arguments are plain values here — this machine's
+                 templates take their parameters by value. */
+              var tvals = [];
+              for (var tvi = 0; tvi < node.args.length; tvi++) tvals.push(evalExpr(env, node.args[tvi]));
+              return callFunc(instantiateTemplate(node.name, null, tvals, node.line), tvals, node.line);
+            }
             var callee = ctx.funcs[node.name];
             var args = [];
             for (var ai = 0; ai < node.args.length; ai++) {
@@ -26829,6 +27211,15 @@ int main() {
               } else args.push(evalExpr(env, an));
             }
             return callFunc(node.name, args, node.line);
+          }
+          case "tcall": {
+            /* name<Type>(args): the named type rules — the arguments
+               are converted to the parameter types of that one
+               instantiation when they are bound, exactly as a plain
+               function's arguments are converted to its parameters. */
+            var evals = [];
+            for (var evi = 0; evi < node.args.length; evi++) evals.push(evalExpr(env, node.args[evi]));
+            return callFunc(instantiateTemplate(node.name, node.ttype, evals, node.line), evals, node.line);
           }
           case "method": {
             if (node.obj.kind === "var" && node.obj.name === "cin" && node.name === "ignore") {
@@ -27051,6 +27442,7 @@ int main() {
             return;
           }
           case "decl": {
+            if (node.dstatic) { execStaticDecl(env, node); return; }
             if (node.vtype.indexOf("<") >= 0 || ctx.classes[node.vtype] || node.vtype === "ifstream" || node.vtype === "ofstream") { handleSpecialDecl(env, node); return; }
             var scope = env[env.length - 1];
             node.decls.forEach(function (d) {
@@ -27497,6 +27889,67 @@ int main() {
           }
         });
       }
+      /* ---------- Templates: instantiation ----------
+         A template is a recipe, not a function: nothing runs until a
+         call fixes the type. Deduction reads the type off the argument
+         values handed to parameters declared with the type name; an
+         explicit name<Type>(...) skips deduction. The instantiation is
+         a deep copy of the recipe with the type name replaced, cached
+         in ctx.funcs under the mangled name "name<Type>" — so each
+         instantiation is its own function, with its own statics. */
+      function substType(node, tp, T) {
+        if (Array.isArray(node)) { node.forEach(function (n) { substType(n, tp, T); }); return; }
+        if (!node || typeof node !== "object") return;
+        Object.keys(node).forEach(function (k) {
+          if ((k === "type" || k === "vtype" || k === "ret") && node[k] === tp) node[k] = T;
+          else substType(node[k], tp, T);
+        });
+      }
+      function instantiateTemplate(name, explicitType, argVals, line) {
+        var tmpl = ctx.templates[name];
+        if (!tmpl) fail(line, "the machine does not know a template named '" + name + "'.");
+        var tp = tmpl.tparam;
+        var T = explicitType || null;
+        if (!T) {
+          for (var i = 0; i < tmpl.params.length; i++) {
+            if (tmpl.params[i].type !== tp) continue;
+            var av = argVals[i];
+            if (!av || !av.t) continue;
+            if (T && T !== av.t) fail(line, "the machine could not settle on one type for " + tp + ": the arguments hand it a " + T + " and a " + av.t + ", and deduction takes the type from all the arguments together — they have to agree. Name the type yourself, like " + name + "<int>(...), if you want the arguments converted instead.");
+            T = av.t;
+          }
+          if (!T) fail(line, "the machine could not work out the type of '" + name + "' from these arguments — name it, like " + name + "<int>(...).");
+        }
+        var mangled = name + "<" + T + ">";
+        if (!ctx.funcs[mangled]) {
+          var clone = JSON.parse(JSON.stringify(tmpl));
+          substType(clone, tp, T);
+          clone.name = mangled;
+          delete clone.tparam;
+          ctx.funcs[mangled] = clone;
+        }
+        return mangled;
+      }
+      /* ---------- Static local boxes ----------
+         A static box is created and initialised the first time its
+         declaration line runs, and the SAME box is bound again on
+         every later pass: it belongs to the function (or to one
+         template instantiation), not to a single call. The cell lives
+         in ctx.statics under function@line:name and is shared by
+         reference, so writes through the local name persist. */
+      function execStaticDecl(env, node) {
+        node.decls.forEach(function (d) {
+          if (d.size !== null || d.sizeExpr || d.initList || d.ref || d.ptr || (d.initArgs && d.initArgs.length)) fail(node.line, "in this machine a static box is a plain value box — one " + node.vtype + " the function keeps between calls, like: static int calls = 0;");
+          var key = (ctx.curFunc || "main") + "@" + node.line + ":" + d.name;
+          var cell = ctx.statics[key];
+          if (!cell) {
+            cell = { type: node.vtype, isArr: false, val: makeDefault(node.vtype), uninit: !d.init, isStatic: true };
+            if (d.init) { cell.val = makeConv(evalExpr(env, d.init), node.vtype, node.line, d.name); cell.uninit = false; }
+            ctx.statics[key] = cell;
+          }
+          env[env.length - 1][d.name] = cell;
+        });
+      }
       function callFunc(name, args, line) {
         var f = ctx.funcs[name];
         if (!f) fail(line, "the machine does not know a function named '" + name + "'. If it is one of yours, define it above main, like: int " + name + "() { ... } — and check the spelling at the call matches the definition.");
@@ -27505,11 +27958,13 @@ int main() {
         var env = [{}];
         f.params.forEach(function (pr, i) { bindParam(env[0], pr, args[i], line, name); });
         var retVal = null;
+        var prevFunc = ctx.curFunc;
+        ctx.curFunc = name;
         try { execBlock(env, f.body); }
         catch (e) {
           if (e && e.makeReturn) retVal = e.value;
           else throw e;
-        } finally { ctx.depth--; }
+        } finally { ctx.depth--; ctx.curFunc = prevFunc; }
         if (f.ret === "void") return { t: "void", v: null };
         if (retVal === null) return makeDefault(f.ret);
         if (retVal.t === "collRef" || retVal.t === "objRef") return retVal;
@@ -28767,6 +29222,7 @@ int main() {
         lines.push("Verdict: " + (s.correct ? "correct" : "parted"));
         if (s.reLocked) lines.push("Re-prediction (mid-trace, step " + (s.reAtStep + 1) + "): " + ex.options[s.reSel] + " — " + (s.reCorrect ? "held to the end" : "also parted"));
         if (s.bpLocked) lines.push("Breakpoint (line " + s.bpLine + ", step " + (s.bpAtStep + 1) + "): " + s.bpRight + " of " + s.bpTotal + " box values predicted right");
+        if (s.nsTotal > 0) lines.push("Next-step prediction: " + s.nsRight + " of " + s.nsTotal + " steps called right");
         if (s.followLocked) {
           var fuJ = (!s.correct && ex.diagnoses && ex.diagnoses[s.selected]) ? followFor(ex, ex.diagnoses[s.selected].text.replace(/<[^>]+>/g, "")) : null;
           lines.push("Follow-up: " + (s.followCorrect ? "Repair held" : "Still active" + (fuJ ? " — " + fuJ.fam.label : "")));
@@ -28926,7 +29382,7 @@ int main() {
        marker is strictly additive: older saves and files without it
        still validate, load, and merge exactly as before. */
     var TF_PROGRESS_SCHEMA = "tracefirst-progress/1";
-    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "addrPref", "asmPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
+    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "addrPref", "asmPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "classCode", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
     function tfIsPlainObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
     function tfCloneJson(x) { return JSON.parse(JSON.stringify(x)); }
     function tfValidateProgressFile(d) {
@@ -28952,6 +29408,7 @@ int main() {
       if (d.focusPref !== undefined && typeof d.focusPref !== "boolean") return false;
       if (d.addrPref !== undefined && typeof d.addrPref !== "boolean") return false;
       if (d.asmPref !== undefined && typeof d.asmPref !== "boolean") return false;
+      if (d.classCode !== undefined && typeof d.classCode !== "string") return false;
       if (d.quiz !== undefined && d.quiz !== null && !tfIsPlainObj(d.quiz)) return false;
       if (d.primerRead !== undefined && typeof d.primerRead !== "boolean") return false;
       if (d.boltTourSeen !== undefined && typeof d.boltTourSeen !== "boolean") return false;
@@ -33805,6 +34262,19 @@ var PINV_ROUNDS = [
        code is never double-counted in the imported counts. Codes are
        decoded on the device and never leave it. */
     var classRoster = [];
+    /* Class code (2026-12-07): the first accounts slice, server-free.
+       A student enters the instructor's class code once; it is kept on
+       this device only and tags their record: it rides inside their
+       exported progress file and inside every TFP1: progress code they
+       make, so the instructor's roster — built from those codes, on
+       the instructor's device — can show which class each student's
+       record belongs to. No email, no account, no server: the code is
+       a label the student carries, exactly like the TFP1 code itself. */
+    var classCode = "";
+    function tfClassCodeClean(v) {
+      if (typeof v !== "string") return "";
+      return v.trim().toUpperCase().replace(/[^A-Z0-9 _-]/g, "").replace(/\s+/g, " ").slice(0, 24);
+    }
     /* Instructor step notes: [{ e: 0-based exercise index, s: 0-based
        step index, t: note text }]. Additive field `stepNotes` in
        tracefirst-progress-v1; absent in older saves. On-device only —
@@ -33845,8 +34315,17 @@ var PINV_ROUNDS = [
       });
       return out;
     }
+    function tfNsPicksClean(src) {
+      var out = {};
+      if (!src || typeof src !== "object" || Array.isArray(src)) return out;
+      Object.keys(src).slice(0, 400).forEach(function (k) {
+        if (!/^\d+$/.test(k)) return;
+        if (typeof src[k] === "string") out[k] = src[k].slice(0, 60);
+      });
+      return out;
+    }
     function tfCollect() {
-      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), addrPref: (typeof addrPref !== "undefined" && !!addrPref), asmPref: (typeof asmPref !== "undefined" && !!asmPref), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], diag: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
+      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), addrPref: (typeof addrPref !== "undefined" && !!addrPref), asmPref: (typeof asmPref !== "undefined" && !!asmPref), classCode: (typeof classCode === "string" ? classCode : ""), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], diag: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
         lastTracer: (typeof tfLastTracer === "number" ? tfLastTracer : -1),
         testOut: (typeof testOut !== "undefined" && testOut)
           ? { passed: !!testOut.passed, score: (typeof testOut.score === "number" ? testOut.score : 0), via: (Array.isArray(testOut.via) ? testOut.via.slice() : [false, false, false]) }
@@ -33878,6 +34357,10 @@ var PINV_ROUNDS = [
           bpRight: (typeof s.bpRight === "number" ? s.bpRight : -1),
           bpTotal: (typeof s.bpTotal === "number" ? s.bpTotal : 0),
           bpAtStep: (typeof s.bpAtStep === "number" ? s.bpAtStep : -1),
+          nsOn: !!s.nsOn,
+          nsPicks: tfNsPicksClean(s.nsPicks),
+          nsRight: (typeof s.nsRight === "number" ? s.nsRight : 0),
+          nsTotal: (typeof s.nsTotal === "number" ? s.nsTotal : 0),
           watchExpr: (typeof s.watchExpr === "string" ? s.watchExpr.slice(0, 80) : ""),
           lockSecs: (typeof s.lockSecs === "number" && s.lockSecs > 0 ? Math.round(s.lockSecs) : -1),
           stage2: !!s.stage2,
@@ -34009,7 +34492,7 @@ var PINV_ROUNDS = [
       } catch (e) {}
       // Misconception catalogue imports (additive field; absent in older saves)
       try { if (typeof catalogueImports !== "undefined" && Array.isArray(catalogueImports)) data.catalogueImports = catalogueImports.map(function (r) { return { h: r.h, n: r.n, c: r.c }; }); } catch (e) {}
-      try { if (typeof classRoster !== "undefined" && Array.isArray(classRoster)) data.classRoster = classRoster.map(function (r) { return { name: r.name, h: r.h, n: r.n, c: r.c, sec: (typeof r.sec === "string") ? r.sec.slice(0, 40) : "", t: r.t }; }); } catch (e) {}
+      try { if (typeof classRoster !== "undefined" && Array.isArray(classRoster)) data.classRoster = classRoster.map(function (r) { return { name: r.name, h: r.h, n: r.n, c: r.c, sec: (typeof r.sec === "string") ? r.sec.slice(0, 40) : "", cc: (typeof r.cc === "string") ? r.cc.slice(0, 24) : "", t: r.t }; }); } catch (e) {}
       try { if (typeof exitTicket !== "undefined" && exitTicket) data.exitTicket = { ex: exitTicket.ex, entries: exitTicket.entries.map(function (r) { return { n: r.n, p: r.p, c: r.c, h: r.h }; }) }; } catch (e) {}
       try { if (typeof preClass !== "undefined" && preClass) data.preClass = { ex: preClass.ex, entries: preClass.entries.map(function (r) { return { n: r.n, p: r.p, c: r.c, h: r.h }; }) }; } catch (e) {}
       // Instructor step notes (additive field; absent in older saves)
@@ -34116,6 +34599,10 @@ var PINV_ROUNDS = [
           if (typeof sv.bpRight === "number") s.bpRight = sv.bpRight;
           if (typeof sv.bpTotal === "number") s.bpTotal = sv.bpTotal;
           if (typeof sv.bpAtStep === "number") s.bpAtStep = sv.bpAtStep;
+          s.nsOn = !!sv.nsOn;
+          s.nsPicks = tfNsPicksClean(sv.nsPicks);
+          if (typeof sv.nsRight === "number") s.nsRight = sv.nsRight;
+          if (typeof sv.nsTotal === "number") s.nsTotal = sv.nsTotal;
           if (typeof sv.watchExpr === "string") s.watchExpr = sv.watchExpr.slice(0, 80);
           if (typeof sv.lockSecs === "number" && sv.lockSecs > 0) s.lockSecs = Math.round(sv.lockSecs);
           s.boxPred = tfBoxPredClean(sv.boxPred);
@@ -34335,6 +34822,7 @@ var PINV_ROUNDS = [
       if (typeof d.focusPref === "boolean" && typeof focusPref !== "undefined") focusPref = d.focusPref;
       if (typeof d.addrPref === "boolean" && typeof addrPref !== "undefined") addrPref = d.addrPref;
       if (typeof d.asmPref === "boolean" && typeof asmPref !== "undefined") asmPref = d.asmPref;
+      if (typeof d.classCode === "string" && typeof classCode !== "undefined") classCode = tfClassCodeClean(d.classCode);
       if (typeof applyComfort === "function") applyComfort();
       // Primer
       if (d.primerRead) { primerRead = true; primerOpened = true; }
@@ -34429,6 +34917,7 @@ var PINV_ROUNDS = [
             if (r.c && typeof r.c === "object" && !Array.isArray(r.c)) Object.keys(r.c).forEach(function (k) { if (typeof r.c[k] === "number" && r.c[k] > 0) c[k.slice(0, 120)] = Math.floor(r.c[k]); });
             return { name: r.name.slice(0, 60), h: r.h.slice(0, 40), n: (typeof r.n === "number" && r.n > 0) ? Math.floor(r.n) : r.t.length, c: c,
               sec: (typeof r.sec === "string") ? r.sec.slice(0, 40) : "",
+              cc: (typeof r.cc === "string") ? tfClassCodeClean(r.cc) : "",
               t: r.t.filter(function (e) { return Array.isArray(e) && typeof e[0] === "number"; }).map(function (e) { return [e[0], e[1] === 1 ? 1 : 0, typeof e[2] === "string" ? e[2].slice(0, 120) : ""]; }) };
           });
         }
@@ -34916,7 +35405,10 @@ var PINV_ROUNDS = [
       return out;
     }
     function tfpEncode() {
-      return "TFP1:" + tfpB64e(JSON.stringify({ v: 1, t: tfpTracerEntries(), c: tfpCounts() }));
+      var payload = { v: 1, t: tfpTracerEntries(), c: tfpCounts() };
+      var cc = (typeof classCode !== "undefined") ? tfClassCodeClean(classCode) : "";
+      if (cc) payload.cc = cc;
+      return "TFP1:" + tfpB64e(JSON.stringify(payload));
     }
     function tfpDecode(text) {
       var s = String(text == null ? "" : text).trim();
@@ -34946,7 +35438,7 @@ var PINV_ROUNDS = [
           cleanC[k] = [Math.max(0, Math.floor(v[0])), Math.max(0, Math.floor(v[1]))];
         }
       });
-      return { v: 1, t: cleanT, c: cleanC };
+      return { v: 1, t: cleanT, c: cleanC, cc: (typeof obj.cc === "string") ? tfClassCodeClean(obj.cc) : "" };
     }
     var TFP_MODE_LABELS = [["bolt", "Bolt's World"], ["gym", "Debugging Gym"], ["refactor", "Rewrite Practice"], ["translator", "Error Translator (fix-it rounds)"], ["challenges", "Challenges"], ["bridge", "Bridge"], ["order", "Order the Lines"], ["match", "Which line printed that?"], ["perr", "Predict the error"], ["make", "Make"]];
     function tfpRenderView(obj) {
@@ -34955,6 +35447,7 @@ var PINV_ROUNDS = [
       var entries = obj.t.slice().sort(function (a, b) { return a[0] - b[0]; });
       var html = "<h4>One student's progress snapshot</h4>";
       html += '<div class="tfp-counts"><span class="chip">Prediction Tracer: ' + entries.length + " of " + EXERCISES.length + " attempted</span>";
+      if (obj.cc) html += '<span class="chip">Class: ' + esc(obj.cc) + "</span>";
       TFP_MODE_LABELS.forEach(function (pair) {
         var v = obj.c[pair[0]];
         if (Array.isArray(v)) html += '<span class="chip">' + pair[1] + ": " + (v[0] || 0) + " of " + (v[1] || 0) + "</span>";
@@ -35017,6 +35510,41 @@ var PINV_ROUNDS = [
         if (st) st.textContent = "Snapshot shown below — it is separate from the class digest and changes nothing else.";
         announce("Student progress snapshot shown.");
       });
+    })();
+
+    /* ---------- Class code: join / leave (2026-12-07) ----------
+       The student-facing half of the class-code slice: one input in
+       the office-hours section. Joining stores the cleaned code as
+       this device's classCode (tfSave), leaving clears it. The status
+       line always names the class the record currently belongs to,
+       so the tag is never invisible to the student carrying it. */
+    (function wireClassCode() {
+      var input = $("cc-input"), joinBtn = $("cc-join-btn"), leaveBtn = $("cc-leave-btn"), st = $("cc-status");
+      if (!joinBtn) return;
+      var lastCc = null;
+      function paint() {
+        var cc = (typeof classCode !== "undefined") ? tfClassCodeClean(classCode) : "";
+        lastCc = cc;
+        if (leaveBtn) leaveBtn.hidden = !cc;
+        if (input && document.activeElement !== input) input.value = cc;
+        if (st) st.textContent = cc ? "Your record on this device is tagged to class " + cc + ". Your next progress code will carry the tag." : "No class code on this device yet — your record is untagged.";
+      }
+      joinBtn.addEventListener("click", function () {
+        var cc = tfClassCodeClean(input ? input.value : "");
+        if (!cc) { if (st) st.textContent = "That code has nothing usable in it — a class code is letters, numbers, spaces, dashes or underscores. Check what your instructor gave you and try again."; return; }
+        classCode = cc;
+        try { tfSave(); } catch (e) {}
+        paint();
+        announce("Joined class " + cc + ". Your record on this device now carries that tag.");
+      });
+      if (leaveBtn) leaveBtn.addEventListener("click", function () {
+        classCode = "";
+        try { tfSave(); } catch (e) {}
+        paint();
+        announce("Class code removed. Your record on this device is untagged again.");
+      });
+      paint();
+      setInterval(function () { try { if (tfClassCodeClean(classCode) !== lastCc) paint(); } catch (e) {} }, 1500);
     })();
 
     /* ---------- Instructor margin notes (2026-11-28) ----------
@@ -35574,7 +36102,25 @@ var PINV_ROUNDS = [
       "arguments used up as the loop reads them": "Reading a value does not consume it. argv and argc are fixed for the whole run: the loop can read slot 1 a hundred times and it still holds the same word, and argc never shrinks as slots are visited. What changes across the passes is the loop variable, climbing toward a bound that stands still.",
       "the comparison that checks the address instead of the letters": "Two raw argv slots compared with == would compare where the words sit, not what they say — the slots are pointers. Copying a word into a string box first changes the comparison completely: == between strings compares the letters, one by one. That copy is why real programs move argv words into strings before testing them.",
       "the branch mistaken for printing the tested value": "A variable in a test decides; it is not displayed by being tested. When the branch body prints a literal, the literal is what comes out — the tested variable's value stays in its box, and appears on the screen only if some cout line names it.",
-      "the else branch that was never written": "An if with no else does exactly one thing when its test fails: nothing. There is no built-in opposite message waiting to print — a program prints only what its lines say, so a missing else means a failed test leaves the screen exactly as it was."
+      "the else branch that was never written": "An if with no else does exactly one thing when its test fails: nothing. There is no built-in opposite message waiting to print — a program prints only what its lines say, so a missing else means a failed test leaves the screen exactly as it was.",
+      "deduction imagined to prefer double": "Deduction reads the type from the argument as it stands: a whole-number argument is an int, so the template is built with T = int. Nothing in deduction upgrades a type to double for safety — the recipe is specialised to the type the argument already has, and its arithmetic is that type's arithmetic.",
+      "integer division rounds to the nearest whole": "Integer division discards the fraction; it does not round. 7 / 2 is 3 because the .5 is dropped, not because 3.5 was rounded down — 9 / 2 is 4, not 5, for the same reason. The remainder is simply not kept anywhere.",
+      "the template hands the argument through untouched": "A template is a function recipe, not a pipe: once the type is fixed, the body runs exactly as written, operators and all. half's body divides, so the value that comes back is the quotient, not the argument wearing a new type.",
+      "the template beats the plain function at its own type": "When a call matches an ordinary function exactly — same types, no conversions — the ordinary function is chosen and the template is not instantiated at all. A template wins only the calls no ordinary function fits exactly; an exact plain match is the strongest claim a call can have.",
+      "every matching definition runs": "A call runs exactly one function. Overload resolution picks a single best match and the others never execute: their bodies contribute nothing, not even in sequence. Two definitions sharing a name is a choice the compiler makes per call, not a chain it runs.",
+      "a template and a plain function cannot share a name": "They can: a template and ordinary functions with the same name form one overload set, and each call picks among them by its arguments. Sharing a name is the normal way templates and hand-written special cases live side by side — no clash is reported, because no rule is broken.",
+      "one static box shared by every instantiation": "Each instantiation of a template is a separate function, generated independently, and its static boxes are its own. report<int>'s counter and report<double>'s counter are two boxes in two functions: neither call can see, share, or disturb the other's count.",
+      "the static is rebuilt on every call": "A static local is created and initialised on the first call only; on later calls the declaration line is passed over and the box keeps the value the previous call left. Rebuilding on every call is the behaviour of an ordinary local — static is precisely the exception to it.",
+      "the return hands back the count before the increment": "Statements run in the order written: in report, the increment line stands before the return line, so by the time the return is evaluated the counter has already risen. The first call hands back 1, not the 0 the box started with.",
+      "the named type is only a label": "Naming the type in a template call is an instruction, not a comment: larger<int> builds the int instantiation, and the arguments are converted to int as they are bound to its parameters. The values the function body sees are the converted ones — 2 and 1 — not the 2.9 and 1.5 the caller wrote.",
+      "conversion to int rounds to the nearest whole": "Converting a double to an int truncates: the fractional part is dropped whole, however large it is. 2.9 becomes 2 and 2.1 becomes 2; the value moves toward zero, never to the nearest whole number.",
+      "the parameters trade places on the way in": "Arguments bind to parameters in order: the first argument to the first parameter, the second to the second. Nothing in a call — template or otherwise — swaps, sorts, or reorders them; if the larger value is wanted first, the caller must write it first.",
+      "the longer word is the greater word": "String comparison runs letter by letter from the first letter, and the first pair of letters that differ decides it: 'f' comes after 'a', so \"fig\" is greater than \"apple\" before length is ever reached. Length matters only when one word is a prefix of the other.",
+      "the comparison hands back the letter that decided it": "A comparison produces a truth value, not a piece of the things compared. bigger's test decides which of its two whole boxes to return; the letter that settled the test stays inside the comparison and is never handed back.",
+      "words cannot be compared": "Strings come with their comparisons built in: < and > on two strings compare them letter by letter, in dictionary order. No loop and no library call is needed — the operator is defined for string exactly as it is for numbers, with letters in place of digits.",
+      "cout prints every value the same way": "cout chooses how to print from the type of the value it is handed: a number for an int, the character itself for a char. The same underlying code, 65, prints as 65 from an int box and as A from a char box — the box's type, not the value's history, decides.",
+      "a whole number in a char-sized range is a char": "A whole-number literal is an int, whatever its size: 65 is an int that happens to fit in a char, not a char. It becomes a char only when something converts it — a char parameter, a char box, or a cast. Deduction from the plain literal therefore builds the int version.",
+      "the chained calls run right to left": "A chain of << is worked left to right: each insertion finishes before the next begins, and function calls inside the chain are made in that same left-to-right order here. The first call's output reaches the screen first; the chain is a queue, not a stack."
     };
     function trapNoteFor(name) {
       try {
@@ -35796,7 +36342,7 @@ var PINV_ROUNDS = [
         if (classRoster.some(function (r) { return r.h === h; })) { dupes++; return; }
         var name = before || ("Student " + (classRoster.length + 1));
         var rc = rosterCountsFor(obj);
-        classRoster.push({ name: name.slice(0, 60), h: h, n: obj.t.length, c: rc.counts, sec: secLabel, t: obj.t.map(function (e) { return [e[0], e[1], e[5]]; }) });
+        classRoster.push({ name: name.slice(0, 60), h: h, n: obj.t.length, c: rc.counts, sec: secLabel, cc: (typeof obj.cc === "string") ? obj.cc : "", t: obj.t.map(function (e) { return [e[0], e[1], e[5]]; }) });
         added++;
       });
       return { added: added, invalid: invalid, dupes: dupes, found: matches.length };
@@ -35822,7 +36368,7 @@ var PINV_ROUNDS = [
     }
     function renderRoster(force) {
       var box = $("roster-list"); if (!box) return;
-      var sig = classRoster.map(function (r) { return r.h + ":" + (r.sec || ""); }).join("|");
+      var sig = classRoster.map(function (r) { return r.h + ":" + (r.sec || "") + ":" + (r.cc || ""); }).join("|");
       if (!force && sig === renderRoster._sig) return;
       renderRoster._sig = sig;
       if (!classRoster.length) {
@@ -35830,7 +36376,7 @@ var PINV_ROUNDS = [
       } else {
         box.innerHTML = classRoster.map(function (r, ri) {
           var corr = r.t.filter(function (e) { return e[1] === 1; }).length;
-          return '<div class="roster-row"><span><span class="roster-name">' + esc(r.name) + '</span> <span class="roster-meta">' + r.t.length + ' attempted · ' + corr + ' correct' + (r.sec ? ' · ' + esc(r.sec) : '') + '</span></span><button class="btn ghost small" type="button" data-roster-remove="' + ri + '">Remove</button></div>';
+          return '<div class="roster-row"><span><span class="roster-name">' + esc(r.name) + '</span> <span class="roster-meta">' + r.t.length + ' attempted · ' + corr + ' correct' + (r.sec ? ' · ' + esc(r.sec) : '') + (r.cc ? ' · Class ' + esc(r.cc) : '') + '</span></span><button class="btn ghost small" type="button" data-roster-remove="' + ri + '">Remove</button></div>';
         }).join("");
       }
       renderCatByStudent(true);
@@ -38044,6 +38590,144 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
         renderAll();
       });
     })();
+    /* ================= Next-step prediction (2026-12-07) =================
+       At every step of the trace, before the machine steps on, the
+       student names the one memory box that will change on the next
+       step — or says none will. Distinct from the checkpoint (one
+       fixed mid-trace moment, asking for the final output) and from
+       the breakpoint (one chosen line, asking for every box's value):
+       this runs at EVERY step and asks only which box moves, never
+       its value — it catches a model that reaches the right final
+       answer while misunderstanding the run's mechanics. A pick is
+       locked per target step in s.nsPicks (target step index -> box
+       name, "" for "no box changes") and scored the moment it is
+       made, against the authored steps: the changed set is the boxes
+       whose displayed contents differ between the two steps, with a
+       box appearing or vanishing counting as changing. A pick is
+       right when the named box is in the changed set, or when "none"
+       was named and the set is empty. Persisted additively in the
+       tracer record (nsOn, nsPicks, nsRight, nsTotal); older saves
+       load with it off and empty. While it is on, Run-all advances
+       one step at a time and the step gate refuses to move past an
+       unpicked transition. What-if mode is exempt, like the
+       breakpoint and the watch. */
+    function nsBoxSig(b) {
+      if (!b) return "\u0001";
+      if (b.fields) return "f:" + JSON.stringify(b.fields);
+      if (b.elems) return "e:" + JSON.stringify(b.elems) + "|" + (b.marks ? JSON.stringify(b.marks) : "");
+      if (b.grid) return "g:" + JSON.stringify(b.grid) + "|" + (b.gridMark ? JSON.stringify(b.gridMark) : "");
+      return "v:" + String(b.value == null ? "" : b.value);
+    }
+    function nsBoxMap(step) {
+      var m = {};
+      memBoxesOf(step).forEach(function (b) { m[b.name] = nsBoxSig(b); });
+      return m;
+    }
+    function nsChangedBoxes(ex, fromIdx, toIdx) {
+      var a = nsBoxMap(ex.steps[fromIdx]), b = nsBoxMap(ex.steps[toIdx]);
+      var out = [];
+      Object.keys(b).forEach(function (k) { if (a[k] !== b[k]) out.push(k); });
+      Object.keys(a).forEach(function (k) { if (!(k in b)) out.push(k); });
+      return out;
+    }
+    function nsActive() {
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      return !!(ex && s && s.locked && s.nsOn && !(typeof wiActiveHere === "function" && wiActiveHere()));
+    }
+    function nsPending() {
+      if (!nsActive()) return false;
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      if (s.traceDone || s.step < 0 || s.step >= ex.steps.length - 1) return false;
+      return !(s.nsPicks && s.nsPicks[String(s.step + 1)] != null);
+    }
+    function nsGate() {
+      if (!nsPending()) return true;
+      renderNs();
+      announce("Next-step prediction: name the box that will change on the next step, then step on.");
+      return false;
+    }
+    function nsLockPick(name) {
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      if (!nsPending()) return;
+      var target = s.step + 1;
+      if (!s.nsPicks) s.nsPicks = {};
+      s.nsPicks[String(target)] = name;
+      var changed = nsChangedBoxes(ex, s.step, target);
+      var right = name === "" ? changed.length === 0 : changed.indexOf(name) >= 0;
+      s.nsTotal = (s.nsTotal || 0) + 1;
+      if (right) s.nsRight = (s.nsRight || 0) + 1;
+      try { tfSave(); } catch (e) {}
+      renderAll();
+      announce(right
+        ? "Right: " + (name === "" ? "no box changes" : name + " is among the boxes that change") + " on the next step. Step on to see it."
+        : "Not this time: on the next step the change lands in " + (changed.length ? changed.join(", ") : "no box at all") + ". Step on to see it.");
+    }
+    var nsSig = "";
+    function renderNs() {
+      var panel = $("ns-panel"); if (!panel) return;
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      var show = !!(s && s.locked && !(typeof wiActiveHere === "function" && wiActiveHere()));
+      if (!show) { panel.hidden = true; nsSig = ""; return; }
+      panel.hidden = false;
+      var target = s.step + 1;
+      var pick = (s.nsPicks && s.step >= 0 && target < ex.steps.length) ? s.nsPicks[String(target)] : null;
+      var sig = state.current + "|" + s.step + "|" + (s.nsOn ? 1 : 0) + "|" + (pick == null ? "-" : pick) + "|" + (s.nsRight || 0) + "/" + (s.nsTotal || 0) + "|" + (s.traceDone ? 1 : 0);
+      if (sig === nsSig) return;
+      nsSig = sig;
+      var toggle = $("ns-toggle-btn"), status = $("ns-status"), grid = $("ns-grid"), done = $("ns-done");
+      if (toggle) toggle.textContent = s.nsOn ? "Turn off next-step prediction" : "Turn on next-step prediction";
+      if (!s.nsOn) {
+        if (status) status.textContent = (s.nsTotal > 0) ? "Off for now — your score on this exercise stands at " + s.nsRight + " of " + s.nsTotal + " steps called right." : "";
+        if (grid) grid.innerHTML = "";
+        if (done) done.hidden = true;
+        return;
+      }
+      if (s.step < 0) {
+        if (status) status.textContent = "On. Step once to reach the first boxes — from then on, before each step, name the box that will change.";
+        if (grid) grid.innerHTML = "";
+        if (done) done.hidden = true;
+        return;
+      }
+      if (s.traceDone || target >= ex.steps.length) {
+        if (status) status.textContent = "";
+        if (grid) grid.innerHTML = "";
+        if (done) { done.hidden = false; done.innerHTML = "Trace finished. Next-step score: <b>" + (s.nsRight || 0) + " of " + (s.nsTotal || 0) + "</b> steps called right."; }
+        return;
+      }
+      if (done) done.hidden = true;
+      if (pick != null) {
+        var changed = nsChangedBoxes(ex, s.step, target);
+        var right = pick === "" ? changed.length === 0 : changed.indexOf(pick) >= 0;
+        if (status) status.innerHTML = "For step " + (target + 1) + " you named <b>" + (pick === "" ? "no box" : esc(pick)) + "</b> — " + (right
+          ? "<b>right</b>: " + (changed.length ? "the change lands in " + changed.map(function (c) { return esc(c); }).join(", ") : "nothing changes") + "."
+          : "the change lands in " + (changed.length ? changed.map(function (c) { return esc(c); }).join(", ") : "no box at all") + ".") + " Step on when ready. Score so far: <b>" + (s.nsRight || 0) + " of " + (s.nsTotal || 0) + "</b>.";
+        if (grid) grid.innerHTML = "";
+        return;
+      }
+      var names = [], seen = {};
+      memBoxesOf(ex.steps[s.step]).concat(memBoxesOf(ex.steps[target])).forEach(function (b) { if (!seen[b.name]) { seen[b.name] = 1; names.push(b.name); } });
+      if (status) status.innerHTML = "Step " + (target + 1) + " is next. <b>Which box changes on that step?</b> Name one — or say none. The trace waits for your call.";
+      if (grid) grid.innerHTML = names.map(function (n) { return '<button class="btn ghost small" type="button" data-ns-pick="' + esc(n) + '">' + esc(n) + "</button>"; }).join("") + '<button class="btn ghost small" type="button" data-ns-pick="">No box changes</button>';
+    }
+    (function wireNs() {
+      var toggle = $("ns-toggle-btn"), grid = $("ns-grid");
+      if (toggle) toggle.addEventListener("click", function () {
+        var s = state.ex[state.current];
+        if (!s) return;
+        s.nsOn = !s.nsOn;
+        if (!s.nsPicks) s.nsPicks = {};
+        nsSig = "";
+        try { tfSave(); } catch (e) {}
+        renderAll();
+        announce(s.nsOn ? "Next-step prediction on: before each step, name the box that will change." : "Next-step prediction off.");
+      });
+      if (grid) grid.addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-ns-pick]") : null;
+        if (!b) return;
+        nsLockPick(b.getAttribute("data-ns-pick") || "");
+      });
+    })();
+
     /* ================= Watch expressions (2026-12-05) =================
        The debugger's watch window, as a prediction check. The student
        types an expression built from the program's boxes; it is parsed
