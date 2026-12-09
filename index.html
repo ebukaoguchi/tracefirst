@@ -2832,6 +2832,15 @@ for (int i = 0; i < 3; i++) {
           <p class="traps-rule">A trap counts as repaired when you pass its Check the repair follow-up, or get a later exercise with the same trap right.</p>
           <div id="mytraps-body"></div>
         </div>
+        <div class="traps-block" id="myweek-block">
+          <h4 style="font-size:1rem;">Your week in TraceFirst</h4>
+          <p class="traps-rule">Your own week at a glance, from this device's record only: how this week's predictions compare with last week's, which traps you repaired this week, the weakest trap still standing, and the one exercise to try next. Weeks run Monday to Sunday; the summary fills in as you work across two weeks.</p>
+          <div id="myweek-body"></div>
+        </div>
+        <div class="traps-block" id="mychallenge-block" hidden>
+          <h4 style="font-size:1rem;">This week's class challenge</h4>
+          <div id="mychallenge-body"></div>
+        </div>
         <div class="potd-box" id="potd-box" aria-labelledby="potd-h">
           <h4 id="potd-h" style="font-size:1rem;">Problem of the Day</h4>
           <div id="potd-body"></div>
@@ -3085,6 +3094,38 @@ for (int i = 0; i < 3; i++) {
           <span class="journal-status" id="pre-collect-status" role="status"></span>
         </div>
         <div id="pre-split" style="margin-top:14px;" aria-live="polite"></div>
+      </section>
+<section class="card" id="wkchallenge-section" style="margin-top:18px;" aria-labelledby="wkchallenge-h">
+        <h3 id="wkchallenge-h">Weekly class challenge — one exercise for the whole class, all week</h3>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">The week-long sibling of the exit ticket and the pre-class check: designate <strong>one</strong> tracer exercise as this week's challenge, give it a week label, and share its code or link (it is an assignment code, flagged as a weekly challenge). Students open it during the week, work that one exercise and lock one prediction — the normal Stage 1 flow — then hand back their progress code (TFP1:, from <strong>Office-hours progress code</strong> above). Paste the returned codes here, or pull them from the class roster, and this panel builds the split to reveal in the next lecture: how many were correct, and how many chose each wrong answer. Students who entered your <strong>class code</strong> on their device carry their class inside their progress code, and the split groups them by class when the tag is present. <strong>There is no live server:</strong> the split is built only from codes and roster entries collected on this device, exactly like the exit ticket, the heatmap and the roster — nothing is uploaded, and nothing appears here until codes are collected here. The summary also appears at the top of the instructor digest below, after the exit-ticket and pre-class summaries when those exist. On a student's own device, opening a challenge flags it in their Review panel, so the week's exercise is one tap away until they lock it.</p>
+        <h4 style="margin-top:16px;font-size:.95rem;">Designate this week's challenge</h4>
+        <div style="display:grid;gap:10px;margin-top:8px;">
+          <label style="font-weight:600;font-size:.92rem;">Week label<br><input type="text" id="wk-label" placeholder="e.g. Week of Dec 14" maxlength="40" style="width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--ink);margin-top:4px;"></label>
+          <label style="font-weight:600;font-size:.92rem;">Exercise<br><select id="wk-ex-select" class="digest-textarea" style="min-height:0;padding:10px 12px;font-family:'IBM Plex Mono',monospace;font-size:.95rem;margin-top:4px;" aria-label="Weekly challenge exercise"></select></label>
+        </div>
+        <div class="journal-actions">
+          <button class="btn" type="button" id="wk-make-btn">Designate &amp; make its code</button>
+          <span class="journal-status" id="wk-make-status" role="status"></span>
+        </div>
+        <div id="wk-created" hidden style="margin-top:12px;">
+          <label style="font-weight:600;font-size:.92rem;" for="wk-code-out">Weekly-challenge code — post this, or send the link</label>
+          <textarea class="digest-textarea" id="wk-code-out" rows="3" readonly style="margin-top:6px;"></textarea>
+          <div class="journal-actions">
+            <button class="btn ghost small" type="button" id="wk-copy-code-btn">Copy code</button>
+            <button class="btn ghost small" type="button" id="wk-copy-link-btn">Copy challenge link</button>
+            <span class="journal-status" id="wk-copy-status" role="status"></span>
+          </div>
+        </div>
+        <h4 style="margin-top:18px;font-size:.95rem;">Collect results on this device</h4>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Paste students' returned progress codes — one per line, the student's name first if you have it (Ada — TFP1:…) — or add every roster student who has attempted the challenge exercise.</p>
+        <textarea class="digest-textarea" id="wk-paste" rows="4" placeholder="Ada — TFP1:…" aria-label="Paste students' returned TFP1 progress codes" style="margin-top:6px;"></textarea>
+        <div class="journal-actions">
+          <button class="btn" type="button" id="wk-collect-btn">Add these results</button>
+          <button class="btn ghost" type="button" id="wk-roster-btn">Add roster students</button>
+          <button class="btn ghost" type="button" id="wk-clear-btn">Clear collected results</button>
+          <span class="journal-status" id="wk-collect-status" role="status"></span>
+        </div>
+        <div id="wk-split" style="margin-top:14px;" aria-live="polite"></div>
       </section>
 <section class="card" id="quiz-section" style="margin-top:18px;" aria-labelledby="quiz-h">
         <h3 id="quiz-h">Prediction quiz — five locks, then the verdicts</h3>
@@ -15954,6 +15995,282 @@ int main() {
           correct: 0,
           explain: "The int call prints the number <b>66</b>, exactly as before. The char call converts 66 into a char box — and the character with code 66 is the letter <b>B</b>: <b>66B</b>."
         }
+      },
+      {
+        concept: "Namespaces",
+        topic: "Scope",
+        title: "The Name with Its Surname",
+        goal: "Every name in the standard library lives inside the <b>std</b> namespace. A program can use the full name — <b>std::cout</b> — and never write a using line at all: the prefix is the name's address, and it resolves on its own.",
+        stories: {
+          health: "A clinic program keeps a patient's score of 42 in a box and prints it, naming every library name in full — std::cout, std::endl — with no using line anywhere.",
+          psych: "A lab program keeps a participant's score of 42 in a box and prints it, naming every library name in full — std::cout, std::endl — with no using line anywhere.",
+          business: "A till program keeps a sale score of 42 in a box and prints it, naming every library name in full — std::cout, std::endl — with no using line anywhere.",
+          arts: "A box-office program keeps a score of 42 in a box and prints it, naming every library name in full — std::cout, std::endl — with no using line anywhere."
+        },
+        code: [
+          "#include <iostream>",
+          "",
+          "int main() {",
+          "    int score = 42;",
+          "    std::cout << score << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["42", "Nothing — the program does not compile without using namespace std", "std::42", "score"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer treats the using line as the thing that brings cout into existence. It is not: <b>cout</b> lives in the <b>std</b> namespace from the moment iostream is included, and <b>std::cout</b> names it in full, address and all. The using line is only a shortcut that lets a program drop the prefix — a program that keeps the prefix needs no shortcut. Named misconception: <b>the using line is what makes cout exist</b>." },
+          "2": { step: 1, text: "That answer prints the qualifier along with the value. <b>std::</b> is part of the name in the code, not part of the data: it tells the compiler which cout is meant, and is consumed in the naming. What reaches the screen is the value the name was used to print — the number in the box. Named misconception: <b>the prefix prints with the value</b>." },
+          "3": { step: 1, text: "That answer prints the variable's name. cout is handed the <b>contents</b> of the box named score, never its name: printing reads the value out of the box — 42 — and the word score stays in the code where it belongs. Named misconception: <b>cout prints the name it is handed</b>." }
+        },
+        steps: [
+          { line: 3, vars: { score: ["int", "42"] }, out: "", note: "A box named <b>score</b> is created in main and filled with <b>42</b>. Note what is not in this program: there is no <b>using namespace std;</b> line anywhere." },
+          { line: 4, vars: { score: ["int", "42"] }, out: "42", note: "<b>The parting step.</b> The print names its tool in full: <b>std::cout</b> — the cout that lives in the <b>std</b> namespace, addressed directly. The prefix resolves the name on the spot, so the print runs and <b>42</b> lands on the screen, followed by std::endl's newline." },
+          { line: 5, vars: { score: ["int", "42"] }, out: "42", note: "The program ends. The using line was never a requirement — it is a convenience for programs that would rather not write the surname." }
+        ],
+        modify: {
+          prompt: "The marked line stores 17 instead of 42. Everything else — including the full std:: names — is untouched. What prints now?",
+          code: "#include <iostream>\n\nint main() {\n    int score = <mark>17</mark>;\n    std::cout << score << std::endl;\n    return 0;\n}",
+          options: ["17", "Nothing — it does not compile without a using line", "std::17", "score"],
+          correct: 0,
+          explain: "The full names resolve exactly as before: std::cout prints the box's new contents, <b>17</b>. The prefix was never in the way — it was the address that made the print possible."
+        }
+      },
+      {
+        concept: "Namespaces",
+        topic: "Scope",
+        title: "Behind the Namespace Fence",
+        goal: "A name declared inside a <b>namespace</b> lives inside it. From outside, the plain name does not reach it: the box's full name is <b>lab::reading</b>, and a program that asks for plain <b>reading</b> has asked for a name that, where it stands, does not exist.",
+        stories: {
+          health: "A clinic program files a sensor reading of 7 inside a namespace called lab, then main tries to print it by its short name, reading.",
+          psych: "A lab program files a sensor reading of 7 inside a namespace called lab, then main tries to print it by its short name, reading.",
+          business: "A stock program files a count of 7 inside a namespace called lab, then main tries to print it by its short name, reading.",
+          arts: "A gallery program files a count of 7 inside a namespace called lab, then main tries to print it by its short name, reading."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "namespace lab {",
+          "    int reading = 7;",
+          "}",
+          "",
+          "int main() {",
+          "    cout << reading << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "Will this program compile? If it does, what does it print?",
+        options: ["It does not compile — reading is inside the lab namespace", "7", "0", "Nothing prints, but the program runs"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer treats the namespace braces as decoration — a filing label the compiler reads and then ignores. They are a boundary: <b>reading</b> was declared inside <b>lab</b>, so its full name is <b>lab::reading</b>, and inside main the short name <b>reading</b> names nothing at all. A name that does not resolve refuses the whole program. Named misconception: <b>a namespace is only a comment</b>." },
+          "2": { step: 1, text: "That answer gives the missing name a default value. C++ has no such mercy: a name that cannot be found is not quietly created and filled with 0 — the compiler stops and reports it. Boxes exist only where a declaration made them, and no declaration of a plain <b>reading</b> exists in main. Named misconception: <b>an unseen name starts at zero</b>." },
+          "3": { step: 1, text: "That answer lets the program run and merely skips the offending print. A name the compiler cannot resolve is a <b>compile</b> error, and compile errors happen before there is a program to run: nothing executes — not the lines before the error, not a partial run with one print missing. Named misconception: <b>the bad line is skipped at run time</b>." }
+        },
+        steps: [
+          { line: 4, vars: { "reading (in lab)": ["int", "7"] }, out: "", note: "The compiler reads the whole program before anything runs. Inside the <b>lab</b> namespace a box is declared: its short name is reading, its full name is <b>lab::reading</b>, and it holds <b>7</b>." },
+          { line: 8, vars: { "reading (in lab)": ["int", "7"] }, out: "", note: "<b>The parting step.</b> main asks for plain <b>reading</b>. Where main stands, that name resolves to nothing: the only reading in the program is <b>lab::reading</b>, behind the namespace's fence, and main never used its full name. The compiler rejects the whole program here." },
+          { line: 9, vars: { "reading (in lab)": ["int", "7"] }, out: "", note: "The program ends — on paper. Final answer: <b>it does not compile, and nothing prints</b>. The box existed; the name main used for it did not." }
+        ],
+        modify: {
+          prompt: "The marked line now asks for the box by its full name. Will it compile now, and if so, what prints?",
+          code: "#include <iostream>\nusing namespace std;\n\nnamespace lab {\n    int reading = 7;\n}\n\nint main() {\n<mark>    cout << lab::reading << endl;</mark>\n    return 0;\n}",
+          options: ["7", "It still does not compile", "0", "lab::7"],
+          correct: 0,
+          explain: "With the full name <b>lab::reading</b>, the name resolves: the compiler finds the box inside lab, and the program compiles and prints its contents, <b>7</b>. The fence was never locked — it just had to be named."
+        }
+      },
+      {
+        concept: "Namespaces",
+        topic: "Scope",
+        title: "Two Boxes, One Name",
+        goal: "The same short name can head <b>two different boxes</b> in two different scopes. The qualifier is the address that says which one a line means: <b>lab::total</b> is the box inside lab, and plain <b>total</b>, written outside it, is the global box.",
+        stories: {
+          health: "A clinic program keeps a ward total of 5 at global scope and a lab total of 9 inside a namespace called lab, then prints both on one line.",
+          psych: "A study program keeps a cohort total of 5 at global scope and a lab total of 9 inside a namespace called lab, then prints both on one line.",
+          business: "A shop program keeps a chain total of 5 at global scope and a store total of 9 inside a namespace called lab, then prints both on one line.",
+          arts: "A venue program keeps a house total of 5 at global scope and a stage total of 9 inside a namespace called lab, then prints both on one line."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int total = 5;",
+          "",
+          "namespace lab {",
+          "    int total = 9;",
+          "}",
+          "",
+          "int main() {",
+          "    cout << lab::total << \" \" << total << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["9 5", "5 9", "9 9", "5 5"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer swaps the two boxes. Read the qualifier as an address read <b>forwards</b>: <b>lab::total</b> walks into lab and takes its total — 9 — and the plain <b>total</b> that follows, written outside any namespace, is the global — 5. The print order is the code order: the lab box first. Named misconception: <b>the qualifier points the other way</b>." },
+          "2": { step: 2, text: "That answer lets the lab box win both slots, as if declaring total inside lab had replaced the global everywhere. It replaced nothing: the two declarations made <b>two boxes</b> that share a short name, and each print names the box it means — lab::total for one, the plain global total for the other. Named misconception: <b>one name, one variable</b>." },
+          "3": { step: 2, text: "That answer can reach only the global, as if the box inside lab were sealed away from every caller. A namespace is not a vault: any code that uses the full name <b>lab::total</b> reaches the box, and the first print does exactly that — it takes the 9. Named misconception: <b>the namespace box is unreachable</b>." }
+        },
+        steps: [
+          { line: 3, vars: { "total (global)": ["int", "5"] }, out: "", note: "First declaration: a global box named <b>total</b>, holding <b>5</b>. It belongs to no namespace — its full name is just total." },
+          { line: 6, vars: { "total (global)": ["int", "5"], "total (in lab)": ["int", "9"] }, out: "", note: "Second declaration, inside <b>lab</b>: a <b>separate</b> box, also short-named total, holding <b>9</b>. Two boxes, one short name — the scope is what tells them apart." },
+          { line: 10, vars: { "total (global)": ["int", "5"], "total (in lab)": ["int", "9"] }, out: "9 5", note: "<b>The parting step.</b> The print asks for each box by the name that resolves to it: <b>lab::total</b> is the lab box — <b>9</b> — and plain <b>total</b>, written in main outside the namespace, is the global — <b>5</b>. The line prints <b>9 5</b>." },
+          { line: 11, vars: { "total (global)": ["int", "5"], "total (in lab)": ["int", "9"] }, out: "9 5", note: "The program ends. Neither box was overwritten or merged: the qualifier chose between them, print by print." }
+        ],
+        modify: {
+          prompt: "The marked line swaps the two names: the plain total prints first, then lab::total. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\n\nint total = 5;\n\nnamespace lab {\n    int total = 9;\n}\n\nint main() {\n<mark>    cout << total << \" \" << lab::total << endl;</mark>\n    return 0;\n}",
+          options: ["5 9", "9 5", "9 9", "5 5"],
+          correct: 0,
+          explain: "The boxes did not move — the asking did. Plain <b>total</b> is the global, <b>5</b>, and <b>lab::total</b> is the lab box, <b>9</b>: the line prints <b>5 9</b>."
+        }
+      },
+      {
+        concept: "Namespaces",
+        topic: "Scope",
+        title: "The Global Behind the Local",
+        goal: "A local box <b>shadows</b> a global of the same name inside its function — but the global is still there, and the scope-resolution operator with nothing before it, <b>::count</b>, reaches past the local to the global scope itself.",
+        stories: {
+          health: "A clinic program keeps a site-wide count of 3 as a global, then main declares its own local count of 8 and prints both the global and the local on one line.",
+          psych: "A study program keeps a study-wide count of 3 as a global, then main declares its own local count of 8 and prints both the global and the local on one line.",
+          business: "A shop program keeps a chain-wide count of 3 as a global, then main declares its own local count of 8 and prints both the global and the local on one line.",
+          arts: "A venue program keeps a house count of 3 as a global, then main declares its own local count of 8 and prints both the global and the local on one line."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int count = 3;",
+          "",
+          "int main() {",
+          "    int count = 8;",
+          "    cout << ::count << \" \" << count << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["3 8", "8 3", "8 8", "3 3"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer reads ::count as the local and plain count as the global — the search running inside-out. It runs the other way: the <b>::</b> with an empty left side names the <b>global scope</b> directly, so ::count is the global — 3 — and the plain name, shadowed by the local declaration above it, is the local — 8. Named misconception: <b>the double colon starts in the local scope</b>." },
+          "2": { step: 2, text: "That answer lets the local declaration overwrite the global, so both prints read the same box. The local is a <b>second box</b>: it shadows the global inside main — hides it from plain names — without touching its value. ::count steps around the shadow and reads the global's 3. Named misconception: <b>one name, one variable</b>." },
+          "3": { step: 2, text: "That answer lets the global win both slots, as if the earlier declaration had seniority over the later one. Order confers nothing: inside main, the plain name <b>count</b> means the box main declared — the local, 8 — because the nearest enclosing declaration is the one a plain name resolves to. Named misconception: <b>the first declaration wins</b>." }
+        },
+        steps: [
+          { line: 3, vars: { "count (global)": ["int", "3"] }, out: "", note: "First declaration: a global box named <b>count</b>, holding <b>3</b>. It lives for the whole program." },
+          { line: 6, vars: { "count (global)": ["int", "3"], "count (in main)": ["int", "8"] }, out: "", note: "main declares its own <b>count</b>, holding <b>8</b>. From here to the end of main, the plain name count means this local box — the global is <b>shadowed</b>, hidden but untouched." },
+          { line: 7, vars: { "count (global)": ["int", "3"], "count (in main)": ["int", "8"] }, out: "3 8", note: "<b>The parting step.</b> Two names, two boxes: <b>::count</b> — the double colon with nothing before it — addresses the global scope itself and reads <b>3</b>; plain <b>count</b> resolves to the nearest declaration, the local, and reads <b>8</b>. The line prints <b>3 8</b>." },
+          { line: 8, vars: { "count (global)": ["int", "3"], "count (in main)": ["int", "8"] }, out: "3 8", note: "The program ends. Shadowing hid the global from plain names; it never removed it, and :: is the way back to it." }
+        ],
+        modify: {
+          prompt: "The marked line drops the :: from the first name, so both prints use the plain name count. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\n\nint count = 3;\n\nint main() {\n    int count = 8;\n<mark>    cout << count << \" \" << count << endl;</mark>\n    return 0;\n}",
+          options: ["8 8", "3 8", "3 3", "8 3"],
+          correct: 0,
+          explain: "Without the ::, both prints resolve the plain name the same way: to the nearest declaration, main's local box. Both read <b>8</b>, and the line prints <b>8 8</b> — the global is still there, simply unasked."
+        }
+      },
+      {
+        concept: "Namespaces",
+        topic: "Scope",
+        title: "Bringing One Name In",
+        goal: "A <b>using declaration</b> — <b>using std::cout;</b> — imports exactly one name from a namespace, so that one name can be written plainly while every other name in the namespace still needs its prefix. It is a scalpel where <b>using namespace std;</b> is a net.",
+        stories: {
+          health: "A clinic program brings in just two names from std — cout and endl, one using declaration each — then prints a lap count of 6 with the plain names.",
+          psych: "A lab program brings in just two names from std — cout and endl, one using declaration each — then prints a trial count of 6 with the plain names.",
+          business: "A shop program brings in just two names from std — cout and endl, one using declaration each — then prints a sale count of 6 with the plain names.",
+          arts: "A venue program brings in just two names from std — cout and endl, one using declaration each — then prints a seat count of 6 with the plain names."
+        },
+        code: [
+          "#include <iostream>",
+          "",
+          "using std::cout;",
+          "using std::endl;",
+          "",
+          "int main() {",
+          "    int laps = 6;",
+          "    cout << laps << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["6", "It does not compile — there is no using namespace std line", "It does not compile — cout still needs std:: in front of it", "laps"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer insists on the whole-namespace line or nothing. There is a narrower tool, and this program uses it twice: <b>using std::cout;</b> imports that one name, and <b>using std::endl;</b> imports that one. The names main uses are exactly the names imported — no net was needed, because the scalpel had already done the work. Named misconception: <b>only the whole-namespace using works</b>." },
+          "2": { step: 2, text: "That answer reads the using declarations as comments — notes the compiler nods at and ignores. A using declaration is an instruction with an effect: after <b>using std::cout;</b>, the name cout in this file <b>is</b> std::cout, and writing it plainly is not a missing prefix but the imported name itself. Named misconception: <b>the using declaration is only a comment</b>." },
+          "3": { step: 2, text: "That answer prints the variable's name. cout is handed the <b>contents</b> of the box named laps, never its name: printing reads the value out of the box — 6 — and the word laps stays in the code where it belongs. Named misconception: <b>cout prints the name it is handed</b>." }
+        },
+        steps: [
+          { line: 2, vars: {}, out: "", note: "Two using declarations, one name each: <b>using std::cout;</b> brings the single name cout out of the std namespace into this file. The next line does the same for endl. Nothing else from std is imported." },
+          { line: 6, vars: { laps: ["int", "6"] }, out: "", note: "A box named <b>laps</b> is created in main and filled with <b>6</b>." },
+          { line: 7, vars: { laps: ["int", "6"] }, out: "6", note: "<b>The parting step.</b> main writes plain <b>cout</b> and plain <b>endl</b> — and both resolve, because each was imported by its own using declaration. No <b>using namespace std;</b> appears anywhere, and none is needed: <b>6</b> prints." },
+          { line: 8, vars: { laps: ["int", "6"] }, out: "6", note: "The program ends. Import the names you use, one by one, and the prefix can stay off exactly those names." }
+        ],
+        modify: {
+          prompt: "The marked line changes the print to name endl in full — std::endl — while cout stays plain. What prints now?",
+          code: "#include <iostream>\n\nusing std::cout;\nusing std::endl;\n\nint main() {\n    int laps = 6;\n<mark>    cout << laps << std::endl;</mark>\n    return 0;\n}",
+          options: ["6", "It does not compile — endl was never brought in", "laps", "Nothing prints"],
+          correct: 0,
+          explain: "Both routes to a name stay open at once: <b>cout</b> works plainly because it was imported, and <b>std::endl</b> works in full because a qualified name always resolves. The program prints <b>6</b>, exactly as before."
+        }
+      },
+      {
+        concept: "Namespaces",
+        topic: "Scope",
+        title: "Two Invitations, One Name",
+        goal: "A <b>using namespace</b> line makes a namespace's names reachable by their short names — and if <b>two</b> imported namespaces both hold the same short name, a plain use of that name is <b>ambiguous</b>: the compiler refuses to guess, and the program does not compile.",
+        stories: {
+          health: "A clinic program defines two namespaces, poolA and poolB, each with its own lanes count — 4 in one, 6 in the other — imports both namespaces wholesale, then asks for plain lanes.",
+          psych: "A study program defines two namespaces, poolA and poolB, each with its own lanes count — 4 in one, 6 in the other — imports both namespaces wholesale, then asks for plain lanes.",
+          business: "A retail program defines two namespaces, poolA and poolB, each with its own lanes count — 4 in one, 6 in the other — imports both namespaces wholesale, then asks for plain lanes.",
+          arts: "A venue program defines two namespaces, poolA and poolB, each with its own lanes count — 4 in one, 6 in the other — imports both namespaces wholesale, then asks for plain lanes."
+        },
+        code: [
+          "#include <iostream>",
+          "",
+          "namespace poolA {",
+          "    int lanes = 4;",
+          "}",
+          "namespace poolB {",
+          "    int lanes = 6;",
+          "}",
+          "",
+          "using namespace poolA;",
+          "using namespace poolB;",
+          "",
+          "int main() {",
+          "    std::cout << lanes << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "Will this program compile? If it does, what does it print?",
+        options: ["It does not compile — the name lanes is ambiguous", "4", "6", "4 and 6 both print"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 3, text: "That answer awards the name to the first using line, as if imports were a queue and the earliest claim won. A using line makes names <b>reachable</b>; it does not rank them. With poolA's lanes and poolB's lanes both reachable by the short name, the plain name has two equal answers — and the compiler takes neither. Named misconception: <b>the first using wins</b>." },
+          "2": { step: 3, text: "That answer awards the name to the last using line, as if each import overwrote the one before. Nothing is overwritten: both namespaces keep their own lanes box, and both stay reachable after both using lines. A later import adds a second candidate; it does not dismiss the first. Named misconception: <b>the last using wins</b>." },
+          "3": { step: 3, text: "That answer prints both values, as if an ambiguous name ran both boxes in turn. A name in an expression must resolve to <b>one</b> box before the program can run at all. Two equal candidates is not a double answer — it is no answer, and the compiler rejects the program outright. Named misconception: <b>an ambiguous name prints both values</b>." }
+        },
+        steps: [
+          { line: 3, vars: { "lanes (in poolA)": ["int", "4"] }, out: "", note: "The compiler reads the whole program first. Inside <b>poolA</b>: a box short-named lanes, holding <b>4</b>. Its full name is poolA::lanes." },
+          { line: 6, vars: { "lanes (in poolA)": ["int", "4"], "lanes (in poolB)": ["int", "6"] }, out: "", note: "Inside <b>poolB</b>: a second, separate box, also short-named lanes, holding <b>6</b>. Two boxes, one short name — so far, no conflict, because each is reached by its full name." },
+          { line: 10, vars: { "lanes (in poolA)": ["int", "4"], "lanes (in poolB)": ["int", "6"] }, out: "", note: "Both using lines land: poolA's names become reachable by their short names, and then poolB's do too. Now the short name <b>lanes</b> has <b>two</b> boxes answering to it." },
+          { line: 13, vars: { "lanes (in poolA)": ["int", "4"], "lanes (in poolB)": ["int", "6"] }, out: "", note: "<b>The parting step.</b> main asks for plain <b>lanes</b>. The compiler finds two equal candidates and refuses to guess between them: the name is <b>ambiguous</b>, and the whole program is rejected. Qualifying — poolA::lanes — would have settled it." },
+          { line: 14, vars: { "lanes (in poolA)": ["int", "4"], "lanes (in poolB)": ["int", "6"] }, out: "", note: "The program ends — on paper. Final answer: <b>it does not compile, and nothing prints</b>. The boxes were never the problem; the short name was." }
+        ],
+        modify: {
+          prompt: "The marked line qualifies the name: it asks for poolA::lanes in full. Will it compile now, and if so, what prints?",
+          code: "#include <iostream>\n\nnamespace poolA {\n    int lanes = 4;\n}\nnamespace poolB {\n    int lanes = 6;\n}\n\nusing namespace poolA;\nusing namespace poolB;\n\nint main() {\n<mark>    std::cout << poolA::lanes << std::endl;</mark>\n    return 0;\n}",
+          options: ["4", "It still does not compile", "6", "4 and 6 both print"],
+          correct: 0,
+          explain: "The qualified name leaves nothing to guess: <b>poolA::lanes</b> is one specific box, the one holding <b>4</b>. The ambiguity lived in the short name, not in the boxes, so the program compiles and prints <b>4</b>."
+        }
       }
     ];
 
@@ -16195,7 +16512,8 @@ int main() {
       { name: "Characters — codes, digits and case", list: [185, 186, 187, 188, 189, 190] },
       { name: "Files — writing to a file", list: [191, 192, 193, 194, 195, 196] },
       { name: "Programs — command-line arguments", list: [197, 198, 199, 200, 201, 202] },
-      { name: "Templates — one recipe, many types", list: [203, 204, 205, 206, 207, 208] }
+      { name: "Templates — one recipe, many types", list: [203, 204, 205, 206, 207, 208] },
+      { name: "Namespaces — names & scope resolution", list: [209, 210, 211, 212, 213, 214] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -29382,7 +29700,7 @@ int main() {
        marker is strictly additive: older saves and files without it
        still validate, load, and merge exactly as before. */
     var TF_PROGRESS_SCHEMA = "tracefirst-progress/1";
-    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "addrPref", "asmPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "classCode", "exitTicket", "preClass", "marginNotes", "pacingPlan"];
+    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "addrPref", "asmPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "classCode", "exitTicket", "preClass", "marginNotes", "pacingPlan", "weekChallenge", "weekLog"];
     function tfIsPlainObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
     function tfCloneJson(x) { return JSON.parse(JSON.stringify(x)); }
     function tfValidateProgressFile(d) {
@@ -29414,6 +29732,8 @@ int main() {
       if (d.boltTourSeen !== undefined && typeof d.boltTourSeen !== "boolean") return false;
       if (d.marginNotes !== undefined && !Array.isArray(d.marginNotes)) return false;
       if (d.pacingPlan !== undefined && d.pacingPlan !== null && !tfIsPlainObj(d.pacingPlan)) return false;
+      if (d.weekChallenge !== undefined && d.weekChallenge !== null && !tfIsPlainObj(d.weekChallenge)) return false;
+      if (d.weekLog !== undefined && !tfIsPlainObj(d.weekLog)) return false;
       return true;
     }
     function tfSanitizeProgressFile(d) {
@@ -29924,7 +30244,8 @@ int main() {
       if (!wrongNums.length) html += '</div>';
       var __preDigestExit = (typeof exitDigestHtml === "function") ? exitDigestHtml() : "";
       var __preDigestPre = (typeof preDigestHtml === "function") ? preDigestHtml() : "";
-      if (__preDigestExit || __preDigestPre) html = __preDigestExit + __preDigestPre + html;
+      var __preDigestWk = (typeof wkDigestHtml === "function") ? wkDigestHtml() : "";
+      if (__preDigestExit || __preDigestPre || __preDigestWk) html = __preDigestExit + __preDigestPre + __preDigestWk + html;
       try { window.__tfHandout = buildDigestHandoutData(parsed, nums); } catch (e) { window.__tfHandout = null; }
       html += '<div class="journal-actions" style="margin-top:16px;"><button class="btn ghost" type="button" id="digest-handout-btn">Print the weekly handout</button><span class="assign-note">One page for the next lecture: the traps that fired, the muddiest lines, and discussion prompts.</span></div>';
       resultBox.innerHTML = html;
@@ -30189,6 +30510,7 @@ int main() {
         return false;
       }
       currentAssignment = a;
+      try { if (typeof wkNoteOpenedAssignment === "function") wkNoteOpenedAssignment(a); } catch (e) {}
       renderAssignView();
       var tools = $("session-tools"); if (tools) tools.open = true;
       var sec = $("assign-section"); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -30963,6 +31285,300 @@ int main() {
         announce("Pre-class-check results cleared.");
       });
     })();
+
+    /* ---------------- Weekly class challenge (TFA1: designation + TFP1: returns) ----------------
+       Server-free, like everything in these tools. The instructor
+       designates ONE existing tracer exercise as the week's challenge,
+       with a week label; designation creates a normal assignment whose
+       title is flagged "Weekly challenge — <label>: …", so the share
+       code/link is the assignment mechanism (TFA1: / #assign-) and
+       students work the exercise in the normal Stage 1 flow. The
+       week-long sibling of the exit ticket (end of class) and the
+       pre-class check (the night before): this one runs all week and
+       its split is revealed in the next lecture. Students hand back
+       their TFP1: progress code — the existing code-based return flow.
+       The instructor pastes returned codes here (or pulls roster
+       students), and the split is aggregated ON THIS DEVICE ONLY from
+       those codes: there is no live collection, and the panel says so.
+       A student who entered the instructor's class code on their own
+       device carries the tag inside their progress code (the `cc`
+       field), and the split groups entries by class when the tag is
+       present. State persists additively as `weekChallenge` in
+       tracefirst-progress-v1: { ex: 0-based index, label, entries:
+       [{n, p, c, h, cc}], mine: {ex, label, title} | null } — `mine`
+       is the student-side half: when a challenge assignment is opened
+       on this device, the challenge is remembered here and flagged in
+       the student's Review panel until it is locked. The summary also
+       lands at the top of the instructor digest (see wkDigestHtml,
+       called by the digest builder, after the exit-ticket and
+       pre-class summaries). */
+    var weekChallenge = { ex: -1, label: "", entries: [], mine: null };
+    function wkEntryFor(obj) {
+      if (!obj || weekChallenge.ex < 0) return null;
+      for (var i = 0; i < obj.t.length; i++) {
+        if (obj.t[i][0] === weekChallenge.ex + 1) return { p: obj.t[i][5] || "", c: obj.t[i][1] === 1 ? 1 : 0, cc: (typeof obj.cc === "string" ? obj.cc : "") };
+      }
+      return null;
+    }
+    function wkUpsert(name, h, entry) {
+      for (var i = 0; i < weekChallenge.entries.length; i++) {
+        if (weekChallenge.entries[i].h === h) { weekChallenge.entries[i] = { n: name, p: entry.p, c: entry.c, h: h, cc: entry.cc || "" }; return false; }
+      }
+      weekChallenge.entries.push({ n: name, p: entry.p, c: entry.c, h: h, cc: entry.cc || "" });
+      return true;
+    }
+    function wkSplitData() {
+      if (weekChallenge.ex < 0 || !EXERCISES[weekChallenge.ex]) return null;
+      var ex = EXERCISES[weekChallenge.ex];
+      var counts = ex.options.map(function () { return 0; });
+      var other = 0, correct = 0;
+      var byClass = {};
+      weekChallenge.entries.forEach(function (r) {
+        var oi = ex.options.indexOf(r.p);
+        if (oi === -1) other++; else counts[oi]++;
+        if (r.c === 1) correct++;
+        var tag = r.cc || "(no class tag)";
+        if (!byClass[tag]) byClass[tag] = { n: 0, correct: 0 };
+        byClass[tag].n++;
+        if (r.c === 1) byClass[tag].correct++;
+      });
+      return { ex: ex, counts: counts, other: other, correct: correct, total: weekChallenge.entries.length, byClass: byClass };
+    }
+    function wkSummaryText() {
+      var d = wkSplitData();
+      if (!d || !d.total) return "";
+      return "Weekly challenge" + (weekChallenge.label ? " (" + weekChallenge.label + ")" : "") + " — Exercise " + (weekChallenge.ex + 1) + " (" + EXERCISES[weekChallenge.ex].title + "): " +
+        d.correct + " of " + d.total + " collected predictions correct on this device.";
+    }
+    function wkDigestHtml() {
+      var d = wkSplitData();
+      if (!d || !d.total) return "";
+      var ex = d.ex;
+      var rows = ex.options.map(function (opt, oi) {
+        return "<li><strong>" + esc(opt) + "</strong> — " + d.counts[oi] + (oi === ex.correct ? " (the correct answer)" : "") + "</li>";
+      }).join("");
+      if (d.other) rows += "<li>A prediction not in the current option list — " + d.other + "</li>";
+      return '<div class="digest-why"><h4>Weekly challenge' + (weekChallenge.label ? " — " + esc(weekChallenge.label) : "") + " — Exercise " + (weekChallenge.ex + 1) + ": " + esc(ex.title) + '</h4>' +
+        '<p class="digest-summary">' + d.correct + " of " + d.total + " collected predictions correct. Split of predictions collected on this device:</p>" +
+        '<ul class="digest-why-list">' + rows + "</ul></div>";
+    }
+    function renderWkPanel() {
+      var box = $("wk-split"); if (!box) return;
+      var sel = $("wk-ex-select");
+      if (sel && !sel.options.length) {
+        sel.innerHTML = EXERCISES.map(function (ex, i) { return '<option value="' + i + '">Exercise ' + (i + 1) + " — " + esc(ex.title) + " · " + esc(ex.concept) + "</option>"; }).join("");
+      }
+      if (sel && weekChallenge.ex >= 0) sel.value = String(weekChallenge.ex);
+      var labelIn = $("wk-label");
+      if (labelIn && weekChallenge.label && document.activeElement !== labelIn && !labelIn.value) labelIn.value = weekChallenge.label;
+      if (weekChallenge.ex < 0 || !EXERCISES[weekChallenge.ex]) {
+        box.innerHTML = '<p style="font-size:.93rem;color:var(--ink-soft);">No weekly challenge designated yet on this device. Designate an exercise above to make its shareable code.</p>';
+        return;
+      }
+      var ex = EXERCISES[weekChallenge.ex];
+      var head = '<h4 style="font-size:.95rem;">Weekly challenge' + (weekChallenge.label ? " — " + esc(weekChallenge.label) : "") + ": Exercise " + (weekChallenge.ex + 1) + " — " + esc(ex.title) + '</h4>';
+      if (!weekChallenge.entries.length) {
+        box.innerHTML = head + '<p style="font-size:.93rem;color:var(--ink-soft);margin-top:6px;">No results collected yet on this device. The split is built only from progress codes (TFP1:) pasted above, or from roster students added above — there is no live server, so nothing appears here until codes are collected here.</p>';
+        return;
+      }
+      var d = wkSplitData();
+      var rows = ex.options.map(function (opt, oi) {
+        var pct = d.total ? Math.round((d.counts[oi] / d.total) * 100) : 0;
+        return '<li style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between;border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:8px 12px;">' +
+          '<span><strong>' + esc(opt) + "</strong>" + (oi === ex.correct ? ' <span style="color:var(--accent-strong);font-weight:700;">· correct answer</span>' : "") + "</span>" +
+          '<span style="font-family:\'IBM Plex Mono\',monospace;font-size:.88rem;">' + d.counts[oi] + " · " + pct + "%</span></li>";
+      }).join("");
+      if (d.other) rows += '<li style="border:1px dashed var(--line);border-radius:10px;padding:8px 12px;">A prediction not in the current option list — ' + d.other + "</li>";
+      var classTags = Object.keys(d.byClass);
+      var classHtml = "";
+      if (classTags.length > 1 || (classTags.length === 1 && classTags[0] !== "(no class tag)")) {
+        classHtml = '<h5 style="font-size:.92rem;margin-top:14px;">By class</h5>' +
+          '<ul style="margin:6px 0 0;padding-left:20px;font-size:.93rem;display:grid;gap:3px;">' +
+          classTags.map(function (tag) {
+            var g = d.byClass[tag];
+            return "<li><strong>" + esc(tag) + "</strong> — " + g.correct + " of " + g.n + " correct</li>";
+          }).join("") + "</ul>";
+      }
+      var students = weekChallenge.entries.map(function (r) {
+        return '<li><strong>' + esc(r.n) + "</strong> — predicted &ldquo;" + esc(r.p) + "&rdquo; · " + (r.c === 1 ? '<span style="color:var(--accent-strong);font-weight:700;">correct</span>' : '<span style="color:var(--rust);font-weight:700;">not correct</span>') + (r.cc ? ' · <span style="color:var(--ink-soft);">Class ' + esc(r.cc) + "</span>" : "") + "</li>";
+      }).join("");
+      box.innerHTML = head +
+        '<p style="font-size:.95rem;margin-top:6px;"><strong>' + d.correct + " of " + d.total + "</strong> collected predictions correct (" + (d.total ? Math.round((d.correct / d.total) * 100) : 0) + '%), from codes and roster entries on this device only.</p>' +
+        '<ul style="list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px;">' + rows + "</ul>" + classHtml +
+        '<h5 style="font-size:.92rem;margin-top:14px;">Per student</h5>' +
+        '<ul style="margin:6px 0 0;padding-left:20px;font-size:.93rem;display:grid;gap:3px;">' + students + "</ul>" +
+        '<p style="font-size:.88rem;color:var(--ink-soft);margin-top:10px;">This summary also appears at the top of the instructor digest below when a digest is built.</p>';
+    }
+    /* Student side: an assignment opened on this device whose title is
+       flagged "Weekly challenge" is remembered as this device's current
+       challenge, so the Review panel can flag it until it is locked.
+       Called from openAssignment (typeof-guarded there). */
+    function wkNoteOpenedAssignment(a) {
+      if (!a || typeof a.title !== "string" || a.title.indexOf("Weekly challenge") !== 0) return;
+      if (!Array.isArray(a.exs) || a.exs.length !== 1 || !EXERCISES[a.exs[0]]) return;
+      var m = /^Weekly challenge — (.*): Exercise \d+:/.exec(a.title);
+      var label = m ? m[1] : "";
+      var cur = weekChallenge.mine;
+      if (cur && cur.ex === a.exs[0] && cur.title === a.title) return;
+      weekChallenge.mine = { ex: a.exs[0], label: label, title: a.title };
+      try { tfSave(); } catch (e) {}
+      renderMyChallenge();
+    }
+    function renderMyChallenge() {
+      var block = $("mychallenge-block"), body = $("mychallenge-body");
+      if (!block || !body) return;
+      var mine = weekChallenge.mine;
+      if (!mine || typeof mine.ex !== "number" || !EXERCISES[mine.ex]) {
+        if (!block.hidden) block.hidden = true;
+        renderMyChallenge._sig = "";
+        return;
+      }
+      var ex = EXERCISES[mine.ex];
+      var s = state.ex[mine.ex];
+      var locked = !!(s && s.locked);
+      var sig = mine.ex + "|" + (mine.label || "") + "|" + (locked ? (s.correct ? "c" : "w") : "o");
+      if (sig === renderMyChallenge._sig && !block.hidden) return;
+      renderMyChallenge._sig = sig;
+      block.hidden = false;
+      body.innerHTML =
+        '<p style="font-size:.93rem;margin-top:6px;">' + (mine.label ? "<strong>" + esc(mine.label) + "</strong> — " : "") +
+        "your instructor set <strong>Exercise " + (mine.ex + 1) + ": " + esc(ex.title) + "</strong> (" + esc(ex.concept) + ") as this week's challenge.</p>" +
+        '<p style="font-size:.93rem;color:var(--ink-soft);margin-top:4px;">' + (locked
+          ? "Your prediction is locked in. Your progress code (Office-hours progress code, in Session &amp; instructor tools) now carries your answer — hand it back when your instructor asks."
+          : "Not attempted yet on this device. Work the exercise and lock your prediction; your progress code will carry your answer back to your instructor.") + "</p>" +
+        (locked ? "" : '<div class="lockrow"><button class="btn ghost small" type="button" id="mychallenge-go">Go to the challenge exercise</button></div>');
+      var go = $("mychallenge-go");
+      if (go) go.addEventListener("click", function () {
+        if (typeof stopPlayback === "function") stopPlayback();
+        if (typeof exitInstPlay === "function") exitInstPlay();
+        state.current = mine.ex;
+        renderAll();
+        var h = $("ex-title"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+        announce("Challenge exercise opened: Exercise " + (mine.ex + 1) + ".");
+      });
+    }
+    (function initWkChallenge() {
+      renderWkPanel();
+      renderMyChallenge();
+      setInterval(function () { try { renderMyChallenge(); } catch (e) {} }, 1500);
+      var makeBtn = $("wk-make-btn");
+      if (makeBtn) makeBtn.addEventListener("click", function () {
+        var sel = $("wk-ex-select");
+        var idx = sel ? parseInt(sel.value, 10) : -1;
+        var status = $("wk-make-status");
+        var label = (($("wk-label") ? $("wk-label").value : "") || "").trim().slice(0, 40);
+        if (!label) { if (status) status.textContent = "Give the week a label first — it is how this challenge is told apart from next week's."; return; }
+        if (isNaN(idx) || !EXERCISES[idx]) { if (status) status.textContent = "Choose an exercise first."; return; }
+        if (weekChallenge.ex !== idx || weekChallenge.label !== label) weekChallenge.entries = [];
+        weekChallenge.ex = idx;
+        weekChallenge.label = label;
+        var a = { title: ("Weekly challenge — " + label + ": Exercise " + (idx + 1) + ": " + EXERCISES[idx].title).slice(0, 120), due: "", exs: [idx] };
+        /* Re-designating the same week replaces its saved entry instead
+           of appending a duplicate: a weekly-challenge entry is the
+           saved assignment whose title is exactly this week's title. */
+        var replacedAt = -1;
+        for (var ai = 0; ai < assignments.length; ai++) {
+          if (assignments[ai] && assignments[ai].title === a.title) { replacedAt = ai; break; }
+        }
+        if (replacedAt >= 0) assignments[replacedAt] = a; else assignments.push(a);
+        var code = assignEncode(a);
+        var out = $("wk-code-out"); if (out) out.value = code;
+        var created = $("wk-created"); if (created) created.hidden = false;
+        if (typeof renderAssignSaved === "function") renderAssignSaved();
+        if (typeof tfSave === "function") tfSave();
+        renderWkPanel();
+        if (status) status.textContent = replacedAt >= 0
+          ? "Designated Exercise " + (idx + 1) + " for " + label + " — its challenge code is below, and its saved entry in the Assignments list above was updated. Re-designating replaces the entry; no duplicate is added."
+          : "Designated Exercise " + (idx + 1) + " for " + label + " — its challenge code is below, and it is also saved in the Assignments list above.";
+        announce("Weekly challenge designated: Exercise " + (idx + 1) + " for " + label + ".");
+      });
+      function wkCopy(text, okMsg) {
+        var status = $("wk-copy-status");
+        function done(ok) { if (status) status.textContent = ok ? okMsg : "Copy failed — select the text and copy it manually."; }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+        else done(false);
+      }
+      var cc = $("wk-copy-code-btn");
+      if (cc) cc.addEventListener("click", function () { var out = $("wk-code-out"); if (out && out.value) wkCopy(out.value, "Weekly-challenge code copied."); });
+      var cl = $("wk-copy-link-btn");
+      if (cl) cl.addEventListener("click", function () { var out = $("wk-code-out"); if (out && out.value) wkCopy(location.href.split("#")[0] + "#assign-" + out.value, "Challenge link copied."); });
+      var collectBtn = $("wk-collect-btn");
+      if (collectBtn) collectBtn.addEventListener("click", function () {
+        var status = $("wk-collect-status");
+        if (weekChallenge.ex < 0) { if (status) status.textContent = "Designate the challenge exercise first — results are read against it."; return; }
+        var text = ($("wk-paste") ? $("wk-paste").value : "") || "";
+        var re = /TFP1:[A-Za-z0-9_-]+/g, m, matches = [];
+        while ((m = re.exec(text)) !== null) matches.push({ code: m[0], at: m.index });
+        if (!matches.length) { if (status) status.textContent = "No TFP1: codes found in the box — paste the codes students handed back, one per line."; return; }
+        var added = 0, updated = 0, noPred = 0, invalid = 0;
+        matches.forEach(function (mt) {
+          var obj = (typeof tfpDecode === "function") ? tfpDecode(mt.code) : null;
+          if (!obj) { invalid++; return; }
+          var entry = wkEntryFor(obj);
+          if (!entry) { noPred++; return; }
+          var h = (typeof catHash === "function") ? catHash(mt.code) : mt.code;
+          var lineStart = text.lastIndexOf("\n", Math.max(0, mt.at - 1)) + 1;
+          var before = text.slice(lineStart, mt.at).trim().replace(/[\s—–\-|:,;]+$/, "").replace(/^(student|name)\s*[:\-]?\s*/i, "").trim();
+          var name = before;
+          if (!name && typeof classRoster !== "undefined") {
+            for (var ri = 0; ri < classRoster.length; ri++) if (classRoster[ri].h === h) { name = classRoster[ri].name; break; }
+          }
+          if (!name) name = "Student " + (weekChallenge.entries.length + 1);
+          if (wkUpsert(name.slice(0, 60), h, entry)) added++; else updated++;
+        });
+        if (typeof tfSave === "function") tfSave();
+        renderWkPanel();
+        var parts = [];
+        if (added) parts.push(added + " result" + (added === 1 ? "" : "s") + " added");
+        if (updated) parts.push(updated + " updated");
+        if (noPred) parts.push(noPred + " code" + (noPred === 1 ? "" : "s") + " had no prediction for Exercise " + (weekChallenge.ex + 1));
+        if (invalid) parts.push(invalid + " could not be read");
+        if (status) status.textContent = parts.length ? parts.join("; ") + ". Collected on this device: " + weekChallenge.entries.length + "." : "Nothing was added.";
+        announce("Weekly-challenge results updated: " + weekChallenge.entries.length + " collected on this device.");
+      });
+      var rosterBtn = $("wk-roster-btn");
+      if (rosterBtn) rosterBtn.addEventListener("click", function () {
+        var status = $("wk-collect-status");
+        if (weekChallenge.ex < 0) { if (status) status.textContent = "Designate the challenge exercise first — results are read against it."; return; }
+        if (typeof classRoster === "undefined" || !classRoster.length) { if (status) status.textContent = "The roster on this device is empty — build it in the misconception catalogue above, or paste codes instead."; return; }
+        var added = 0, updated = 0, skipped = 0;
+        classRoster.forEach(function (r) {
+          var found = null;
+          (r.t || []).forEach(function (e) { if (e[0] === weekChallenge.ex + 1) found = { p: e[2] || "", c: e[1] === 1 ? 1 : 0, cc: (typeof r.cc === "string" ? r.cc : "") }; });
+          if (!found) { skipped++; return; }
+          if (wkUpsert(r.name, r.h, found)) added++; else updated++;
+        });
+        if (typeof tfSave === "function") tfSave();
+        renderWkPanel();
+        if (status) status.textContent = "Roster: " + added + " added, " + updated + " already collected, " + skipped + " had not attempted Exercise " + (weekChallenge.ex + 1) + ". Collected on this device: " + weekChallenge.entries.length + ".";
+        announce("Weekly-challenge split updated from the roster.");
+      });
+      var clearBtn = $("wk-clear-btn");
+      if (clearBtn) clearBtn.addEventListener("click", function () {
+        weekChallenge.entries = [];
+        if (typeof tfSave === "function") tfSave();
+        renderWkPanel();
+        var status = $("wk-collect-status");
+        if (status) status.textContent = "Collected results cleared. The designation and its code are unchanged.";
+        announce("Weekly-challenge results cleared.");
+      });
+    })();
+
+    /* ---------------- Your week in TraceFirst: weekly snapshots ----------------
+       The data layer for the student-facing weekly summary in the
+       Review panel (renderMyWeek, beside My traps). Nothing here is a
+       new record of attempts: a snapshot is the cumulative record —
+       attempted / first-prediction-correct counts and the set of
+       repaired trap families, all derived from state.ex and
+       tfComputeTraps — copied aside the first time a new week (Monday
+       to Sunday) is seen, so this week's work is the difference
+       between the live record and the snapshot, and last week's work
+       is the difference between the last two snapshots. At most three
+       snapshots are kept. The snapshots persist additively as
+       `weekLog` in tracefirst-progress-v1; older saves simply lack
+       the field, and the summary says plainly when there is not yet a
+       second week to compare against — never an invented baseline. */
+    var weekLog = { snaps: [] };
 
     /* ---------------- Prediction quiz: five locks, then the verdicts ----------------
        A low-stakes, test-conditions run over five EXISTING tracer exercises
@@ -34495,6 +35111,10 @@ var PINV_ROUNDS = [
       try { if (typeof classRoster !== "undefined" && Array.isArray(classRoster)) data.classRoster = classRoster.map(function (r) { return { name: r.name, h: r.h, n: r.n, c: r.c, sec: (typeof r.sec === "string") ? r.sec.slice(0, 40) : "", cc: (typeof r.cc === "string") ? r.cc.slice(0, 24) : "", t: r.t }; }); } catch (e) {}
       try { if (typeof exitTicket !== "undefined" && exitTicket) data.exitTicket = { ex: exitTicket.ex, entries: exitTicket.entries.map(function (r) { return { n: r.n, p: r.p, c: r.c, h: r.h }; }) }; } catch (e) {}
       try { if (typeof preClass !== "undefined" && preClass) data.preClass = { ex: preClass.ex, entries: preClass.entries.map(function (r) { return { n: r.n, p: r.p, c: r.c, h: r.h }; }) }; } catch (e) {}
+      // Weekly class challenge (additive field; absent in older saves)
+      try { if (typeof weekChallenge !== "undefined" && weekChallenge) data.weekChallenge = { ex: weekChallenge.ex, label: weekChallenge.label || "", entries: weekChallenge.entries.map(function (r) { return { n: r.n, p: r.p, c: r.c, h: r.h, cc: r.cc || "" }; }), mine: weekChallenge.mine ? { ex: weekChallenge.mine.ex, label: weekChallenge.mine.label || "", title: weekChallenge.mine.title || "" } : null }; } catch (e) {}
+      // Weekly snapshots for "Your week in TraceFirst" (additive field; absent in older saves)
+      try { if (typeof weekLog !== "undefined" && weekLog) data.weekLog = { snaps: weekLog.snaps.map(function (s) { return { week: s.week, att: s.att, right: s.right, rep: (s.rep || []).slice() }; }) }; } catch (e) {}
       // Instructor step notes (additive field; absent in older saves)
       try { if (typeof stepNotes !== "undefined" && Array.isArray(stepNotes)) data.stepNotes = stepNotes.map(function (r) { return { e: r.e, s: r.s, t: r.t }; }); } catch (e) {}
       // Instructor margin notes (additive field; absent in older saves)
@@ -34944,6 +35564,31 @@ var PINV_ROUNDS = [
             });
           }
           if (typeof renderPrePanel === "function") renderPrePanel();
+        }
+      } catch (e) {}
+      // Weekly class challenge (additive field; absent in older saves)
+      try {
+        if (d.weekChallenge && typeof weekChallenge !== "undefined") {
+          if (typeof d.weekChallenge.ex === "number" && d.weekChallenge.ex >= 0 && d.weekChallenge.ex < EXERCISES.length) weekChallenge.ex = Math.floor(d.weekChallenge.ex);
+          if (typeof d.weekChallenge.label === "string") weekChallenge.label = d.weekChallenge.label.slice(0, 40);
+          if (Array.isArray(d.weekChallenge.entries)) {
+            weekChallenge.entries = d.weekChallenge.entries.filter(function (r) { return r && typeof r.p === "string" && typeof r.h === "string"; }).slice(0, 500).map(function (r) {
+              return { n: (typeof r.n === "string" && r.n) ? r.n.slice(0, 60) : "Student", p: r.p.slice(0, 120), c: r.c === 1 ? 1 : 0, h: r.h.slice(0, 40), cc: (typeof r.cc === "string") ? tfClassCodeClean(r.cc) : "" };
+            });
+          }
+          if (d.weekChallenge.mine && typeof d.weekChallenge.mine.ex === "number" && d.weekChallenge.mine.ex >= 0 && d.weekChallenge.mine.ex < EXERCISES.length) {
+            weekChallenge.mine = { ex: Math.floor(d.weekChallenge.mine.ex), label: (typeof d.weekChallenge.mine.label === "string" ? d.weekChallenge.mine.label.slice(0, 40) : ""), title: (typeof d.weekChallenge.mine.title === "string" ? d.weekChallenge.mine.title.slice(0, 120) : "") };
+          }
+          if (typeof renderWkPanel === "function") renderWkPanel();
+          if (typeof renderMyChallenge === "function") renderMyChallenge();
+        }
+      } catch (e) {}
+      // Weekly snapshots for "Your week in TraceFirst" (additive field; absent in older saves)
+      try {
+        if (d.weekLog && typeof weekLog !== "undefined" && Array.isArray(d.weekLog.snaps)) {
+          weekLog.snaps = d.weekLog.snaps.filter(function (s) { return s && typeof s.week === "string" && typeof s.att === "number" && typeof s.right === "number"; }).slice(-3).map(function (s) {
+            return { week: s.week.slice(0, 10), att: Math.max(0, Math.floor(s.att)), right: Math.max(0, Math.floor(s.right)), rep: (Array.isArray(s.rep) ? s.rep.filter(function (k) { return typeof k === "string"; }).slice(0, 200) : []) };
+          });
         }
       } catch (e) {}
       // Instructor step notes (additive field; absent in older saves)
@@ -35934,6 +36579,144 @@ var PINV_ROUNDS = [
     renderMyTraps();
     setInterval(function () { try { renderMyTraps(); } catch (e) {} }, 1200);
 
+    /* ================= Your week in TraceFirst: the student's weekly summary =================
+       Student-facing counterpart to the instructor digest, built on
+       the same on-device record — no accounts, no server. The data
+       layer is the weekly snapshots in `weekLog` (declared with the
+       weekly-challenge block in Session & instructor tools): the
+       first time a new week (Monday to Sunday) is seen, the current
+       cumulative record — attempted and first-prediction-correct
+       counts from state.ex, repaired trap families from
+       tfComputeTraps — is copied aside, so this week's work is the
+       difference between the live record and this week's snapshot,
+       and last week's work is the difference between the last two
+       snapshots. Where a week has no attempts, the summary says so
+       instead of dressing an absence up as a number. */
+    function wkMondayOf(ds) {
+      var p = String(ds || "").split("-");
+      if (p.length !== 3) return "";
+      var t = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+      var back = (new Date(t).getUTCDay() + 6) % 7;
+      var m = new Date(t - back * 86400000);
+      return m.getUTCFullYear() + "-" + String(m.getUTCMonth() + 1).padStart(2, "0") + "-" + String(m.getUTCDate()).padStart(2, "0");
+    }
+    function wkCumulative() {
+      var att = 0, right = 0;
+      state.ex.forEach(function (s) {
+        if (s && s.locked) { att++; if (s.correct) right++; }
+      });
+      return { att: att, right: right };
+    }
+    function wkEnsureSnap() {
+      if (typeof weekLog === "undefined" || !weekLog || !Array.isArray(weekLog.snaps)) return;
+      var today = (typeof todayStr === "function") ? todayStr() : "";
+      if (!today) return;
+      var monday = wkMondayOf(today);
+      if (!monday) return;
+      for (var i = 0; i < weekLog.snaps.length; i++) if (weekLog.snaps[i].week === monday) return;
+      var cum = wkCumulative();
+      var rep = [];
+      try { rep = tfComputeTraps().filter(function (r) { return r.repaired; }).map(function (r) { return r.key; }); } catch (e) { rep = []; }
+      weekLog.snaps.push({ week: monday, att: cum.att, right: cum.right, rep: rep });
+      weekLog.snaps.sort(function (a, b) { return a.week < b.week ? -1 : (a.week > b.week ? 1 : 0); });
+      while (weekLog.snaps.length > 3) weekLog.snaps.shift();
+      try { tfSave(); } catch (e) {}
+    }
+    function renderMyWeek() {
+      var box = $("myweek-body"); if (!box) return;
+      try { wkEnsureSnap(); } catch (e) {}
+      var today = (typeof todayStr === "function") ? todayStr() : "";
+      var monday = wkMondayOf(today);
+      var snaps = (typeof weekLog !== "undefined" && weekLog && Array.isArray(weekLog.snaps)) ? weekLog.snaps : [];
+      var curSnap = null, prevSnap = null;
+      snaps.forEach(function (s) {
+        if (s.week === monday) curSnap = s;
+        else if (monday && s.week < monday && (!prevSnap || s.week > prevSnap.week)) prevSnap = s;
+      });
+      var now = wkCumulative();
+      var rows = [];
+      try { rows = tfComputeTraps(); } catch (e) { rows = []; }
+      var html = "";
+      if (!curSnap) {
+        html = '<p style="font-size:.92rem;color:var(--ink-soft);margin-top:8px;">No weekly record yet. Work a tracer exercise and this summary starts with this week.</p>';
+      } else {
+        var attW = Math.max(0, now.att - curSnap.att), rightW = Math.max(0, now.right - curSnap.right);
+        var accW = attW ? Math.round((rightW / attW) * 100) : null;
+        var attL = null, accL = null;
+        if (prevSnap) {
+          attL = Math.max(0, curSnap.att - prevSnap.att);
+          var rightL = Math.max(0, curSnap.right - prevSnap.right);
+          accL = attL ? Math.round((rightL / attL) * 100) : null;
+        }
+        if (!attW) {
+          html += '<p style="font-size:.93rem;margin-top:8px;">No predictions locked yet this week' + (accL !== null ? " — last week you locked " + attL + " at " + accL + "% first-prediction accuracy" : "") + ".</p>";
+        } else if (accL !== null) {
+          var diff = accW - accL;
+          html += '<p style="font-size:.93rem;margin-top:8px;"><strong>Accuracy ' + (diff > 0 ? "up" : (diff < 0 ? "down" : "level")) + ":</strong> " + accW + "% first-prediction accuracy this week (" + rightW + " of " + attW + "), " + (diff === 0 ? "the same as" : Math.abs(diff) + " point" + (Math.abs(diff) === 1 ? "" : "s") + " " + (diff > 0 ? "above" : "below")) + " last week's " + accL + "% (" + attL + " locked).</p>";
+        } else {
+          html += '<p style="font-size:.93rem;margin-top:8px;"><strong>Accuracy this week:</strong> ' + accW + "% first-prediction accuracy (" + rightW + " of " + attW + " locked). There is no earlier week of record on this device to compare against yet — the change since last week starts appearing next week.</p>";
+        }
+        var repNow = {};
+        rows.forEach(function (r) { if (r.repaired) repNow[r.key] = r.label; });
+        var snapRep = {};
+        (curSnap.rep || []).forEach(function (k) { snapRep[k] = true; });
+        var repairedThisWeek = Object.keys(repNow).filter(function (k) { return !snapRep[k]; });
+        if (repairedThisWeek.length) {
+          html += '<p style="font-size:.93rem;margin-top:6px;"><strong>Traps repaired this week:</strong> ' + repairedThisWeek.map(function (k) { return esc(repNow[k]); }).join("; ") + ".</p>";
+        } else {
+          html += '<p style="font-size:.93rem;margin-top:6px;">No traps repaired yet this week' + (rows.some(function (r) { return r.repaired; }) ? " — repairs from earlier weeks are in My traps above" : "") + ".</p>";
+        }
+        var weakest = null;
+        for (var wi = 0; wi < rows.length; wi++) if (!rows[wi].repaired) { weakest = rows[wi]; break; }
+        if (weakest) {
+          html += '<p style="font-size:.93rem;margin-top:6px;"><strong>Weakest trap still standing:</strong> ' + esc(weakest.label) + " — fired on " + weakest.count + " exercise" + (weakest.count === 1 ? "" : "s") + ".</p>";
+        } else if (rows.length) {
+          html += '<p style="font-size:.93rem;margin-top:6px;">Every trap that has fired on this device is repaired.</p>';
+        }
+        var rec = -1;
+        if (weakest) {
+          for (var j = 0; j < EXERCISES.length; j++) {
+            var s2 = state.ex[j];
+            if (s2 && s2.locked && s2.correct) continue;
+            var fk = null;
+            try { fk = tfExerciseFamilyKey(j); } catch (e) { fk = null; }
+            if (fk === weakest.key) { rec = j; break; }
+          }
+        }
+        if (rec === -1) {
+          for (var j2 = 0; j2 < EXERCISES.length; j2++) { var s3 = state.ex[j2]; if (!s3 || !s3.locked) { rec = j2; break; } }
+        }
+        if (rec === -1) {
+          for (var j3 = 0; j3 < EXERCISES.length; j3++) { var s4 = state.ex[j3]; if (s4 && s4.locked && !s4.correct) { rec = j3; break; } }
+        }
+        if (rec >= 0) {
+          html += '<p style="font-size:.93rem;margin-top:6px;"><strong>Try next:</strong> Exercise ' + (rec + 1) + " — " + esc(EXERCISES[rec].title) + " (" + esc(EXERCISES[rec].concept) + ").</p>" +
+            '<div class="lockrow"><button class="btn ghost small" type="button" id="myweek-go">Go to Exercise ' + (rec + 1) + "</button></div>";
+        } else if (now.att) {
+          html += '<p style="font-size:.93rem;margin-top:6px;">You have attempted every exercise in the tracer.</p>';
+        }
+      }
+      var sig = html;
+      if (sig === renderMyWeek._sig) return;
+      renderMyWeek._sig = sig;
+      box.innerHTML = html;
+      var go = $("myweek-go");
+      if (go) go.addEventListener("click", function () {
+        var m = /Go to Exercise (\d+)/.exec(go.textContent || "");
+        if (!m) return;
+        var idx = parseInt(m[1], 10) - 1;
+        if (!EXERCISES[idx]) return;
+        if (typeof stopPlayback === "function") stopPlayback();
+        if (typeof exitInstPlay === "function") exitInstPlay();
+        state.current = idx;
+        renderAll();
+        var h = $("ex-title"); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" });
+        announce("Exercise " + (idx + 1) + " opened.");
+      });
+    }
+    renderMyWeek();
+    setInterval(function () { try { renderMyWeek(); } catch (e) {} }, 1200);
+
     /* ================= Misconception concept notes =================
        One plain-language paragraph per named-misconception family,
        written from the diagnoses themselves: what the machine actually
@@ -36120,7 +36903,22 @@ var PINV_ROUNDS = [
       "words cannot be compared": "Strings come with their comparisons built in: < and > on two strings compare them letter by letter, in dictionary order. No loop and no library call is needed — the operator is defined for string exactly as it is for numbers, with letters in place of digits.",
       "cout prints every value the same way": "cout chooses how to print from the type of the value it is handed: a number for an int, the character itself for a char. The same underlying code, 65, prints as 65 from an int box and as A from a char box — the box's type, not the value's history, decides.",
       "a whole number in a char-sized range is a char": "A whole-number literal is an int, whatever its size: 65 is an int that happens to fit in a char, not a char. It becomes a char only when something converts it — a char parameter, a char box, or a cast. Deduction from the plain literal therefore builds the int version.",
-      "the chained calls run right to left": "A chain of << is worked left to right: each insertion finishes before the next begins, and function calls inside the chain are made in that same left-to-right order here. The first call's output reaches the screen first; the chain is a queue, not a stack."
+      "the chained calls run right to left": "A chain of << is worked left to right: each insertion finishes before the next begins, and function calls inside the chain are made in that same left-to-right order here. The first call's output reaches the screen first; the chain is a queue, not a stack.",
+      "the using line is what makes cout exist": "cout exists from the moment iostream is included — it is a name inside the std namespace. using namespace std is only a shortcut that lets a program write the short name; a program that writes the full name, std::cout, resolves it directly and needs no shortcut.",
+      "the prefix prints with the value": "A qualifier such as std:: is part of a name in the code, not part of the value the name handles. It is consumed in resolving which box or stream is meant; what prints is the value handed over, never the qualifier.",
+      "cout prints the name it is handed": "Printing reads the contents of the box it is handed, not the box's name. cout << score prints the number stored in score; the word score appears in the code, not on the screen.",
+      "a namespace is only a comment": "A namespace is a real scope boundary, not a label. A name declared inside one has a longer full name — lab::reading — and code outside the namespace that uses the short name alone is asking for a name that does not exist where it stands, which the compiler refuses.",
+      "an unseen name starts at zero": "C++ does not invent boxes for names it cannot find. An undeclared or unreachable name is a compile error, reported before anything runs — there is no default box and no default value waiting behind a missing declaration.",
+      "the bad line is skipped at run time": "A name that cannot be resolved fails at compile time, before the program exists as a runnable thing. The compiler does not run the good lines and skip the bad one: one unresolved name refuses the entire program, and nothing prints.",
+      "the qualifier points the other way": "A qualifier is read forwards, as an address: lab::total means the total inside lab. The name after the :: is the box, the name before it is the scope holding it — swapping the two reads a different program.",
+      "the namespace box is unreachable": "A namespace groups names; it does not seal them. Any code can reach a namespace's box by using its full name — lab::total — from anywhere the namespace itself is visible. Reachable is the default; the qualifier is the key, and it is not locked.",
+      "the double colon starts in the local scope": "The scope-resolution operator with nothing on its left, ::name, addresses the global scope directly. It does not start from the local scope and work outwards — it names the global box in one step, which is exactly how it steps around a shadowing local.",
+      "the first declaration wins": "Declaration order confers no seniority. A plain name resolves to the nearest enclosing declaration of that name, whether it was written first or last: a local declared later in the function still shadows a global declared earlier in the file.",
+      "only the whole-namespace using works": "There are two using tools. using namespace std imports every name in the namespace at once; a using declaration — using std::cout; — imports exactly one name. Programs may use either, or both, or neither (writing full names throughout).",
+      "the using declaration is only a comment": "A using declaration is an instruction the compiler acts on: after using std::cout;, the name cout in that file refers to std::cout, and plain uses of it are complete, resolved names — not shorthand the compiler tolerates.",
+      "the first using wins": "A using-directive makes a namespace's names reachable; it does not rank them against another namespace's. If two imported namespaces both hold the short name a line uses, the candidates are equal and the name is ambiguous — the earliest import has no priority.",
+      "the last using wins": "A later using-directive adds its namespace's names to the reachable set; it does not remove or demote the names an earlier directive made reachable. Both sets stay live, which is why a shared short name stays ambiguous instead of passing to the newest import.",
+      "an ambiguous name prints both values": "An expression's name must resolve to exactly one box before the program can run. Two equal candidates do not produce two values or a combined run — they produce a compile error, and the program never starts."
     };
     function trapNoteFor(name) {
       try {
