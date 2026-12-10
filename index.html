@@ -2040,6 +2040,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10"/></svg>
           Predict the input
         </button>
+        <button class="mode-btn" type="button" id="mode-mutant" role="tab" aria-controls="mutant-mode" aria-selected="false" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
+          Kill the mutant
+        </button>
         <button class="mode-btn" type="button" id="mode-diag" role="tab" aria-controls="diag-mode" aria-selected="false" aria-pressed="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8 7l7 4M8 17l7-4"/></svg>
           Diagnose the wrong prediction
@@ -2138,6 +2142,7 @@
           <button class="drawer-row" type="button" data-drawer-mode="owncode" aria-current="false"><span class="drawer-row-name">Trace your own code</span><span class="drawer-hint" data-hint="owncode"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="spot" aria-current="false"><span class="drawer-row-name">Spot the difference</span><span class="drawer-hint" data-hint="spot"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="pinv" aria-current="false"><span class="drawer-row-name">Predict the input</span><span class="drawer-hint" data-hint="pinv"></span></button>
+          <button class="drawer-row" type="button" data-drawer-mode="mutant" aria-current="false"><span class="drawer-row-name">Kill the mutant</span><span class="drawer-hint" data-hint="mutant"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="diag" aria-current="false"><span class="drawer-row-name">Diagnose the wrong prediction</span><span class="drawer-hint" data-hint="diag"></span></button>
           <div class="drawer-group-label">Write and author</div>
           <button class="drawer-row" type="button" data-drawer-mode="make" aria-current="false"><span class="drawer-row-name">Make</span><span class="drawer-hint" data-hint="make"></span></button>
@@ -2344,7 +2349,7 @@ for (int i = 0; i < 3; i++) {
             <select class="lecture-select" id="lecture-ex-select" aria-label="Choose an exercise to project"></select>
             <button class="btn" type="button" id="lecture-project-btn">Project this exercise</button>
           </div>
-          <p class="lecture-pick-note">Any of the 191 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
+          <p class="lecture-pick-note">Any of the 221 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
         </div>
 
         <div id="lecture-project" hidden>
@@ -2916,6 +2921,13 @@ for (int i = 0; i < 3; i++) {
           <button class="btn ghost" type="button" id="cc-leave-btn" hidden>Leave class</button>
           <span class="journal-status" id="cc-status" role="status"></span>
         </div>
+        <label style="font-weight:600;font-size:.92rem;display:block;margin-top:12px;" for="tag-input">Your tag (for per-student assignment numbers)</label>
+        <p style="font-size:.88rem;color:var(--ink-soft);margin-top:4px;">If an assignment uses <strong>per-student numbers</strong>, your class code plus this tag derive your own literal values on this device — same trap, different numbers from your classmates, so a copied answer will not match your program. Pick something stable your instructor can recognise, like your initials and seat number. It is stored only on this device and carried by your progress code.</p>
+        <div class="journal-actions">
+          <input type="text" id="tag-input" maxlength="24" placeholder="e.g. EO-14" aria-label="Your student tag" autocomplete="off" spellcheck="false" style="font:inherit;font-size:.95rem;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:min(240px,100%);">
+          <button class="btn" type="button" id="tag-save-btn">Save my tag</button>
+          <span class="journal-status" id="tag-status" role="status"></span>
+        </div>
         <h4 style="margin-top:18px;font-size:.95rem;">Students: notes from your instructor</h4>
         <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">If your instructor hands you a note code (TFN1:) after office hours, paste it here. The notes attach to your exercises on this device, and you will see each one beside its exercise in the Prediction Tracer. Nothing is sent anywhere — the code is the only transfer, as with your progress code.</p>
         <label style="font-weight:600;font-size:.92rem;display:block;margin-top:8px;" for="tfn-paste">Paste an instructor note code</label>
@@ -2952,6 +2964,7 @@ for (int i = 0; i < 3; i++) {
         </div>
         <p style="font-weight:600;font-size:.92rem;margin-top:12px;">Exercises in this assignment</p>
         <div id="assign-exlist" style="display:grid;gap:4px;margin-top:6px;max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;"></div>
+        <label style="display:flex;gap:9px;align-items:baseline;font-size:.93rem;padding:8px 0 0;"><input type="checkbox" id="assign-seeded"><span><strong>Per-student numbers.</strong> Each student's device derives its own literal values from their class code plus their student tag: same trap, same structure, different numbers per student, so copied answers stop working and marking stays comparable. Applies to the exercises that can be re-rolled safely (Exercises 1, 2, 4, 5, 6, 7 and 8); any other exercise in the set keeps its original numbers, and students are told so when they open the assignment.</span></label>
         <div class="journal-actions">
           <button class="btn" type="button" id="assign-create-btn">Create assignment &amp; make its code</button>
           <span class="journal-status" id="assign-create-status" role="status"></span>
@@ -3849,6 +3862,28 @@ int main() {
         <p class="foot"><strong>How this mode fits:</strong> the Prediction Tracer runs programs forwards, and Trace your own code runs yours. This mode runs the same machine in reverse — from a required output back to the input that forces it — which is the shape of testing: pick the input that reaches the behaviour you need to see, including the input that makes the program fail.</p>
       </div><!-- /pinv-mode -->
 
+<div id="mutant-mode" role="tabpanel" tabindex="0" hidden>
+        <section class="bridge-intro">
+          <h2>Kill the mutant: design the test set.</h2>
+          <p>Every round shows a specification and the correct program. Hidden behind it are <strong>faulty variants</strong> of that program — mutants. You choose <strong>up to three inputs</strong>; each input is run against every mutant, and a mutant is <strong>killed</strong> when one of your inputs makes it print something different from the correct program. Your score is how many mutants your test set exposes. The craft being practised is boundary and edge-case choice: the inputs a faulty program is most likely to get wrong.</p>
+        </section>
+        <section class="toolbar" id="mutant-rounds" aria-label="Choose a Kill the mutant round">
+          <div>
+            <div class="tlabel">Rounds — six specifications, in order</div>
+            <div class="exnav" id="mutantnav"></div>
+          </div>
+          <div class="scorebar" id="mutant-scorebar" aria-label="Your Kill the mutant progress"></div>
+        </section>
+        <section class="card" id="mutant-card" style="margin-top:18px;" aria-labelledby="mutant-title">
+          <span class="concept-tag" id="mutant-tag"></span>
+          <h2 id="mutant-title" style="font-size:1.25rem;"></h2>
+          <p class="ch-prompt" id="mutant-task"></p>
+          <div id="mutant-body"></div>
+          <div class="make-msg info show" id="mutant-msg" role="status">Choose up to three inputs, then press Run my tests against the mutants.</div>
+        </section>
+        <p class="foot"><strong>How this mode fits:</strong> the Debugging Gym hands you one faulty program and asks for its breaking input; Make tests your own code with hidden tests. This mode reverses the seat: you are the tester, the faults are hidden, and the skill is choosing inputs — boundaries, edge cases, awkward answers — that a wrong program cannot survive.</p>
+      </div><!-- /mutant-mode -->
+
 <div id="diag-mode" role="tabpanel" tabindex="0" hidden>
         <section class="bridge-intro">
           <h2>Diagnose the wrong prediction: find where a model parted from the machine.</h2>
@@ -3959,7 +3994,7 @@ int main() {
         <div id="instructors-body" hidden>
           <div class="lecture-inst-entry">
             <h4>Lecture mode — run a tracer exercise in front of the class</h4>
-            <p>A single projected screen: pick any of the 179 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
+            <p>A single projected screen: pick any of the 221 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
             <div class="journal-actions"><button class="btn small" type="button" id="lecture-open-btn-2">Open Lecture mode</button></div>
           </div>
                     <div class="studio" id="inst-studio">
@@ -16271,6 +16306,275 @@ int main() {
           correct: 0,
           explain: "The qualified name leaves nothing to guess: <b>poolA::lanes</b> is one specific box, the one holding <b>4</b>. The ambiguity lived in the short name, not in the boxes, so the program compiles and prints <b>4</b>."
         }
+      },
+      {
+        concept: "Floating Point",
+        topic: "Doubles & formatting",
+        title: "The tenth that was never exact",
+        goal: "A <b>double</b> box stores a binary fraction, and most decimal tenths have no exact binary form. What cout prints is a rounded display of the stored value — the print is not the box.",
+        stories: {
+          health: "A clinic app adds a <strong>0.1</strong> dose adjustment to a <strong>0.2</strong> baseline and prints the total dose factor.",
+          psych: "A study program adds an effect size of <strong>0.1</strong> to a baseline of <strong>0.2</strong> and prints the combined effect.",
+          business: "A till program adds a <strong>0.1</strong> surcharge rate to a <strong>0.2</strong> tax rate and prints the combined rate.",
+          arts: "A mixing program adds a <strong>0.1</strong> gain to a <strong>0.2</strong> gain and prints the total gain."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    double x = 0.1;",
+          "    double y = 0.2;",
+          "    cout << x + y << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["0.3", "0.30000000000000004", "0.300000", "0.29999999999999999"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer is close to what the sum box actually holds — but cout never shows all of it by default. A plain print of a double shows about six significant digits, rounded for display: the stored 0.30000000000000004441… is shown as <b>0.3</b>. The extra digits exist in the box; the default print simply does not reveal them. Named misconception: <b>cout shows every digit it holds</b>." },
+          "2": { step: 2, text: "That answer pads the display to six decimal places. The default print does not work in decimal places at all: it shows up to six <em>significant</em> digits and drops trailing zeros, so the sum displays as <b>0.3</b>, with nothing after the 3. Named misconception: <b>the default print pads to six places</b>." },
+          "3": { step: 2, text: "That answer has the stored value landing below 0.3. The stored tenths are each a hair <em>above</em> their decimal names — 0.1 is stored as about 0.10000000000000000555 — and their sum lands a hair above 0.3, not below it. Either way, the default print rounds the display to <b>0.3</b>. Named misconception: <b>decimal tenths are stored exactly</b>." }
+        },
+        steps: [
+          { line: 4, vars: { "x (stored)": ["double", "≈0.10000000000000000555"] }, out: "", note: "The box named <b>x</b> cannot hold exactly one tenth: in binary, 0.1 repeats forever, so the box keeps the nearest value it can represent — a hair <b>above</b> 0.1. The memory box shows the stored value; the code only ever wrote the short name for it." },
+          { line: 5, vars: { "x (stored)": ["double", "≈0.10000000000000000555"], "y (stored)": ["double", "≈0.20000000000000001110"] }, out: "", note: "Same story for <b>y</b>: 0.2 is stored as the nearest binary fraction, again a hair above the decimal value written in the code." },
+          { line: 6, vars: { "x (stored)": ["double", "≈0.10000000000000000555"], "y (stored)": ["double", "≈0.20000000000000001110"], "x + y (stored)": ["double", "≈0.30000000000000004441"], "printed": ["cout", "0.3"] }, out: "0.3", note: "<b>The parting step.</b> The sum in the machine is about 0.30000000000000004441 — not exactly 0.3. But a plain cout print of a double shows only about six significant digits, rounded: the screen gets <b>0.3</b>. Stored value and printed value are two different things, and this line is where they part." },
+          { line: 7, vars: { "x (stored)": ["double", "≈0.10000000000000000555"], "y (stored)": ["double", "≈0.20000000000000001110"] }, out: "0.3", note: "The program ends. Final answer: <b>0.3</b> — a rounded portrait of a stored value that was never exactly three tenths." }
+        ],
+        modify: {
+          prompt: "The marked line now asks for seventeen significant digits. What prints now?",
+          code: "#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n    double x = 0.1;\n    double y = 0.2;\n<mark>    cout << setprecision(17) << x + y << endl;</mark>\n    return 0;\n}",
+          options: ["0.30000000000000004", "0.3", "0.30000000000000000", "0.29999999999999999"],
+          correct: 0,
+          explain: "Asking for more digits reveals what the box held all along: the sum is stored as about 0.30000000000000004441, which at seventeen significant digits prints as <b>0.30000000000000004</b>. The value did not change — only how much of it the print shows."
+        }
+      },
+      {
+        concept: "Floating Point",
+        topic: "Doubles & formatting",
+        title: "Equal-looking is not equal",
+        goal: "The <b>==</b> test compares stored values, not printed ones. A sum that displays as 0.3 can fail an equality test against the literal 0.3, because the two boxes hold different binary fractions.",
+        stories: {
+          health: "A clinic app totals a <strong>0.1</strong> adjustment and a <strong>0.2</strong> baseline, then checks whether the total is exactly <strong>0.3</strong> before printing its verdict.",
+          psych: "A study program adds effect sizes <strong>0.1</strong> and <strong>0.2</strong>, then checks whether the total is exactly <strong>0.3</strong>.",
+          business: "A till program adds rates <strong>0.1</strong> and <strong>0.2</strong>, then checks whether the combined rate is exactly <strong>0.3</strong>.",
+          arts: "A mixing program adds gains <strong>0.1</strong> and <strong>0.2</strong>, then checks whether the total gain is exactly <strong>0.3</strong>."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    double total = 0.1 + 0.2;",
+          "    if (total == 0.3) {",
+          "        cout << \"exact\" << endl;",
+          "    } else {",
+          "        cout << \"not exact\" << endl;",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["not exact", "exact", "0.3", "Nothing — the comparison does not compile"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer trusts the display. Printed plainly, total shows as 0.3 — but <b>==</b> never looks at the display. It compares the stored binary fractions: total holds about 0.30000000000000004441, while the literal 0.3 is stored as about 0.29999999999999998890. Different stored values, so the test fails and the else branch prints. Named misconception: <b>equal-looking doubles are equal</b>." },
+          "2": { step: 1, text: "That answer prints the value instead of the verdict. The program never prints total at all: it prints one of two words, chosen by the equality test — and the test fails, because the stored sum and the stored literal are different binary fractions. Named misconception: <b>the test prints the value it tested</b>." },
+          "3": { step: 1, text: "That answer refuses the comparison itself. Comparing two doubles with <b>==</b> compiles perfectly well — it is the <em>result</em> that surprises, not the legality. The comparison runs, finds two different stored values, and takes the else branch. Named misconception: <b>doubles cannot be compared with ==</b>." }
+        },
+        steps: [
+          { line: 4, vars: { "total (stored)": ["double", "≈0.30000000000000004441"] }, out: "", note: "The sum is stored as the nearest binary fraction to the true sum of the two stored tenths: about <b>0.30000000000000004441</b>, a hair above 0.3. Printed plainly it would display as 0.3 — but the box holds more than the display admits." },
+          { line: 5, vars: { "total (stored)": ["double", "≈0.30000000000000004441"], "0.3 (stored)": ["double", "≈0.29999999999999998890"] }, out: "", note: "<b>The parting step.</b> The literal 0.3 is itself stored as a binary approximation — about <b>0.29999999999999998890</b>, a hair <em>below</em> 0.3. The test compares stored value against stored value: above against below. They are not equal, so the condition is false." },
+          { line: 8, vars: { "total (stored)": ["double", "≈0.30000000000000004441"], "printed": ["cout", "not exact"] }, out: "not exact", note: "The else branch runs and prints <b>not exact</b>. The lesson for real code: test doubles for closeness — is the difference tiny? — never for exact equality after arithmetic." }
+        ],
+        modify: {
+          prompt: "The marked line now adds 0.5 and 0.25, and the test asks about 0.75. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\n\nint main() {\n<mark>    double total = 0.5 + 0.25;</mark>\n    if (total == 0.75) {\n        cout << \"exact\" << endl;\n    } else {\n        cout << \"not exact\" << endl;\n    }\n    return 0;\n}",
+          options: ["exact", "not exact", "0.75", "Nothing — the comparison does not compile"],
+          correct: 0,
+          explain: "Halves and quarters are exact in binary — 0.5, 0.25 and 0.75 are sums of powers of two, so every box holds its value precisely and the equality test passes: <b>exact</b>. It is the decimal tenths that binary cannot hold."
+        }
+      },
+      {
+        concept: "Floating Point",
+        topic: "Doubles & formatting",
+        title: "The price that rounded down",
+        goal: "<b>fixed</b> with <b>setprecision(2)</b> rounds the <em>stored</em> value to two decimal places for display. If the stored value sits a hair below the halfway point, the display rounds down — however the digits were typed.",
+        stories: {
+          health: "A clinic billing program stores a charge of <strong>2.675</strong> and prints it as money, to two decimal places.",
+          psych: "A study program stores a mean score of <strong>2.675</strong> and prints it to two decimal places.",
+          business: "A till program stores a price of <strong>2.675</strong> and prints it as money, to two decimal places.",
+          arts: "A box-office program stores a fee of <strong>2.675</strong> and prints it to two decimal places."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <iomanip>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    double price = 2.675;",
+          "    cout << fixed << setprecision(2) << price << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["2.67", "2.68", "2.675", "2.67000000000000004"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer rounds the digits as typed: 2.675 looks like a halfway case that should go up. But the box does not hold 2.675 — it holds about 2.67499999999999982, a hair <em>below</em> halfway. Formatting rounds the stored value, so the display goes down to <b>2.67</b>. Named misconception: <b>rounding looks at the digits you typed</b>." },
+          "2": { step: 1, text: "That answer ignores the formatting entirely. <b>fixed</b> and <b>setprecision(2)</b> instruct cout to show exactly two digits after the decimal point, so three decimal digits can never reach the screen from this line. Named misconception: <b>formatting is only a suggestion</b>." },
+          "3": { step: 1, text: "That answer shows far more digits than the format allows. With fixed and setprecision(2), the display is exactly two decimal places — the long stored expansion stays in the box and only its rounded portrait, <b>2.67</b>, is printed. Named misconception: <b>the stored expansion reaches the screen</b>." }
+        },
+        steps: [
+          { line: 5, vars: { "price (stored)": ["double", "≈2.67499999999999982"] }, out: "", note: "The literal 2.675 has no exact binary form. The nearest value the box can hold is about <b>2.67499999999999982</b> — just below the halfway point between 2.67 and 2.68. That hair's breadth decides the print." },
+          { line: 6, vars: { "price (stored)": ["double", "≈2.67499999999999982"], "printed": ["cout", "2.67"] }, out: "2.67", note: "<b>The parting step.</b> fixed with setprecision(2) rounds the <em>stored</em> value to two decimal places. Stored value below halfway rounds down: the screen shows <b>2.67</b>. The box itself is unchanged — formatting only governs the portrait." },
+          { line: 7, vars: { "price (stored)": ["double", "≈2.67499999999999982"] }, out: "2.67", note: "The program ends with price still holding its long binary approximation. Final answer: <b>2.67</b>." }
+        ],
+        modify: {
+          prompt: "The marked line now stores 1.005 instead of 2.675. What prints now?",
+          code: "#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n<mark>    double price = 1.005;</mark>\n    cout << fixed << setprecision(2) << price << endl;\n    return 0;\n}",
+          options: ["1.00", "1.01", "1.005", "1.0"],
+          correct: 0,
+          explain: "1.005 is also stored a hair below its typed digits — about 1.00499999999999989 — so rounding the stored value to two places goes down: <b>1.00</b>. Money stored in a double carries this trap in every halfway case."
+        }
+      },
+      {
+        concept: "Floating Point",
+        topic: "Doubles & formatting",
+        title: "Four digits, twice",
+        goal: "Without <b>fixed</b>, <b>setprecision</b> counts <em>significant digits</em>, not decimal places — and once set, the precision <em>sticks</em> for every later print until it is changed.",
+        stories: {
+          health: "A clinic program stores a ratio of <strong>3.14159265</strong>, sets the print precision to four, and prints the ratio twice.",
+          psych: "A study program stores a statistic of <strong>3.14159265</strong>, sets the print precision to four, and prints it twice.",
+          business: "A till program stores a conversion rate of <strong>3.14159265</strong>, sets the print precision to four, and prints it twice.",
+          arts: "A design program stores a scale factor of <strong>3.14159265</strong>, sets the print precision to four, and prints it twice."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <iomanip>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    double pi = 3.14159265;",
+          "    cout << setprecision(4) << pi << \" \" << pi << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["3.142 3.142", "3.1416 3.1416", "3.142 3.14159", "3.1416 3.14159"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer reads setprecision(4) as four decimal places. Without <b>fixed</b>, the number counts <em>significant digits</em> in total: four significant digits of 3.14159265 are 3.142 — one digit before the point and three after. Four decimal places is what fixed would have meant. Named misconception: <b>setprecision counts decimal places</b>." },
+          "2": { step: 1, text: "That answer lets the format expire after one print. Precision is <em>sticky</em>: setprecision(4) stays in force for the rest of the stream's life, so the second print of pi is rounded to the same four significant digits as the first. Named misconception: <b>the format is spent after one print</b>." },
+          "3": { step: 1, text: "That answer makes both mistakes at once: four decimal places for the first print, and a format that expires before the second. The truth is four significant digits, applied twice: <b>3.142 3.142</b>. Named misconception: <b>precision means places and then resets</b>." }
+        },
+        steps: [
+          { line: 5, vars: { "pi (stored)": ["double", "≈3.14159265000000021"] }, out: "", note: "The box holds the nearest binary fraction to 3.14159265. Nothing has printed yet; the stored value keeps far more digits than any print in this program will show." },
+          { line: 6, vars: { "pi (stored)": ["double", "≈3.14159265000000021"], "printed": ["cout", "3.142 3.142"] }, out: "3.142 3.142", note: "<b>The parting step.</b> setprecision(4) without fixed means four <em>significant</em> digits: 3.14159265 displays as <b>3.142</b>. The setting sticks, so the second pi in the same chain prints identically: <b>3.142 3.142</b>." },
+          { line: 7, vars: { "pi (stored)": ["double", "≈3.14159265000000021"] }, out: "3.142 3.142", note: "The program ends. The box never changed; only the portrait was cropped, twice, by the same sticky setting." }
+        ],
+        modify: {
+          prompt: "The marked line now sets the precision to two instead of four. What prints now?",
+          code: "#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n    double pi = 3.14159265;\n<mark>    cout << setprecision(2) << pi << \" \" << pi << endl;</mark>\n    return 0;\n}",
+          options: ["3.1 3.1", "3.14 3.14", "3.1 3.14159", "3.14 3.14159"],
+          correct: 0,
+          explain: "Two significant digits of 3.14159265 are <b>3.1</b>, and the sticky setting applies to both prints: <b>3.1 3.1</b>. Two decimal places would have needed fixed."
+        }
+      },
+      {
+        concept: "Floating Point",
+        topic: "Doubles & formatting",
+        title: "The width that works once",
+        goal: "<b>setw</b> sets the field width for the <em>next printed item only</em>. Unlike setprecision, it does not stick: after one item, the width resets to zero.",
+        stories: {
+          health: "A clinic program prints a ward number, <strong>42</strong>, in a field six characters wide, then prints the same number again.",
+          psych: "A study program prints a participant number, <strong>42</strong>, in a field six characters wide, then prints it again.",
+          business: "A till program prints a quantity, <strong>42</strong>, in a field six characters wide, then prints it again.",
+          arts: "A box-office program prints a seat number, <strong>42</strong>, in a field six characters wide, then prints it again."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <iomanip>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    cout << setw(6) << 42 << 42 << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print? (Spaces are shown as ·)",
+        options: ["····4242", "····42····42", "42····42", "00004242"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer lets the width stick, the way setprecision does. <b>setw</b> is the exception: it sizes the field for the next item only, then resets to zero. The first 42 is padded to six characters; the second prints at its natural width, hard against the first. Named misconception: <b>setw sticks like setprecision</b>." },
+          "2": { step: 1, text: "That answer pads the second item and not the first, as if setw queued up behind the value. Manipulators act where they stand in the chain: setw(6) comes before the first 42, so the first field is the wide one. Named misconception: <b>the width applies to the item before it</b>." },
+          "3": { step: 1, text: "That answer pads with zeros. The default padding character is the <em>space</em>: a six-wide field holding 42 is four spaces and then the digits, right-aligned. Zeros would need setfill('0'), which this program never asks for. Named misconception: <b>width pads with zeros</b>." }
+        },
+        steps: [
+          { line: 4, vars: {}, out: "", note: "The program has one printing line, and everything in it happens left to right: a width request, a number, another number. Watch which number the width attaches to." },
+          { line: 5, vars: { "printed": ["cout", "····4242"] }, out: "····4242", note: "<b>The parting step.</b> setw(6) reserves a six-character field for the next item: 42 is right-aligned in it, giving four spaces then the digits. The width then resets, so the second 42 prints immediately after, at natural width: <b>····4242</b>." },
+          { line: 6, vars: { "printed": ["cout", "····4242"] }, out: "····4242", note: "The program ends. One setw, one widened field: width is the one formatting setting that does not stick." }
+        ],
+        modify: {
+          prompt: "The marked line now asks for setw(6) before each number. What prints now? (Spaces are shown as ·)",
+          code: "#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n<mark>    cout << setw(6) << 42 << setw(6) << 42 << endl;</mark>\n    return 0;\n}",
+          options: ["····42····42", "····4242", "42····42", "000042000042"],
+          correct: 0,
+          explain: "Each setw sizes the one field after it, so asking twice widens both fields: <b>····42····42</b>. That is the working rule for tables: repeat setw before every column."
+        }
+      },
+      {
+        concept: "Floating Point",
+        topic: "Doubles & formatting",
+        title: "Ten tenths, almost one",
+        goal: "Adding an inexact tenth ten times accumulates the inexactness. The total can print as <b>1.00</b> while failing an equality test against 1.0 — the display and the box disagree again, now after a loop.",
+        stories: {
+          health: "A clinic app adds a <strong>0.1</strong> dose ten times, checks whether the total is exactly <strong>1.0</strong>, and otherwise prints the total to two places.",
+          psych: "A study program adds <strong>0.1</strong> ten times, checks whether the total is exactly <strong>1.0</strong>, and otherwise prints it to two places.",
+          business: "A till program adds a <strong>0.1</strong> charge ten times, checks whether the total is exactly <strong>1.0</strong>, and otherwise prints it to two places.",
+          arts: "A mixing program adds <strong>0.1</strong> of gain ten times, checks whether the total is exactly <strong>1.0</strong>, and otherwise prints it to two places."
+        },
+        code: [
+          "#include <iostream>",
+          "#include <iomanip>",
+          "using namespace std;",
+          "",
+          "int main() {",
+          "    double total = 0;",
+          "    for (int i = 0; i < 10; i++) {",
+          "        total += 0.1;",
+          "    }",
+          "    if (total == 1.0) {",
+          "        cout << \"exactly one\" << endl;",
+          "    } else {",
+          "        cout << fixed << setprecision(2) << total << endl;",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["1.00", "exactly one", "0.99", "0.9999999999999999"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer trusts ten tenths to make a whole. Each addition adds the stored approximation of 0.1, and the rounding at every step leaves the total at about 0.99999999999999989 — close to one, but not one. The equality test compares stored values and fails, so the else branch prints. Named misconception: <b>adding tenths reaches exactly one</b>." },
+          "2": { step: 2, text: "That answer truncates instead of rounding. The stored total, about 0.99999999999999989, rounds <em>up</em> to two decimal places: the display is <b>1.00</b>. Formatting rounds to nearest; it does not chop digits off. Named misconception: <b>formatting truncates the display</b>." },
+          "3": { step: 2, text: "That answer shows the stored expansion, but the else branch formats with fixed and setprecision(2): exactly two decimal places reach the screen. The long tail stays in the box; its rounded portrait is <b>1.00</b>. Named misconception: <b>the stored expansion reaches the screen</b>." }
+        },
+        steps: [
+          { line: 5, vars: { "total (stored)": ["double", "0"] }, out: "", note: "The total starts at exactly zero — one of the few values a double holds precisely." },
+          { line: 7, vars: { "total (stored)": ["double", "≈0.99999999999999989"], "i": ["int", "10"] }, out: "", note: "Ten passes add the stored approximation of 0.1 ten times. Each addition rounds to the nearest representable value, and the errors accumulate: after the loop the box holds about <b>0.99999999999999989</b>, a hair below one. The loop ran exactly ten times; the shortfall is in the arithmetic, not the counting." },
+          { line: 9, vars: { "total (stored)": ["double", "≈0.99999999999999989"] }, out: "", note: "<b>The parting step.</b> The test total == 1.0 compares stored values: 0.99999999999999989 is not 1.0, so the condition is false — even though the total would display as 1.00 at two places. Display and box part company here." },
+          { line: 12, vars: { "total (stored)": ["double", "≈0.99999999999999989"], "printed": ["cout", "1.00"] }, out: "1.00", note: "The else branch formats the stored total to two decimal places, rounding to nearest: <b>1.00</b>. A program can print 1.00 from a box that does not hold one — which is why money and equality tests need more care than this." }
+        ],
+        modify: {
+          prompt: "The marked lines now add 0.25 four times instead of 0.1 ten times. What prints now?",
+          code: "#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n    double total = 0;\n<mark>    for (int i = 0; i < 4; i++) {\n        total += 0.25;\n    }</mark>\n    if (total == 1.0) {\n        cout << \"exactly one\" << endl;\n    } else {\n        cout << fixed << setprecision(2) << total << endl;\n    }\n    return 0;\n}",
+          options: ["exactly one", "1.00", "0.99", "0.9999999999999999"],
+          correct: 0,
+          explain: "A quarter is a power-of-two fraction, stored exactly, and four exact quarters sum to exactly one: the equality test passes and the program prints <b>exactly one</b>. Tenths are the inexact ones."
+        }
       }
     ];
 
@@ -16513,7 +16817,8 @@ int main() {
       { name: "Files — writing to a file", list: [191, 192, 193, 194, 195, 196] },
       { name: "Programs — command-line arguments", list: [197, 198, 199, 200, 201, 202] },
       { name: "Templates — one recipe, many types", list: [203, 204, 205, 206, 207, 208] },
-      { name: "Namespaces — names & scope resolution", list: [209, 210, 211, 212, 213, 214] }
+      { name: "Namespaces — names & scope resolution", list: [209, 210, 211, 212, 213, 214] },
+      { name: "Numbers — floating point & formatting", list: [215, 216, 217, 218, 219, 220] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -26679,6 +26984,26 @@ int main() {
       }
       return s;
     }
+    /* iostream defaultfloat at a set precision: significant digits,
+       trailing zeros dropped, exponent form outside the plain range —
+       the %g shape cout produces without fixed. */
+    function makeFmtDoublePrec(v, prec) {
+      if (v === 0) return "0";
+      if (!isFinite(v)) return v > 0 ? "inf" : "-inf";
+      var p = Math.max(1, prec);
+      var exp = Math.floor(Math.log10(Math.abs(v)));
+      var out;
+      if (exp >= -4 && exp < p) {
+        out = v.toFixed(Math.max(0, p - 1 - exp));
+        if (out.indexOf(".") >= 0) out = out.replace(/0+$/, "").replace(/\.$/, "");
+      } else {
+        out = v.toExponential(p - 1);
+        var parts = out.split("e"), m = parts[0], e = parseInt(parts[1], 10);
+        if (m.indexOf(".") >= 0) m = m.replace(/0+$/, "").replace(/\.$/, "");
+        out = m + "e" + (e < 0 ? "-" : "+") + (Math.abs(e) < 10 ? "0" : "") + Math.abs(e);
+      }
+      return out;
+    }
     function makeFmtVal(val, line) {
       if (val.t === "int") return String(val.v);
       if (val.t === "char") return String.fromCharCode(val.v);
@@ -26954,7 +27279,7 @@ int main() {
         funcs: funcs, classes: parsedAll.classes || {}, templates: parsedAll.templates || {}, statics: {}, curFunc: null, out: "", steps: 0, depth: 0,
         rawInput: inputStr === null || inputStr === undefined ? "" : String(inputStr),
         inChar: 0, cinFail: false,
-        fmtFixed: false, fmtPrec: 2,
+        fmtFixed: false, fmtPrec: 2, fmtPrecSet: false, fmtWidth: 0,
         vfiles: opts.files || {}, fileStates: {}, filesOut: {}, outCells: [],
         trace: !!opts.trace, traceSteps: []
       };
@@ -27883,12 +28208,22 @@ int main() {
               if (item.kind === "var" && item.name === "fixed") { ctx.fmtFixed = true; continue; }
               if (item.kind === "var" && item.name === "defaultfloat") { ctx.fmtFixed = false; continue; }
               if (item.kind === "call" && item.name === "setprecision") {
-                if (item.args.length === 1) ctx.fmtPrec = Math.max(0, Math.trunc(makeNum(evalExpr(env, item.args[0]), node.line, "inside setprecision()")));
+                if (item.args.length === 1) { ctx.fmtPrec = Math.max(0, Math.trunc(makeNum(evalExpr(env, item.args[0]), node.line, "inside setprecision()"))); ctx.fmtPrecSet = true; }
+                continue;
+              }
+              if (item.kind === "call" && item.name === "setw") {
+                if (item.args.length === 1) ctx.fmtWidth = Math.max(0, Math.trunc(makeNum(evalExpr(env, item.args[0]), node.line, "inside setw()")));
                 continue;
               }
               var v = evalExpr(env, item);
-              if (v.t === "double" && ctx.fmtFixed) ctx.out += v.v.toFixed(ctx.fmtPrec);
-              else ctx.out += makeFmtVal(v, node.line);
+              var piece;
+              if (v.t === "double" && ctx.fmtFixed) piece = v.v.toFixed(ctx.fmtPrec);
+              else if (v.t === "double" && ctx.fmtPrecSet) piece = makeFmtDoublePrec(v.v, ctx.fmtPrec);
+              else piece = makeFmtVal(v, node.line);
+              /* setw sizes one field only, then resets (2026-12-10). */
+              if (v.t !== "endl" && ctx.fmtWidth > piece.length) piece = new Array(ctx.fmtWidth - piece.length + 1).join(" ") + piece;
+              if (v.t !== "endl") ctx.fmtWidth = 0;
+              ctx.out += piece;
               if (ctx.out.length > 60000) fail(node.line, "this program has printed an enormous amount of output — this looks like an infinite loop printing forever. The program has stopped.");
             }
             return;
@@ -27904,10 +28239,17 @@ int main() {
             for (var oi = 0; oi < node.items.length; oi++) {
               var oitem = node.items[oi];
               if (oitem.kind === "var" && oitem.name === "fixed") { ctx.fmtFixed = true; continue; }
-              if (oitem.kind === "call" && oitem.name === "setprecision") { if (oitem.args.length === 1) ctx.fmtPrec = Math.max(0, Math.trunc(makeNum(evalExpr(env, oitem.args[0]), node.line, "inside setprecision()"))); continue; }
+              if (oitem.kind === "var" && oitem.name === "defaultfloat") { ctx.fmtFixed = false; continue; }
+              if (oitem.kind === "call" && oitem.name === "setprecision") { if (oitem.args.length === 1) { ctx.fmtPrec = Math.max(0, Math.trunc(makeNum(evalExpr(env, oitem.args[0]), node.line, "inside setprecision()"))); ctx.fmtPrecSet = true; } continue; }
+              if (oitem.kind === "call" && oitem.name === "setw") { if (oitem.args.length === 1) ctx.fmtWidth = Math.max(0, Math.trunc(makeNum(evalExpr(env, oitem.args[0]), node.line, "inside setw()"))); continue; }
               var ov = evalExpr(env, oitem);
               if (ov.t === "endl") sawEndl = true;
-              obuf += (ov.t === "double" && ctx.fmtFixed) ? ov.v.toFixed(ctx.fmtPrec) : makeFmtVal(ov, node.line);
+              var opiece = (ov.t === "double" && ctx.fmtFixed) ? ov.v.toFixed(ctx.fmtPrec)
+                : (ov.t === "double" && ctx.fmtPrecSet) ? makeFmtDoublePrec(ov.v, ctx.fmtPrec)
+                : makeFmtVal(ov, node.line);
+              if (ov.t !== "endl" && ctx.fmtWidth > opiece.length) opiece = new Array(ctx.fmtWidth - opiece.length + 1).join(" ") + opiece;
+              if (ov.t !== "endl") ctx.fmtWidth = 0;
+              obuf += opiece;
               if (obuf.length > 60000) fail(node.line, "this program has written an enormous amount — this looks like an infinite loop. The program has stopped.");
             }
             /* Writes collect in the stream's buffer. endl flushes (it is
@@ -29314,9 +29656,10 @@ int main() {
       $("owncode-mode").hidden = mode !== "owncode";
       $("spot-mode").hidden = mode !== "spot";
       $("pinv-mode").hidden = mode !== "pinv";
+      $("mutant-mode").hidden = mode !== "mutant";
       $("diag-mode").hidden = mode !== "diag";
       $("make-mode").hidden = mode !== "make";
-      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","diag","make"].forEach(function(m){
+      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","make"].forEach(function(m){
         var b = $("mode-" + m);
         b.setAttribute("aria-selected", mode === m ? "true" : "false");
         b.setAttribute("aria-pressed", mode === m ? "true" : "false");
@@ -29334,6 +29677,7 @@ int main() {
       if (mode === "owncode") renderOwn();
       if (mode === "spot") renderSpot();
       if (mode === "pinv") renderPinv();
+      if (mode === "mutant") renderMutant();
       if (mode === "diag") renderWpred();
       if (mode === "make") renderMake();
       if (typeof renderRoute === "function") { routeLastSig = ""; renderRoute(); }
@@ -29352,13 +29696,14 @@ int main() {
     $("mode-owncode").addEventListener("click", function () { setMode("owncode"); });
     $("mode-spot").addEventListener("click", function () { setMode("spot"); });
     $("mode-pinv").addEventListener("click", function () { setMode("pinv"); });
+    $("mode-mutant").addEventListener("click", function () { setMode("mutant"); });
     $("mode-diag").addEventListener("click", function () { setMode("diag"); });
     $("mode-make").addEventListener("click", function () { setMode("make"); });
 
 
     /* ---------------- Mode tabs: arrow-key navigation ---------------- */
     (function(){
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","diag","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","make"];
       var tablist = document.getElementById("mode-tablist");
       if (tablist) tablist.addEventListener("keydown", function(e){
         if (!(e.target.classList && e.target.classList.contains("mode-btn"))) return;
@@ -29379,12 +29724,12 @@ int main() {
        and the tab bar is untouched. */
     var MODE_NAMES = {
       bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", diag: "Diagnose the wrong prediction", make: "Make"
+      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", make: "Make"
     };
     var drawerIsOpen = false;
     var drawerHideTimer = null;
     function currentModeKey() {
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","diag","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","make"];
       for (var i = 0; i < order.length; i++) {
         var b = $("mode-" + order[i]);
         if (b && b.getAttribute("aria-selected") === "true") return order[i];
@@ -29403,6 +29748,7 @@ int main() {
         if (mode === "perr" && typeof perrDoneCount === "function") return perrDoneCount() + " / " + PERR_ROUNDS.length;
         if (mode === "spot" && typeof spotDoneCount === "function") return spotDoneCount() + " / " + SPOT_ROUNDS.length;
         if (mode === "pinv" && typeof pinvDoneCount === "function") return pinvDoneCount() + " / " + PINV_ROUNDS.length;
+        if (mode === "mutant" && typeof mutantDoneCount === "function") return mutantDoneCount() + " / " + MUTANT_ROUNDS.length;
         if (mode === "diag" && typeof diagDoneCount === "function") return diagDoneCount() + " / " + DIAG_ROUNDS.length;
         if (mode === "make" && typeof makeDoneCount === "function") return makeDoneCount() + " / " + MAKE_PROMPTS.length;
       } catch (e) {}
@@ -29692,7 +30038,7 @@ int main() {
        tfHydrate path applies it field by field (unknown fields are ignored
        by that hydration and dropped by the next tfCollect save; missing
        optional sections default the same way an older save's would). */
-    var TF_PROGRESS_ARRAY_KEYS = ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "authoredExercises", "instructorExercises", "assignments"];
+    var TF_PROGRESS_ARRAY_KEYS = ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "mutant", "diag", "make", "authoredExercises", "instructorExercises", "assignments"];
     /* Account-ready schema marker (2026-11-29): every progress object
        tfCollect() produces — the local save and the exported file alike —
        carries `schema` naming the format and its version, so a future
@@ -29700,7 +30046,7 @@ int main() {
        marker is strictly additive: older saves and files without it
        still validate, load, and merge exactly as before. */
     var TF_PROGRESS_SCHEMA = "tracefirst-progress/1";
-    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "addrPref", "asmPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "classCode", "exitTicket", "preClass", "marginNotes", "pacingPlan", "weekChallenge", "weekLog"];
+    var TF_PROGRESS_KNOWN_KEYS = ["v", "schema", "bitsFormat", "playbackSpeed", "bgTheme", "reduceMotionPref", "largeTextPref", "readAloudPref", "focusPref", "addrPref", "asmPref", "primerRead", "boltTourSeen", "tracer", "bolt", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "mutant", "diag", "make", "challenges", "authoredExercises", "instructorExercises", "assignments", "quiz", "gap", "lastTracer", "testOut", "variants", "diagPair", "classRoster", "classCode", "studentTag", "exitTicket", "preClass", "marginNotes", "pacingPlan", "weekChallenge", "weekLog"];
     function tfIsPlainObj(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
     function tfCloneJson(x) { return JSON.parse(JSON.stringify(x)); }
     function tfValidateProgressFile(d) {
@@ -29708,7 +30054,7 @@ int main() {
       if (d.v !== 1) return false;
       if (d.schema !== undefined && typeof d.schema !== "string") return false;
       if (!Array.isArray(d.tracer)) return false;
-      var arrayKeys = ["gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make", "authoredExercises", "instructorExercises", "assignments"];
+      var arrayKeys = ["gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "mutant", "diag", "make", "authoredExercises", "instructorExercises", "assignments"];
       for (var i = 0; i < arrayKeys.length; i++) {
         if (d[arrayKeys[i]] !== undefined && !Array.isArray(d[arrayKeys[i]])) return false;
       }
@@ -29727,6 +30073,7 @@ int main() {
       if (d.addrPref !== undefined && typeof d.addrPref !== "boolean") return false;
       if (d.asmPref !== undefined && typeof d.asmPref !== "boolean") return false;
       if (d.classCode !== undefined && typeof d.classCode !== "string") return false;
+      if (d.studentTag !== undefined && typeof d.studentTag !== "string") return false;
       if (d.quiz !== undefined && d.quiz !== null && !tfIsPlainObj(d.quiz)) return false;
       if (d.primerRead !== undefined && typeof d.primerRead !== "boolean") return false;
       if (d.boltTourSeen !== undefined && typeof d.boltTourSeen !== "boolean") return false;
@@ -29844,7 +30191,7 @@ int main() {
       out.schema = TF_PROGRESS_SCHEMA;
       // Indexed activity lists: keep the current record per item; take the
       // file's item only where the current progress has nothing there.
-      ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "diag", "make"].forEach(function (k) {
+      ["tracer", "gym", "refactor", "bridge", "order", "match", "perr", "spot", "pinv", "mutant", "diag", "make"].forEach(function (k) {
         if (imp[k] !== undefined) out[k] = tfMergeListSection(k, cur[k], imp[k]);
       });
       // Free-standing collections: keep everything current, add file items
@@ -30404,6 +30751,7 @@ int main() {
     var currentAssignment = null;
     function assignEncode(a) {
       var payload = { t: a.title, d: a.due, e: a.exs.map(function (i) { return i + 1; }) };
+      if (a.seeded) payload.sv = 1;
       var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
       return "TFA1:" + b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
@@ -30422,8 +30770,47 @@ int main() {
         var exs = [];
         obj.e.forEach(function (n) { if (typeof n === "number" && n >= 1 && n <= EXERCISES.length) exs.push(n - 1); });
         if (!exs.length) return null;
-        return { title: obj.t.slice(0, 120) || "Assignment", due: (typeof obj.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(obj.d)) ? obj.d : "", exs: exs };
+        return { title: obj.t.slice(0, 120) || "Assignment", due: (typeof obj.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(obj.d)) ? obj.d : "", exs: exs, seeded: obj.sv === 1 };
       } catch (e) { return null; }
+    }
+    /* Per-student seeded variants (2026-12-10). When an assignment
+       carries the seeded flag, opening it derives each supported
+       exercise's literal values from the student's class code plus
+       student tag plus the exercise index — deterministic on every
+       device, with no account and no server. The derivation reuses
+       the fresh-numbers variant generators (exercises 1, 2, 4, 5, 6,
+       7 and 8), so the trap, step structure, option order and correct
+       option index are identical for every student; only the numbers
+       differ. That is what keeps the instructor reveal working: an
+       option split collected from TFP1: codes still compares like
+       with like, and the snapshot view can recompute a student's
+       exact numbers from the class code and tag their code carries.
+       Exercises without a generator keep their original numbers, and
+       the assignment view says so plainly. Seeds persist through the
+       existing additive `variants` field, so the student's numbers
+       survive a reload exactly as a retake variant does. */
+    function seededSeedFor(idx, cc, tg) {
+      var str = tfClassCodeClean(cc || "") + "|" + tfStudentTagClean(tg || "") + "|" + idx;
+      var h = 2166136261;
+      for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0) % 2000000000 + 1;
+    }
+    function seededSupported(idx) {
+      return typeof VAR_GENERATORS !== "undefined" && !!VAR_GENERATORS[idx];
+    }
+    function applySeededAssignment(a) {
+      var applied = [], kept = [];
+      var cc = (typeof classCode !== "undefined") ? tfClassCodeClean(classCode) : "";
+      var tg = (typeof studentTag !== "undefined") ? tfStudentTagClean(studentTag) : "";
+      a.exs.forEach(function (idx) {
+        if (seededSupported(idx) && typeof installVariant === "function" && typeof variantSeeds !== "undefined") {
+          variantSeeds[idx] = seededSeedFor(idx, cc, tg);
+          if (installVariant(idx)) { applied.push(idx); return; }
+        }
+        kept.push(idx);
+      });
+      if (applied.length && typeof tfSave === "function") { try { tfSave(); } catch (e) {} }
+      return { applied: applied, kept: kept, cc: cc, tg: tg };
     }
     function assignSlug(title) {
       var s = String(title || "assignment").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -30480,6 +30867,7 @@ int main() {
         '<p style="font-size:.93rem;color:var(--ink-soft);margin-top:4px;">Due: ' + (a.due ? esc(a.due) : "no due date") +
         (pastDue ? ' <strong style="color:var(--rust);">· past due</strong>' : "") +
         " · " + doneN + " of " + a.exs.length + " attempted in this browser's record.</p>" +
+        (a.seeded ? '<p style="font-size:.93rem;margin-top:6px;border:1.5px dashed var(--accent);border-radius:10px;padding:10px 12px;">This assignment uses <strong>per-student numbers</strong>: supported exercises carry literal values derived from your class code and your tag on this device — the same trap as your classmates, with different numbers. Open the assignment before you start, and make sure your class code and tag are set, or your numbers will not be personal to you.</p>' : "") +
         (a.title.indexOf("Exit ticket") === 0 ? '<p style="font-size:.93rem;margin-top:6px;border:1.5px dashed var(--accent);border-radius:10px;padding:10px 12px;">This is an <strong>exit ticket</strong>: work the one exercise below, lock your prediction, then hand your instructor your progress code (TFP1:) from <strong>Office-hours progress code</strong> in these tools. That code is how your prediction gets back — nothing is sent anywhere by the page itself.</p>' : "") +
         (a.title.indexOf("Pre-class check") === 0 ? '<p style="font-size:.93rem;margin-top:6px;border:1.5px dashed var(--accent);border-radius:10px;padding:10px 12px;">This is a <strong>pre-class check</strong>: work the one exercise below, lock your prediction, then hand your instructor your progress code (TFP1:) from <strong>Office-hours progress code</strong> in these tools before class. That code is how your prediction gets back — nothing is sent anywhere by the page itself.</p>' : "") +
         '<ul style="list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px;">' + rowsHtml + "</ul>" +
@@ -30511,10 +30899,28 @@ int main() {
       }
       currentAssignment = a;
       try { if (typeof wkNoteOpenedAssignment === "function") wkNoteOpenedAssignment(a); } catch (e) {}
+      var seededNote = "";
+      if (a.seeded) {
+        var res = applySeededAssignment(a);
+        if (res.applied.length) {
+          seededNote = " Per-student numbers are on: Exercise" + (res.applied.length === 1 ? " " : "s ") +
+            res.applied.map(function (i) { return i + 1; }).join(", ") +
+            " now carry your own values, derived from your class code and tag on this device.";
+        }
+        if (res.kept.length) {
+          seededNote += " Exercise" + (res.kept.length === 1 ? " " : "s ") +
+            res.kept.map(function (i) { return i + 1; }).join(", ") +
+            " keep" + (res.kept.length === 1 ? "s" : "") + " the original numbers — those exercises cannot be re-rolled safely.";
+        }
+        if (!res.cc || !res.tg) {
+          seededNote += " Warning: " + (!res.cc && !res.tg ? "no class code and no tag are set on this device" : !res.cc ? "no class code is set on this device" : "no student tag is set on this device") +
+            ", so your numbers are not yet personal to you. Join your class and save a tag in Office-hours progress code above, then open this assignment again before you start.";
+        }
+      }
       renderAssignView();
       var tools = $("session-tools"); if (tools) tools.open = true;
       var sec = $("assign-section"); if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-      if (status) status.textContent = sourceNote || ("Opened “" + a.title + "” — " + a.exs.length + " exercises.");
+      if (status) status.textContent = (sourceNote || ("Opened “" + a.title + "” — " + a.exs.length + " exercises.")) + seededNote;
       announce("Assignment opened: " + a.title + ".");
       return true;
     }
@@ -30545,7 +30951,7 @@ int main() {
         var row = document.createElement("div");
         row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:6px;";
         var code = assignEncode(a);
-        row.innerHTML = '<span><strong>' + esc(a.title) + "</strong> <span style=\"color:var(--ink-soft);font-size:.88rem;\">· due " + (a.due ? esc(a.due) : "—") + " · " + a.exs.length + ' exercises</span><br><span style="font-family:\'IBM Plex Mono\',monospace;font-size:.78rem;word-break:break-all;">' + esc(code) + "</span></span>";
+        row.innerHTML = '<span><strong>' + esc(a.title) + "</strong> <span style=\"color:var(--ink-soft);font-size:.88rem;\">· due " + (a.due ? esc(a.due) : "—") + " · " + a.exs.length + ' exercises' + (a.seeded ? " · per-student numbers" : "") + '</span><br><span style="font-family:\'IBM Plex Mono\',monospace;font-size:.78rem;word-break:break-all;">' + esc(code) + "</span></span>";
         var acts = document.createElement("span");
         acts.style.cssText = "display:inline-flex;gap:8px;flex-wrap:wrap;";
         function mkBtn(label, fn) { var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost small"; b.textContent = label; b.addEventListener("click", fn); return b; }
@@ -30584,7 +30990,8 @@ int main() {
         if (!title) { if (status) status.textContent = "Give the assignment a title first."; return; }
         if (!due) { if (status) status.textContent = "Pick a due date first."; return; }
         if (!exs.length) { if (status) status.textContent = "Tick at least one exercise first."; return; }
-        var a = { title: title.slice(0, 120), due: due, exs: exs };
+        var seededBox = $("assign-seeded");
+        var a = { title: title.slice(0, 120), due: due, exs: exs, seeded: !!(seededBox && seededBox.checked) };
         assignments.push(a);
         if (typeof tfSave === "function") tfSave();
         renderAssignSaved();
@@ -34839,6 +35246,96 @@ var PINV_ROUNDS = [
     var pinvState = { current: 0, rounds: PINV_ROUNDS.map(function () { return pinvFreshRound(); }) };
     function pinvDoneCount() { return pinvState.rounds.filter(function (r) { return r && r.done; }).length; }
 
+    /* ---------------- Kill the mutant (2026-12-10) ----------------
+       Test-design rounds. The student is shown a specification and the
+       correct program, then chooses up to three inputs from a list.
+       Each chosen input is run against hidden faulty variants
+       (mutants) of the program; a mutant is killed when a chosen
+       input makes it print something different from the correct
+       program. The score is mutants killed. Distinct from "Right
+       answer, wrong program" in the Debugging Gym (one faulty program,
+       find its breaking input) and from Make's hidden tests (the
+       student's own code tested for them): here the student designs
+       the test set, and the lesson is boundary and edge-case choice.
+       A surviving mutant's fault stays hidden until every mutant is
+       killed, so a second run is still a design problem, not a lookup.
+       Kill sets and outputs were verified by executing correct and
+       mutant semantics for every listed input before authoring. */
+    var MUTANT_ROUNDS = [
+      { concept: "Branching · band boundaries", title: "Grade bands",
+        spec: "The program reads one score and prints a letter grade: A from 90, B from 80, C from 70, F below 70. Three faulty variants of this program exist. Choose up to three scores to test with, and kill as many variants as you can.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int score = 0;", "    cin >> score;", "    if (score >= 90) {", "        cout << \"A\";", "    } else if (score >= 80) {", "        cout << \"B\";", "    } else if (score >= 70) {", "        cout << \"C\";", "    } else {", "        cout << \"F\";", "    }", "    return 0;", "}"],
+        inputs: ["95", "90", "89", "80", "75", "70", "65", "50"],
+        expected: ["A", "A", "B", "B", "C", "C", "F", "F"],
+        mutants: [
+          { fault: "the A test is score > 90 instead of score >= 90", outputs: ["A", "B", "B", "B", "C", "C", "F", "F"] },
+          { fault: "the B test is score > 80 instead of score >= 80", outputs: ["A", "A", "B", "C", "C", "C", "F", "F"] },
+          { fault: "the C band prints B", outputs: ["A", "A", "B", "B", "B", "B", "F", "F"] }
+        ],
+        explain: "Every fault in this round lives on a boundary. A score in the middle of a band — 95, 75, 50 — behaves identically in the correct program and in every variant, so it exposes nothing. The scores that earn their place are the ones sitting exactly on a threshold: 90, 80, and a score in the C band. Test design rule: for every boundary in the specification, test on the boundary itself." },
+      { concept: "Branching · clamping", title: "The clamp",
+        spec: "The program reads one number and prints it clamped to the range 0 to 100: below 0 prints 0, above 100 prints 100, anything between prints itself. Three faulty variants exist. Choose up to three inputs.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int x = 0;", "    cin >> x;", "    if (x < 0) {", "        cout << 0;", "    } else if (x > 100) {", "        cout << 100;", "    } else {", "        cout << x;", "    }", "    return 0;", "}"],
+        inputs: ["-5", "0", "1", "50", "99", "100", "105"],
+        expected: ["0", "0", "1", "50", "99", "100", "100"],
+        mutants: [
+          { fault: "there is no lower clamp", outputs: ["-5", "0", "1", "50", "99", "100", "100"] },
+          { fault: "there is no upper clamp", outputs: ["0", "0", "1", "50", "99", "100", "105"] },
+          { fault: "the cap is 99 instead of 100", outputs: ["0", "0", "1", "50", "99", "99", "99"] }
+        ],
+        explain: "A clamp has three regions — below, inside, above — and a test set needs a witness from each region that can misbehave. One input below the range and one above it kill the missing-clamp variants; the cap-at-99 variant additionally needs an input at or beyond the true cap, which the above-range input already provides. Inputs from the quiet middle, like 50, confirm nothing that was ever in doubt." },
+      { concept: "Operators · remainder", title: "Even or odd",
+        spec: "The program reads one whole number and prints even or odd. Zero is even, and negative numbers follow the same rule: -4 is even, -3 is odd. Three faulty variants exist. Choose up to three inputs.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int n = 0;", "    cin >> n;", "    if (n % 2 == 0) {", "        cout << \"even\";", "    } else {", "        cout << \"odd\";", "    }", "    return 0;", "}"],
+        inputs: ["4", "7", "0", "-3", "-4", "9"],
+        expected: ["even", "odd", "even", "odd", "even", "odd"],
+        mutants: [
+          { fault: "odd is tested as n % 2 == 1, which fails for negative odd numbers because C++ remainder keeps the sign: -3 % 2 is -1, not 1", outputs: ["even", "odd", "even", "even", "even", "odd"] },
+          { fault: "zero is treated as odd", outputs: ["even", "odd", "odd", "odd", "even", "odd"] },
+          { fault: "divisibility by 3 is tested instead of divisibility by 2", outputs: ["odd", "odd", "even", "even", "odd", "even"] }
+        ],
+        explain: "The specification names its own edge cases: zero, and the negatives. Each is a place where a plausible implementation parts from the spec — C++ remainder of a negative number is negative, so n % 2 == 1 is not an oddness test at all. When a specification bothers to mention a case, that case belongs in the test set." },
+      { concept: "Loops · counted passes", title: "Sum to n",
+        spec: "The program reads n (zero or more) and prints the sum 1 + 2 + ... + n. For n = 0 the sum is 0. Three faulty variants exist. Choose up to three inputs.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int n = 0;", "    int total = 0;", "    cin >> n;", "    for (int i = 1; i <= n; i++) {", "        total += i;", "    }", "    cout << total;", "    return 0;", "}"],
+        inputs: ["0", "1", "2", "5", "10"],
+        expected: ["0", "1", "3", "15", "55"],
+        mutants: [
+          { fault: "the loop condition is i < n, so the last term is never added", outputs: ["0", "0", "1", "10", "45"] },
+          { fault: "total starts at 1 instead of 0", outputs: ["1", "2", "4", "16", "56"] },
+          { fault: "the loop condition is i <= n + 1, so one term too many is added", outputs: ["1", "3", "6", "21", "66"] }
+        ],
+        explain: "Loop faults hide at the ends of the count. n = 0 runs the body zero times and exposes anything the program does before or around the loop; n = 1 runs it exactly once and exposes off-by-one conditions at both ends. Large inputs like 10 also kill these variants, but the small ones kill them while telling you far more about where the fault sits." },
+      { concept: "Strings · validation", title: "The password rule",
+        spec: "The program reads one word and prints valid when the word is at least 8 characters long and contains at least one digit; otherwise it prints invalid. Three faulty variants exist. Choose up to three inputs.",
+        code: ["#include <iostream>", "#include <string>", "using namespace std;", "int main() {", "    string pw = \"\";", "    cin >> pw;", "    bool hasDigit = false;", "    for (int i = 0; i < (int)pw.length(); i++) {", "        if (pw[i] >= '0' && pw[i] <= '9') hasDigit = true;", "    }", "    if (pw.length() >= 8 && hasDigit) {", "        cout << \"valid\";", "    } else {", "        cout << \"invalid\";", "    }", "    return 0;", "}"],
+        inputs: ["abc12345", "abcd123", "abcdefgh", "abcd1234", "a1", "password9"],
+        expected: ["valid", "invalid", "invalid", "valid", "invalid", "valid"],
+        mutants: [
+          { fault: "the length test is length > 8, so exactly 8 characters is refused", outputs: ["invalid", "invalid", "invalid", "invalid", "invalid", "valid"] },
+          { fault: "the digit check is missing entirely", outputs: ["valid", "invalid", "valid", "valid", "invalid", "valid"] },
+          { fault: "the digit must be the first character", outputs: ["invalid", "invalid", "invalid", "invalid", "invalid", "invalid"] }
+        ],
+        explain: "Two conditions joined by && need tests that fail each condition separately while passing the other: a word of exactly 8 characters with a digit (the length boundary), and a long word with no digit at all. A word that fails both, like a1, is invalid in every variant and distinguishes nothing — the most common wasted test in validation code." },
+      { concept: "Types · division", title: "Average of three",
+        spec: "The program reads three whole numbers and prints their average as a decimal: the inputs 1, 2, 4 print 2.33333. Three faulty variants exist. Choose up to three input triples.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int a = 0;", "    int b = 0;", "    int c = 0;", "    cin >> a >> b >> c;", "    double avg = (a + b + c) / 3.0;", "    cout << avg;", "    return 0;", "}"],
+        inputs: ["3 4 5", "1 2 4", "10 10 10", "0 0 1", "7 7 8"],
+        expected: ["4", "2.33333", "10", "0.333333", "7.33333"],
+        mutants: [
+          { fault: "the division is integer division, so the fraction is discarded", outputs: ["4", "2", "10", "0", "7"] },
+          { fault: "the sum is divided by 2 instead of 3", outputs: ["6", "3.5", "15", "0.5", "11"] },
+          { fault: "the third value is left out of the sum", outputs: ["2.33333", "1", "6.66667", "0", "4.66667"] }
+        ],
+        explain: "A test whose answer is a whole number cannot detect a discarded fraction: 3 4 5 and 10 10 10 pass even under integer division. The input that earns its place is one whose true average has a fraction — and ideally a small, checkable one. Choose inputs where the correct answer is awkward; comfortable answers let faulty programs look correct." }
+    ];
+    function mutantFreshRound() {
+      return { sel: [], checks: 0, done: false, perfect: false, ran: false, killed: [], msg: "", msgKind: "info" };
+    }
+    var mutantState = { current: 0, rounds: MUTANT_ROUNDS.map(function () { return mutantFreshRound(); }) };
+    function mutantDoneCount() { return mutantState.rounds.filter(function (r) { return r && r.done; }).length; }
+
+
     /* ---------------- Diagnose the wrong prediction ----------------
        Each round borrows one tracer exercise whole: its program, its
        authored trace, and one of its diagnosed wrong answers, presented
@@ -34891,6 +35388,17 @@ var PINV_ROUNDS = [
       if (typeof v !== "string") return "";
       return v.trim().toUpperCase().replace(/[^A-Z0-9 _-]/g, "").replace(/\s+/g, " ").slice(0, 24);
     }
+    /* Student tag (2026-12-10): a short label the student chooses
+       (initials, a seat number, a handle) stored beside the class
+       code. Together the two seed per-student assignment numbers:
+       same trap, same structure, different literals per student,
+       derived on-device with no account and no server. The tag
+       rides inside TFP1: progress codes as an optional `tg` field,
+       so an instructor viewing a snapshot can recompute exactly the
+       numbers that student saw. Additive `studentTag` field in
+       tracefirst-progress-v1; absent in older saves. */
+    var studentTag = "";
+    function tfStudentTagClean(v) { return tfClassCodeClean(v); }
     /* Instructor step notes: [{ e: 0-based exercise index, s: 0-based
        step index, t: note text }]. Additive field `stepNotes` in
        tracefirst-progress-v1; absent in older saves. On-device only —
@@ -34941,7 +35449,7 @@ var PINV_ROUNDS = [
       return out;
     }
     function tfCollect() {
-      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), addrPref: (typeof addrPref !== "undefined" && !!addrPref), asmPref: (typeof asmPref !== "undefined" && !!asmPref), classCode: (typeof classCode === "string" ? classCode : ""), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], diag: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
+      var data = { v: 1, schema: TF_PROGRESS_SCHEMA, bitsFormat: (bitsFormat === "bin" || bitsFormat === "hex") ? bitsFormat : "dec", playbackSpeed: playbackSpeed, bgTheme: bgTheme, reduceMotionPref: !!reduceMotionPref, largeTextPref: !!largeTextPref, readAloudPref: (typeof readAloudPref !== "undefined" && !!readAloudPref), dyslexiaPref: (typeof dyslexiaPref !== "undefined" && !!dyslexiaPref), focusPref: (typeof focusPref !== "undefined" && !!focusPref), addrPref: (typeof addrPref !== "undefined" && !!addrPref), asmPref: (typeof asmPref !== "undefined" && !!asmPref), classCode: (typeof classCode === "string" ? classCode : ""), studentTag: (typeof studentTag === "string" ? studentTag : ""), primerRead: !!primerRead, boltTourSeen: (typeof boltTourSeen !== "undefined" && !!boltTourSeen), tracer: [], bolt: null, gym: [], refactor: [], bridge: [], order: [], match: [], perr: [], spot: [], pinv: [], mutant: [], diag: [], make: [], challenges: null, authoredExercises: [], instructorExercises: [],
         lastTracer: (typeof tfLastTracer === "number" ? tfLastTracer : -1),
         testOut: (typeof testOut !== "undefined" && testOut)
           ? { passed: !!testOut.passed, score: (typeof testOut.score === "number" ? testOut.score : 0), via: (Array.isArray(testOut.via) ? testOut.via.slice() : [false, false, false]) }
@@ -35046,6 +35554,13 @@ var PINV_ROUNDS = [
           data.pinv.push(r && r.done ? { done: true, perfect: r.perfect === true } : null);
         });
       } catch (e) {}
+      // Kill the mutant: completed rounds only (additive field,
+      // sibling to pinv; older saves simply lack it).
+      try {
+        mutantState.rounds.forEach(function (r) {
+          data.mutant.push(r && r.done ? { done: true, perfect: r.perfect === true } : null);
+        });
+      } catch (e) {}
       // Diagnose the wrong prediction: completed rounds only (additive
       // field, sibling to pinv; older saves simply lack it).
       try {
@@ -35078,7 +35593,7 @@ var PINV_ROUNDS = [
       } catch (e) {}
       try {
         if (typeof assignments !== "undefined" && Array.isArray(assignments)) {
-          data.assignments = assignments.map(function (a) { return { title: a.title, due: a.due, exs: (a.exs || []).slice() }; });
+          data.assignments = assignments.map(function (a) { return { title: a.title, due: a.due, exs: (a.exs || []).slice(), seeded: !!a.seeded }; });
         }
       } catch (e) {}
       // Weekly pacing plan (additive field; absent in older saves)
@@ -35355,6 +35870,19 @@ var PINV_ROUNDS = [
           });
         }
       } catch (e) {}
+      // Kill the mutant: completed rounds only (additive field;
+      // absent in older saves, which then start every round fresh).
+      try {
+        if (Array.isArray(d.mutant)) {
+          d.mutant.forEach(function (sv, i) {
+            if (!sv || !MUTANT_ROUNDS[i] || !sv.done) return;
+            var r = mutantFreshRound();
+            r.done = true;
+            r.perfect = sv.perfect === true;
+            mutantState.rounds[i] = r;
+          });
+        }
+      } catch (e) {}
       // Diagnose the wrong prediction: completed rounds only (additive
       // field; absent in older saves, which then start every round fresh).
       try {
@@ -35443,6 +35971,7 @@ var PINV_ROUNDS = [
       if (typeof d.addrPref === "boolean" && typeof addrPref !== "undefined") addrPref = d.addrPref;
       if (typeof d.asmPref === "boolean" && typeof asmPref !== "undefined") asmPref = d.asmPref;
       if (typeof d.classCode === "string" && typeof classCode !== "undefined") classCode = tfClassCodeClean(d.classCode);
+      if (typeof d.studentTag === "string" && typeof studentTag !== "undefined") studentTag = tfStudentTagClean(d.studentTag);
       if (typeof applyComfort === "function") applyComfort();
       // Primer
       if (d.primerRead) { primerRead = true; primerOpened = true; }
@@ -35463,7 +35992,7 @@ var PINV_ROUNDS = [
             return a && typeof a.title === "string" && Array.isArray(a.exs) && a.exs.length;
           }).map(function (a) {
             return { title: a.title.slice(0, 120), due: (typeof a.due === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.due)) ? a.due : "",
-              exs: a.exs.filter(function (n) { return typeof n === "number" && n >= 0 && n < EXERCISES.length; }) };
+              exs: a.exs.filter(function (n) { return typeof n === "number" && n >= 0 && n < EXERCISES.length; }), seeded: a.seeded === true };
           }).filter(function (a) { return a.exs.length; });
           if (typeof renderAssignSaved === "function") renderAssignSaved();
         }
@@ -36053,6 +36582,8 @@ var PINV_ROUNDS = [
       var payload = { v: 1, t: tfpTracerEntries(), c: tfpCounts() };
       var cc = (typeof classCode !== "undefined") ? tfClassCodeClean(classCode) : "";
       if (cc) payload.cc = cc;
+      var tg = (typeof studentTag !== "undefined") ? tfStudentTagClean(studentTag) : "";
+      if (tg) payload.tg = tg;
       return "TFP1:" + tfpB64e(JSON.stringify(payload));
     }
     function tfpDecode(text) {
@@ -36083,7 +36614,7 @@ var PINV_ROUNDS = [
           cleanC[k] = [Math.max(0, Math.floor(v[0])), Math.max(0, Math.floor(v[1]))];
         }
       });
-      return { v: 1, t: cleanT, c: cleanC, cc: (typeof obj.cc === "string") ? tfClassCodeClean(obj.cc) : "" };
+      return { v: 1, t: cleanT, c: cleanC, cc: (typeof obj.cc === "string") ? tfClassCodeClean(obj.cc) : "", tg: (typeof obj.tg === "string") ? tfStudentTagClean(obj.tg) : "" };
     }
     var TFP_MODE_LABELS = [["bolt", "Bolt's World"], ["gym", "Debugging Gym"], ["refactor", "Rewrite Practice"], ["translator", "Error Translator (fix-it rounds)"], ["challenges", "Challenges"], ["bridge", "Bridge"], ["order", "Order the Lines"], ["match", "Which line printed that?"], ["perr", "Predict the error"], ["make", "Make"]];
     function tfpRenderView(obj) {
@@ -36093,6 +36624,7 @@ var PINV_ROUNDS = [
       var html = "<h4>One student's progress snapshot</h4>";
       html += '<div class="tfp-counts"><span class="chip">Prediction Tracer: ' + entries.length + " of " + EXERCISES.length + " attempted</span>";
       if (obj.cc) html += '<span class="chip">Class: ' + esc(obj.cc) + "</span>";
+      if (obj.tg) html += '<span class="chip">Tag: ' + esc(obj.tg) + "</span>";
       TFP_MODE_LABELS.forEach(function (pair) {
         var v = obj.c[pair[0]];
         if (Array.isArray(v)) html += '<span class="chip">' + pair[1] + ": " + (v[0] || 0) + " of " + (v[1] || 0) + "</span>";
@@ -36106,6 +36638,22 @@ var PINV_ROUNDS = [
           return "<li><strong>Exercise " + e[0] + (ex ? " \u2014 " + esc(ex.title) : "") + ":</strong> " +
             (e[1] ? "correct" : "not correct") + (e[5] ? " \u2014 predicted \u201C" + esc(e[5]) + "\u201D" : "") + (e[6] ? " \u00b7 modify done" : "") + "</li>";
         }).join("") + "</ul>";
+      }
+      if (obj.cc && obj.tg && typeof seededSeedFor === "function" && typeof VAR_GENERATORS !== "undefined" && typeof variantRng === "function") {
+        var seededRows = [];
+        entries.forEach(function (e) {
+          var idx = e[0] - 1;
+          if (!VAR_GENERATORS[idx]) return;
+          try {
+            var vex = VAR_GENERATORS[idx](variantRng(seededSeedFor(idx, obj.cc, obj.tg)));
+            seededRows.push("<li><strong>Exercise " + e[0] + ":</strong> this student's numbers make the correct answer \u201C" + esc(vex.options[vex.correct]) + "\u201D" + (e[5] ? " — they predicted \u201C" + esc(e[5]) + "\u201D" : "") + ".</li>");
+          } catch (err) {}
+        });
+        if (seededRows.length) {
+          html += "<h5>Per-student numbers, recomputed</h5>";
+          html += "<p>If this student worked a per-student-numbers assignment, their literal values were derived from class " + esc(obj.cc) + " and tag " + esc(obj.tg) + ". Recomputed here, so their predicted answers can be checked against their own numbers:</p>";
+          html += "<ul>" + seededRows.join("") + "</ul>";
+        }
       }
       var traps = {};
       entries.forEach(function (e) { if (e[2]) { (traps[e[2]] = traps[e[2]] || []).push(e[0]); } });
@@ -36190,6 +36738,31 @@ var PINV_ROUNDS = [
       });
       paint();
       setInterval(function () { try { if (tfClassCodeClean(classCode) !== lastCc) paint(); } catch (e) {} }, 1500);
+    })();
+
+    /* ---------- Student tag: save (2026-12-10) ----------
+       Mirrors the class-code wiring above: one input, cleaned the
+       same way, stored as this device's studentTag. */
+    (function wireStudentTag() {
+      var input = $("tag-input"), saveBtn = $("tag-save-btn"), st = $("tag-status");
+      if (!saveBtn) return;
+      var lastTag = null;
+      function paint() {
+        var tg = (typeof studentTag !== "undefined") ? tfStudentTagClean(studentTag) : "";
+        lastTag = tg;
+        if (input && document.activeElement !== input) input.value = tg;
+        if (st) st.textContent = tg ? "Your tag on this device is " + tg + ". Per-student assignment numbers will be derived from it." : "No tag on this device yet — set one before opening a per-student-numbers assignment.";
+      }
+      saveBtn.addEventListener("click", function () {
+        var tg = tfStudentTagClean(input ? input.value : "");
+        if (!tg) { if (st) st.textContent = "That tag has nothing usable in it — a tag is letters, numbers, spaces, dashes or underscores."; return; }
+        studentTag = tg;
+        try { tfSave(); } catch (e) {}
+        paint();
+        announce("Tag saved: " + tg + ".");
+      });
+      paint();
+      setInterval(function () { try { if (tfStudentTagClean(studentTag) !== lastTag) paint(); } catch (e) {} }, 1500);
     })();
 
     /* ---------- Instructor margin notes (2026-11-28) ----------
@@ -36918,7 +37491,24 @@ var PINV_ROUNDS = [
       "the using declaration is only a comment": "A using declaration is an instruction the compiler acts on: after using std::cout;, the name cout in that file refers to std::cout, and plain uses of it are complete, resolved names — not shorthand the compiler tolerates.",
       "the first using wins": "A using-directive makes a namespace's names reachable; it does not rank them against another namespace's. If two imported namespaces both hold the short name a line uses, the candidates are equal and the name is ambiguous — the earliest import has no priority.",
       "the last using wins": "A later using-directive adds its namespace's names to the reachable set; it does not remove or demote the names an earlier directive made reachable. Both sets stay live, which is why a shared short name stays ambiguous instead of passing to the newest import.",
-      "an ambiguous name prints both values": "An expression's name must resolve to exactly one box before the program can run. Two equal candidates do not produce two values or a combined run — they produce a compile error, and the program never starts."
+      "an ambiguous name prints both values": "An expression's name must resolve to exactly one box before the program can run. Two equal candidates do not produce two values or a combined run — they produce a compile error, and the program never starts.",
+      "cout shows every digit it holds": "A plain print of a double shows about six significant digits, rounded for display. The box usually holds far more digits than that — 0.1 + 0.2 is stored as about 0.30000000000000004441 — but the default print crops the portrait to 0.3. More digits appear only when the program asks for them with setprecision.",
+      "the default print pads to six places": "The default double print works in significant digits, not decimal places: up to six significant digits, with trailing zeros dropped. A stored value near 0.3 therefore prints as 0.3, never padded out to 0.300000. Padding to a fixed number of places is what fixed with setprecision does.",
+      "decimal tenths are stored exactly": "A double stores a binary fraction, and most decimal tenths have no exact binary form — in binary, 0.1 repeats forever. The box keeps the nearest representable value, a hair above or below the typed digits. Halves, quarters and other power-of-two fractions are the exact exceptions.",
+      "equal-looking doubles are equal": "The == test compares stored values, never printed ones. Two doubles can both display as 0.3 while holding different binary fractions — a computed sum a hair above 0.3 and the literal 0.3 stored a hair below it — and == correctly reports them unequal. Test computed doubles for closeness, not equality.",
+      "the test prints the value it tested": "An if test chooses a branch; it prints nothing itself. What reaches the screen is whatever the chosen branch prints — in these programs a verdict word, not the value that was tested.",
+      "doubles cannot be compared with ==": "Comparing doubles with == is legal C++ and compiles without complaint. The surprise is in the result: after arithmetic, the stored value is rarely the exact decimal it resembles, so the comparison fails where the display suggested it would pass.",
+      "rounding looks at the digits you typed": "Formatting rounds the stored value, not the literal as typed. 2.675 is stored as about 2.67499999999999982, below the halfway point, so fixed with setprecision(2) rounds it down to 2.67. The typed digits are a name for the nearest binary fraction, and that fraction is what gets rounded.",
+      "formatting is only a suggestion": "fixed and setprecision are instructions cout obeys exactly: with fixed and setprecision(2), every double prints with precisely two digits after the decimal point. The stored value keeps its full expansion; the display is cropped and rounded to the requested shape.",
+      "the stored expansion reaches the screen": "The long decimal expansion of a stored double stays in the box. What prints is a rounded portrait whose shape the format controls — two decimal places under fixed with setprecision(2), about six significant digits by default. The expansion appears only when a program explicitly asks for many digits.",
+      "setprecision counts decimal places": "Without fixed, setprecision counts significant digits in total — digits before and after the point together. setprecision(4) shows 3.14159265 as 3.142. Decimal places are counted only when fixed is also in force, and then setprecision(4) would show 3.1416.",
+      "the format is spent after one print": "Precision is sticky: once setprecision sets it, it governs every later print on that stream until changed. A second print of the same value in the same chain — or a later statement — is rounded exactly like the first. The one formatting setting that does not stick is setw.",
+      "precision means places and then resets": "Two separate rules are being merged. setprecision without fixed counts significant digits, not decimal places; and the setting persists across prints rather than expiring after one. Four significant digits, applied twice, is what setprecision(4) does to a value printed twice.",
+      "setw sticks like setprecision": "setw is the exception among formatting settings: it sizes the field for the next printed item only, then resets to zero. A table that wants every column widened must repeat setw before every item. setprecision and fixed, by contrast, stay in force until changed.",
+      "the width applies to the item before it": "Manipulators act where they stand in the output chain. setw(6) written before a value widens that value's field; it has no effect on anything printed earlier in the chain, and its effect is spent on the one item that follows it.",
+      "width pads with zeros": "Field width pads with spaces by default, right-aligning the value in its field: 42 in a field of six is four spaces and then the digits. Zero padding requires setfill('0') as well, and even then the fill character is sticky while the width is not.",
+      "adding tenths reaches exactly one": "Each addition of 0.1 adds the stored approximation of a tenth, and each sum rounds to the nearest representable value. Ten such additions land at about 0.99999999999999989, not 1.0, so an equality test against 1.0 fails. Accumulation magnifies representation error instead of cancelling it.",
+      "formatting truncates the display": "Formatting rounds to nearest; it does not chop. A stored total of about 0.99999999999999989 shown at two decimal places rounds up to 1.00, because it is far closer to 1.00 than to 0.99. Truncation is what conversion to int does, not what cout does."
     };
     function trapNoteFor(name) {
       try {
@@ -38722,6 +39312,133 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       if (nx) nx.addEventListener('click', function () { pinvState.current++; renderPinv(); });
       pinvSetMsg(r);
     }
+    function mutantRoundDef() { return MUTANT_ROUNDS[mutantState.current]; }
+    function mutantRt() { return mutantState.rounds[mutantState.current]; }
+    function mutantSetMsg(r) {
+      var m = $('mutant-msg'); if (!m) return;
+      if (r.msg) { m.className = 'make-msg show ' + (r.msgKind || 'info'); m.innerHTML = r.msg; }
+    }
+    function renderMutantNav() {
+      var box = $('mutantnav'); if (!box) return;
+      box.innerHTML = '';
+      MUTANT_ROUNDS.forEach(function (rd, i) {
+        var r = mutantState.rounds[i];
+        var st = r.done ? (r.perfect ? 'complete · all mutants killed first run' : 'complete') : 'not started';
+        var b = document.createElement('button');
+        b.className = 'ex-btn ex-row'; b.type = 'button';
+        b.setAttribute('aria-current', mutantState.current === i ? 'true' : 'false');
+        b.setAttribute('aria-label', 'Round ' + (i + 1) + ': ' + rd.title + ' (' + st + ')');
+        b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="ex-row-title">' + esc(rd.title) + ' · ' + esc(rd.concept) + '</span><span class="status' + (r.done ? ' good' : '') + '">' + esc(st) + '</span>';
+        b.addEventListener('click', function () { mutantState.current = i; renderMutant(); });
+        box.appendChild(b);
+      });
+      var sb = $('mutant-scorebar');
+      if (sb) {
+        var doneN = mutantDoneCount();
+        var perfN = mutantState.rounds.filter(function (r) { return r && r.done && r.perfect; }).length;
+        sb.innerHTML = '<span class="metric"><strong>' + doneN + ' / ' + MUTANT_ROUNDS.length + '</strong> <span>rounds complete</span></span>' +
+          '<span class="metric"><strong>' + perfN + ' / ' + doneN + '</strong> <span>cleared on the first run</span></span>';
+      }
+    }
+    function renderMutant() {
+      var panel = $('mutant-mode'); if (!panel) return;
+      var d = mutantRoundDef();
+      renderMutantNav();
+      $('mutant-tag').textContent = 'Round ' + (mutantState.current + 1) + ' of ' + MUTANT_ROUNDS.length + ' · ' + d.concept;
+      $('mutant-title').textContent = d.title;
+      $('mutant-task').textContent = d.spec;
+      renderMutantBody();
+    }
+    function mutantKilledBy(d, mi, sel) {
+      for (var k = 0; k < sel.length; k++) {
+        if (d.mutants[mi].outputs[sel[k]] !== d.expected[sel[k]]) return sel[k];
+      }
+      return -1;
+    }
+    function renderMutantBody() {
+      var body = $('mutant-body'); if (!body) return;
+      var d = mutantRoundDef(), r = mutantRt();
+      var html = '<p class="otl-stage-tag">The correct program</p>';
+      html += '<div class="codebox" style="margin-top:8px;"><div class="codehead"><span>program.cpp</span><span>C++</span></div><div style="padding:10px 0;">' + orderCodeHtml(d.code, -1) + '</div></div>';
+      html += '<p class="otl-stage-tag" style="margin-top:16px;">Your test set — choose up to three inputs (' + r.sel.length + ' chosen)</p>';
+      html += '<div style="display:grid;gap:6px;margin-top:8px;">' + d.inputs.map(function (inp, ii) {
+        var chosen = r.sel.indexOf(ii) !== -1;
+        var dis = !chosen && r.sel.length >= 3;
+        return '<label style="display:flex;gap:9px;align-items:baseline;font-size:.95rem;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);' + (dis ? 'opacity:.55;' : '') + '">' +
+          '<input type="checkbox" data-mutant-input="' + ii + '"' + (chosen ? ' checked' : '') + (dis ? ' disabled' : '') + '>' +
+          '<span style="font-family:\'IBM Plex Mono\',monospace;">' + esc(inp) + '</span>' +
+          '<span style="color:var(--ink-soft);font-size:.88rem;">correct program prints ' + esc(d.expected[ii]) + '</span></label>';
+      }).join('') + '</div>';
+      html += '<div class="lockrow" style="margin-top:16px;"><button class="btn" type="button" id="mutant-run">Run my tests against the mutants</button>' +
+        (mutantState.current < MUTANT_ROUNDS.length - 1 ? '<button class="btn ghost" type="button" id="mutant-next2">Next round →</button>' : '') + '</div>';
+      if (r.ran) {
+        var killedN = r.killed.filter(function (k) { return k >= 0; }).length;
+        html += '<p class="otl-stage-tag" style="margin-top:16px;">Result — ' + killedN + ' of ' + d.mutants.length + ' mutants killed</p>';
+        html += '<div style="display:grid;gap:6px;margin-top:8px;">' + d.mutants.map(function (m, mi) {
+          var by = r.killed[mi];
+          if (by >= 0) {
+            return '<p class="match-fb good" style="margin:0;"><b>Mutant killed</b> by input <span style="font-family:\'IBM Plex Mono\',monospace;">' + esc(d.inputs[by]) + '</span>: the correct program prints ' + esc(d.expected[by]) + ', this variant prints ' + esc(m.outputs[by]) + '. Its fault: ' + esc(m.fault) + '.</p>';
+          }
+          return '<p class="match-fb bad" style="margin:0;"><b>A mutant survived.</b> On every input you chose it printed exactly what the correct program prints, so its fault is still hidden. Change the test set: which input would a faulty variant most likely get wrong?</p>';
+        }).join('') + '</div>';
+        if (r.done) {
+          html += '<div class="otl-verdict good" style="margin-top:12px;"><strong>Every mutant killed' + (r.perfect ? ', on the first run' : '') + '.</strong><p>' + d.explain + '</p></div>';
+          html += '<div class="lockrow" style="margin-top:14px;"><button class="btn ghost" type="button" id="mutant-again">Design this test set again</button>' +
+            (mutantState.current < MUTANT_ROUNDS.length - 1 ? '<button class="btn" type="button" id="mutant-next">Next round →</button>' : '') + '</div>';
+        }
+      }
+      body.innerHTML = html;
+      body.querySelectorAll('[data-mutant-input]').forEach(function (cb) {
+        cb.addEventListener('change', function () {
+          var ii = parseInt(cb.getAttribute('data-mutant-input'), 10);
+          var at = r.sel.indexOf(ii);
+          if (cb.checked && at === -1 && r.sel.length < 3) r.sel.push(ii);
+          if (!cb.checked && at !== -1) r.sel.splice(at, 1);
+          renderMutantBody();
+        });
+      });
+      var run = $('mutant-run');
+      if (run) run.addEventListener('click', function () {
+        if (!r.sel.length) {
+          r.msg = 'Choose at least one input first — a test set of zero tests kills nothing.';
+          r.msgKind = 'info';
+          mutantSetMsg(r);
+          return;
+        }
+        r.checks++;
+        r.ran = true;
+        r.killed = d.mutants.map(function (m, mi) { return mutantKilledBy(d, mi, r.sel); });
+        var killedN = r.killed.filter(function (k) { return k >= 0; }).length;
+        if (killedN === d.mutants.length) {
+          r.done = true;
+          r.perfect = r.checks === 1;
+          r.msg = r.perfect ? 'All mutants killed on the first run — that test set was designed, not guessed.' : 'All mutants killed. The surviving fault is named in the result below.';
+          r.msgKind = 'good';
+          if (typeof tfSave === 'function') tfSave();
+        } else {
+          r.msg = killedN + ' of ' + d.mutants.length + ' mutants killed. A survivor is still hiding — adjust the test set and run again.';
+          r.msgKind = 'bad';
+        }
+        renderMutant();
+        announce(killedN + ' of ' + d.mutants.length + ' mutants killed.');
+      });
+      var again = $('mutant-again');
+      if (again) again.addEventListener('click', function () {
+        var keep = { done: r.done, perfect: r.perfect };
+        mutantState.rounds[mutantState.current] = mutantFreshRound();
+        mutantState.rounds[mutantState.current].done = keep.done;
+        mutantState.rounds[mutantState.current].perfect = keep.perfect;
+        mutantRt().msg = 'Round reset. Your earlier completion stays recorded until you clear the round again.';
+        mutantRt().msgKind = 'info';
+        renderMutant();
+        announce('Round ' + (mutantState.current + 1) + ' reset.');
+      });
+      var next = $('mutant-next');
+      if (next) next.addEventListener('click', function () { mutantState.current++; renderMutant(); });
+      var nx = $('mutant-next2');
+      if (nx) nx.addEventListener('click', function () { mutantState.current++; renderMutant(); });
+      mutantSetMsg(r);
+    }
     function diagRoundDef() { return DIAG_ROUNDS[diagState.current]; }
     function diagRt() { return diagState.rounds[diagState.current]; }
     function diagEx() { return EXERCISES[diagRoundDef().ex]; }
@@ -39859,7 +40576,7 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       function byId(id) { return document.getElementById(id); }
       var MODE_LABELS = {
         bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", diag: "Diagnose the wrong prediction", make: "Make"
+        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", make: "Make"
       };
       /* Declutter: primary sections first in every dropdown; secondary
          entries carry more:true and fold behind one "More sections"
@@ -39938,6 +40655,10 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
           { label: "Rounds — nine programs, in order", target: "pinv-rounds" },
           { label: "Find the input that forces the output", target: "pinv-card" }
         ] },
+        { mode: "mutant", items: [
+          { label: "Rounds — six specifications, in order", target: "mutant-rounds" },
+          { label: "Design the test set", target: "mutant-card" }
+        ] },
         { mode: "diag", items: [
           { label: "Rounds — nine wrong predictions, in order", target: "diag-rounds" },
           { label: "Name the parting step", target: "diag-card" }
@@ -39958,7 +40679,7 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       try { reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
 
       function currentMode() {
-        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "pinv", "diag", "make"];
+        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "pinv", "mutant", "diag", "make"];
         for (var i = 0; i < order.length; i++) {
           var b = byId("mode-" + order[i]);
           if (b && b.getAttribute("aria-selected") === "true") return order[i];
