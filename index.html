@@ -2048,6 +2048,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8 7l7 4M8 17l7-4"/></svg>
           Diagnose the wrong prediction
         </button>
+        <button class="mode-btn" type="button" id="mode-teachwall" role="tab" aria-controls="teachwall-mode" aria-selected="false" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H4z"/><path d="M8 9h8M8 12.5h5"/><path d="M9 20l3-4 3 4"/></svg>
+          Teach-back wall
+        </button>
 
         </div>
         <div class="mode-cluster">
@@ -2144,6 +2148,7 @@
           <button class="drawer-row" type="button" data-drawer-mode="pinv" aria-current="false"><span class="drawer-row-name">Predict the input</span><span class="drawer-hint" data-hint="pinv"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="mutant" aria-current="false"><span class="drawer-row-name">Kill the mutant</span><span class="drawer-hint" data-hint="mutant"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="diag" aria-current="false"><span class="drawer-row-name">Diagnose the wrong prediction</span><span class="drawer-hint" data-hint="diag"></span></button>
+          <button class="drawer-row" type="button" data-drawer-mode="teachwall" aria-current="false"><span class="drawer-row-name">Teach-back wall</span><span class="drawer-hint" data-hint="teachwall"></span></button>
           <div class="drawer-group-label">Write and author</div>
           <button class="drawer-row" type="button" data-drawer-mode="make" aria-current="false"><span class="drawer-row-name">Make</span><span class="drawer-hint" data-hint="make"></span></button>
         </nav>
@@ -2349,7 +2354,7 @@ for (int i = 0; i < 3; i++) {
             <select class="lecture-select" id="lecture-ex-select" aria-label="Choose an exercise to project"></select>
             <button class="btn" type="button" id="lecture-project-btn">Project this exercise</button>
           </div>
-          <p class="lecture-pick-note">Any of the 221 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
+          <p class="lecture-pick-note">Any of the 227 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
         </div>
 
         <div id="lecture-project" hidden>
@@ -2523,6 +2528,10 @@ for (int i = 0; i < 3; i++) {
               <button class="pair-toggle-btn" type="button" id="pair-solo-btn" aria-pressed="true">Predicting solo</button>
               <button class="pair-toggle-btn" type="button" id="pair-partner-btn" aria-pressed="false">Predicting with a partner</button>
               <button class="pair-toggle-btn" type="button" id="stage2-btn" aria-pressed="false">Two-stage: predict, discuss, predict again</button>
+            </div>
+            <div class="lockrow" id="voice-row" style="margin:10px 0;">
+              <button class="btn ghost small" type="button" id="voice-toggle" aria-pressed="false">Voice commands: off</button>
+              <span class="locknote" id="voice-status" role="status">Optional hands-free stepping: turn this on, then say <b>next</b>, <b>back</b>, <b>lock</b> or <b>repeat</b>. The current step is read back after each command. Keyboard and mouse keep working exactly as before.</span>
             </div>
             <p class="predict-q" id="predict-q" style="margin-top:12px;"></p>
             <div id="solo-predict-ui">
@@ -3906,6 +3915,63 @@ int main() {
         <p class="foot"><strong>How this mode fits:</strong> the Prediction Tracer diagnoses <em>your</em> wrong predictions after you lock them. This mode turns the same machinery on someone else's: reading a wrong model closely enough to find its parting step is the skill a teacher uses on a student's answer, and the skill you will use on your own predictions the moment you can watch them from outside.</p>
       </div><!-- /diag-mode -->
 
+
+      <div id="teachwall-mode" role="tabpanel" tabindex="0" hidden>
+        <section class="bridge-intro">
+          <h2>Teach-back wall: judge the line, not the person.</h2>
+          <p>Every prompt below names a trap. Three anonymous teach-back lines claim to state the rule; <strong>vote for the one that states it correctly</strong>, then reveal the verdict. You can also pin your own line to the wall under a class code — <strong>no name is asked for, stored, or shown</strong>. Lines and votes live only in this browser (localStorage), so the wall works offline on one projected device; a TFW1: wall code carries the anonymous lines and vote counts to another device, the same share-code pattern the rest of TraceFirst uses. Nothing is uploaded.</p>
+        </section>
+        <section class="toolbar" id="teachwall-tools" aria-label="Class code for the teach-back wall">
+          <div>
+            <div class="tlabel"><label for="teachwall-code">Class code (no names — the code is the only label)</label></div>
+            <div class="lockrow" style="margin-top:8px;">
+              <input class="make-input" type="text" id="teachwall-code" maxlength="24" autocomplete="off" placeholder="e.g. ROOM204" aria-label="Class code" />
+              <button class="btn ghost small" type="button" id="teachwall-code-btn">Use this code</button>
+              <span class="journal-status" id="teachwall-code-status" role="status"></span>
+            </div>
+          </div>
+          <div class="scorebar" id="teachwall-scorebar" aria-label="Your teach-back wall progress"></div>
+        </section>
+        <section class="card" id="teachwall-card" style="margin-top:18px;" aria-labelledby="teachwall-title">
+          <span class="concept-tag" id="teachwall-tag"></span>
+          <h2 id="teachwall-title" style="font-size:1.25rem;"></h2>
+          <p class="ch-prompt" id="teachwall-prompt"></p>
+          <div class="exnav" id="teachwall-nav" aria-label="Choose a teach-back trap" style="margin:12px 0;"></div>
+          <div id="teachwall-lines" class="options" role="group" aria-label="Three anonymous teach-back lines"></div>
+          <div class="lockrow" style="margin-top:12px;">
+            <button class="btn" type="button" id="teachwall-reveal-btn">Reveal which line states the rule</button>
+            <button class="btn ghost small" type="button" id="teachwall-next-btn">Next trap</button>
+            <span class="journal-status" id="teachwall-vote-status" role="status"></span>
+          </div>
+          <div class="make-msg info" id="teachwall-msg" role="status" hidden></div>
+          <div style="margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;">
+            <div class="make-label"><label for="teachwall-own">Pin your own teach-back line for this trap (anonymous)</label></div>
+            <div class="lockrow">
+              <input class="make-input" type="text" id="teachwall-own" maxlength="240" autocomplete="off" placeholder="State the rule in one line, in your own words" style="flex:1 1 320px;" />
+              <button class="btn ghost" type="button" id="teachwall-pin-btn">Pin it to the wall</button>
+            </div>
+            <p class="journal-status" id="teachwall-pin-status" role="status"></p>
+            <h3 style="font-size:1rem;margin-top:14px;">Pinned lines for this class code</h3>
+            <div id="teachwall-pinned"></div>
+          </div>
+          <details style="margin-top:16px;">
+            <summary style="cursor:pointer;font-weight:600;font-size:.92rem;">Carry this wall to another device (TFW1: code)</summary>
+            <p style="font-size:.92rem;color:var(--ink-soft);margin-top:6px;">The code carries only the class code, the anonymous pinned lines, and vote counts — no names, no record. Paste a code from another device to merge its lines and votes into this wall.</p>
+            <textarea class="digest-textarea" id="teachwall-share" rows="3" readonly aria-label="Share code for this teach-back wall" style="margin-top:6px;"></textarea>
+            <div class="lockrow" style="margin-top:8px;">
+              <button class="btn ghost small" type="button" id="teachwall-copy-btn">Copy wall code</button>
+              <span class="journal-status" id="teachwall-copy-status" role="status"></span>
+            </div>
+            <textarea class="digest-textarea" id="teachwall-import" rows="3" placeholder="TFW1:…" aria-label="Paste a teach-back wall code to merge" style="margin-top:10px;"></textarea>
+            <div class="lockrow" style="margin-top:8px;">
+              <button class="btn ghost small" type="button" id="teachwall-import-btn">Merge this wall code</button>
+              <span class="journal-status" id="teachwall-import-status" role="status"></span>
+            </div>
+          </details>
+        </section>
+        <p class="foot"><strong>How this mode fits:</strong> the tracer's teach-back line is private to your journal. This wall makes explanations a class object: three wordings of the same rule, judged on what they say. A line that sounds confident and states the rule backwards is the most useful object in the room — vote before the reveal, then say why the winning line wins.</p>
+      </div><!-- /teachwall-mode -->
+
       <div id="make-mode" role="tabpanel" tabindex="0" hidden>
         <section class="make-intro">
           <h2>Make: write and run your own C++</h2>
@@ -3994,7 +4060,7 @@ int main() {
         <div id="instructors-body" hidden>
           <div class="lecture-inst-entry">
             <h4>Lecture mode — run a tracer exercise in front of the class</h4>
-            <p>A single projected screen: pick any of the 221 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
+            <p>A single projected screen: pick any of the 227 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
             <div class="journal-actions"><button class="btn small" type="button" id="lecture-open-btn-2">Open Lecture mode</button></div>
           </div>
                     <div class="studio" id="inst-studio">
@@ -16576,6 +16642,346 @@ int main() {
           explain: "A quarter is a power-of-two fraction, stored exactly, and four exact quarters sum to exactly one: the equality test passes and the program prints <b>exactly one</b>. Tenths are the inexact ones."
         }
       }
+      ,
+      {
+        concept: "Static locals & members",
+        topic: "Scope",
+        title: "The total that kept the receipts",
+        goal: "A <b>static</b> local accumulator keeps its running total between calls: each call adds to the box the previous call left behind, instead of starting again from zero.",
+        stories: {
+          health: "A clinic app keeps a running total of <strong>therapy minutes</strong>. Each session reports its minutes to the same function, which adds them to a static total and returns the new running total. Sessions of <strong>5, 7 and 3</strong> minutes are reported in turn.",
+          psych: "A study app keeps a running total of <strong>reading minutes</strong>. Each sitting reports its minutes to the same function, which adds them to a static total and returns the new running total. Sittings of <strong>5, 7 and 3</strong> minutes are reported in turn.",
+          business: "A till keeps a running total of <strong>items sold</strong>. Each sale reports its item count to the same function, which adds it to a static total and returns the new running total. Sales of <strong>5, 7 and 3</strong> items are reported in turn.",
+          arts: "A rehearsal tracker keeps a running total of <strong>practice minutes</strong>. Each rehearsal reports its minutes to the same function, which adds them to a static total and returns the new running total. Rehearsals of <strong>5, 7 and 3</strong> minutes are reported in turn."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int addToTotal(int amount) {",
+          "    static int total = 0;",
+          "    total += amount;",
+          "    return total;",
+          "}",
+          "",
+          "int main() {",
+          "    cout << addToTotal(5) << \" \";",
+          "    cout << addToTotal(7) << \" \";",
+          "    cout << addToTotal(3) << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["5 12 15", "5 7 3", "0 5 12", "5 12 12"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 4, text: "That answer gives every call a fresh total starting at zero, so each call returns only its own amount. The box is declared <b>static</b>: it is created once and survives the return, so the second call finds the 5 from the first call still in it and adds 7 to that. Named misconception: <b>the static total resets between calls</b>." },
+          "2": { step: 2, text: "That answer returns the total before the new amount is added, so every print lags one call behind. The order in the function is add first, return second: on the first call the box becomes 5 before anything is handed back. Named misconception: <b>the return happens before the update</b>." },
+          "3": { step: 7, text: "That answer stops counting after the second call. The static box survives every return, including the second, so the third call adds its 3 to the 12 already there and returns 15. Named misconception: <b>the static box survives only one extra call</b>." }
+        },
+        steps: [
+          { line: 9, vars: {}, frames: [{ name: "main", vars: {} }], out: "", note: "main asks for the first running total. The call runs before the print, because the print needs the value the call returns." },
+          { line: 3, vars: { "total (static)": ["int", "0"], amount: ["int", "5"] }, frames: [{ name: "main", vars: {} }, { name: "addToTotal", vars: { amount: ["int", "5"], "total (static)": ["int", "0"] } }], out: "", note: "First call: the <b>static</b> box <b>total</b> is created outside the call frame and filled with <b>0</b>. This declaration runs only once in the whole program." },
+          { line: 4, vars: { "total (static)": ["int", "5"], amount: ["int", "5"] }, frames: [{ name: "main", vars: {} }, { name: "addToTotal", vars: { amount: ["int", "5"], "total (static)": ["int", "5"] } }], out: "", note: "<b>total += amount</b>: 0 + 5, so the static box becomes <b>5</b>, and that is what the call returns." },
+          { line: 9, vars: { "total (static)": ["int", "5"] }, frames: [{ name: "main", vars: {} }], out: "5 ", note: "The frame is gone and <b>5</b> has printed, but the static box is still alive outside any frame, holding 5." },
+          { line: 3, vars: { "total (static)": ["int", "5"], amount: ["int", "7"] }, frames: [{ name: "main", vars: {} }, { name: "addToTotal", vars: { amount: ["int", "7"], "total (static)": ["int", "5"] } }], out: "5 ", note: "<b>The parting step.</b> Second call, and the declaration line is <b>skipped</b>: the static box already exists, holding the 5 the first call left. It is not reset to zero." },
+          { line: 4, vars: { "total (static)": ["int", "12"], amount: ["int", "7"] }, frames: [{ name: "main", vars: {} }, { name: "addToTotal", vars: { amount: ["int", "7"], "total (static)": ["int", "12"] } }], out: "5 ", note: "5 + 7: the remembered total becomes <b>12</b>." },
+          { line: 10, vars: { "total (static)": ["int", "12"] }, frames: [{ name: "main", vars: {} }], out: "5 12 ", note: "The second print lands: <b>5 12</b> so far, and the static box keeps the 12." },
+          { line: 4, vars: { "total (static)": ["int", "15"], amount: ["int", "3"] }, frames: [{ name: "main", vars: {} }, { name: "addToTotal", vars: { amount: ["int", "3"], "total (static)": ["int", "15"] } }], out: "5 12 ", note: "Third call: declaration skipped again, and 12 + 3 takes the total to <b>15</b>." },
+          { line: 11, vars: { "total (static)": ["int", "15"] }, frames: [{ name: "main", vars: {} }], out: "5 12 15", note: "The third print lands: <b>5 12 15</b>. One box, three calls, no resets." },
+          { line: 12, vars: { "total (static)": ["int", "15"] }, frames: [{ name: "main", vars: {} }], out: "5 12 15", note: "The program ends, and only now does the static box cease to exist." }
+        ],
+        modify: {
+          prompt: "The marked line loses the word static, so total is an ordinary local. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nint addToTotal(int amount) {\n<mark>    int total = 0;</mark>\n    total += amount;\n    return total;\n}\n\nint main() {\n    cout << addToTotal(5) << \" \";\n    cout << addToTotal(7) << \" \";\n    cout << addToTotal(3) << endl;\n    return 0;\n}",
+          options: ["5 7 3", "5 12 15", "0 5 12", "5 12 12"],
+          correct: 0,
+          explain: "Without <b>static</b>, the box is rebuilt inside every call and reset to zero each time, so each call returns only its own amount: <b>5 7 3</b>. The one word is the whole difference between a running total and three separate sums."
+        }
+      },
+      {
+        concept: "Static locals & members",
+        topic: "Scope",
+        title: "Seeded once, whatever arrives later",
+        goal: "A static local's initializer runs <b>only on the first call</b>, using that call's argument. Later arguments arrive to find the box already made, and the initializer that mentions them never runs again.",
+        stories: {
+          health: "A clinic program sets a <strong>starting heart-rate baseline</strong> the first time it is asked, then adds 10 on every visit. It is asked first with a baseline of <strong>100</strong>, then with <strong>500</strong>.",
+          psych: "A study program sets a <strong>starting score</strong> the first time it is asked, then adds 10 on every round. It is asked first with a start of <strong>100</strong>, then with <strong>500</strong>.",
+          business: "A pricing program sets a <strong>starting price</strong> the first time it is asked, then adds 10 on every review. It is asked first with a start of <strong>100</strong>, then with <strong>500</strong>.",
+          arts: "A box-office program sets a <strong>starting seat count</strong> the first time it is asked, then adds 10 on every release. It is asked first with a start of <strong>100</strong>, then with <strong>500</strong>."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "int seedOnce(int start) {",
+          "    static int base = start;",
+          "    base += 10;",
+          "    return base;",
+          "}",
+          "",
+          "int main() {",
+          "    cout << seedOnce(100) << \" \";",
+          "    cout << seedOnce(500) << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["110 120", "110 510", "100 110", "110 610"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 4, text: "That answer runs the initializer again on the second call, seeding the box with 500 before adding 10. A static initializer runs <b>once</b>, on the first call only: on the second call the declaration line is skipped entirely, so the 500 is never stored anywhere. Named misconception: <b>the initializer reruns with the new argument</b>." },
+          "2": { step: 2, text: "That answer skips the addition on the first call, as if setting the box up were the whole job. The function adds 10 before returning on every call, including the first: 100 becomes 110 before anything prints. Named misconception: <b>the first call only initialises</b>." },
+          "3": { step: 5, text: "That answer adds the second argument to the remembered box, 110 + 500. Nothing in the function adds <b>start</b> to <b>base</b> after the first call: the only addition is the fixed 10, so 110 becomes 120. Named misconception: <b>later arguments are added to the static box</b>." }
+        },
+        steps: [
+          { line: 9, vars: {}, frames: [{ name: "main", vars: {} }], out: "", note: "main makes the first call, handing over <b>100</b>." },
+          { line: 3, vars: { "base (static)": ["int", "100"], start: ["int", "100"] }, frames: [{ name: "main", vars: {} }, { name: "seedOnce", vars: { start: ["int", "100"], "base (static)": ["int", "100"] } }], out: "", note: "First call: the static box <b>base</b> is created outside the frame and seeded from this call's argument, <b>100</b>. This is the one time the initializer runs." },
+          { line: 4, vars: { "base (static)": ["int", "110"], start: ["int", "100"] }, frames: [{ name: "main", vars: {} }, { name: "seedOnce", vars: { start: ["int", "100"], "base (static)": ["int", "110"] } }], out: "", note: "<b>base += 10</b>: the box becomes <b>110</b>, and that is returned." },
+          { line: 9, vars: { "base (static)": ["int", "110"] }, frames: [{ name: "main", vars: {} }], out: "110 ", note: "<b>110</b> prints. The frame is gone; the static box keeps 110." },
+          { line: 3, vars: { "base (static)": ["int", "110"], start: ["int", "500"] }, frames: [{ name: "main", vars: {} }, { name: "seedOnce", vars: { start: ["int", "500"], "base (static)": ["int", "110"] } }], out: "110 ", note: "<b>The parting step.</b> The second call hands over 500, but the declaration line is <b>skipped</b>: the box already exists. The 500 sits in the parameter and is never used." },
+          { line: 4, vars: { "base (static)": ["int", "120"], start: ["int", "500"] }, frames: [{ name: "main", vars: {} }, { name: "seedOnce", vars: { start: ["int", "500"], "base (static)": ["int", "120"] } }], out: "110 ", note: "Only the fixed addition runs: 110 + 10 = <b>120</b>." },
+          { line: 10, vars: { "base (static)": ["int", "120"] }, frames: [{ name: "main", vars: {} }], out: "110 120", note: "The second print lands: <b>110 120</b>. The first argument seeded the box; the second was ignored." },
+          { line: 11, vars: { "base (static)": ["int", "120"] }, frames: [{ name: "main", vars: {} }], out: "110 120", note: "The program ends. Whoever calls first decides the seed for everyone." }
+        ],
+        modify: {
+          prompt: "The two calls swap order: 500 first, then 100. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nint seedOnce(int start) {\n    static int base = start;\n    base += 10;\n    return base;\n}\n\nint main() {\n<mark>    cout << seedOnce(500) << \" \";\n    cout << seedOnce(100) << endl;</mark>\n    return 0;\n}",
+          options: ["510 520", "110 120", "510 110", "500 510"],
+          correct: 0,
+          explain: "Now the first call seeds the box with 500, so the prints are <b>510</b> and then <b>520</b>. The second argument, 100, is the one ignored this time: order decides which seed sticks."
+        }
+      },
+      {
+        concept: "Static locals & members",
+        topic: "Classes and objects",
+        title: "One counter for every ticket",
+        goal: "A <b>static member</b> belongs to the class, not to any object: there is one shared box, defined once outside the class, while each object keeps its own ordinary members.",
+        stories: {
+          health: "A clinic issues appointment tickets. Every ticket object takes the next number from a counter <strong>shared by the whole class</strong>, then keeps its own copy of its number. Two tickets are created, and the program prints each ticket's number and the shared counter.",
+          psych: "A study issues participant badges. Every badge object takes the next number from a counter <strong>shared by the whole class</strong>, then keeps its own copy of its number. Two badges are created, and the program prints each badge's number and the shared counter.",
+          business: "A shop issues queue tickets. Every ticket object takes the next number from a counter <strong>shared by the whole class</strong>, then keeps its own copy of its number. Two tickets are created, and the program prints each ticket's number and the shared counter.",
+          arts: "A venue issues seat stubs. Every stub object takes the next number from a counter <strong>shared by the whole class</strong>, then keeps its own copy of its number. Two stubs are created, and the program prints each stub's number and the shared counter."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "class Ticket {",
+          "public:",
+          "    static int issued;",
+          "    int number;",
+          "    Ticket() {",
+          "        issued++;",
+          "        number = issued;",
+          "    }",
+          "};",
+          "int Ticket::issued = 0;",
+          "",
+          "int main() {",
+          "    Ticket a;",
+          "    Ticket b;",
+          "    cout << a.number << \" \" << b.number << \" \" << Ticket::issued << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["1 2 2", "1 1 1", "0 1 2", "1 2 1"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 4, text: "That answer gives each ticket its own counter starting at zero, so both take number 1. <b>issued</b> is static: there is one box for the whole class, outside both objects, so the second constructor increments the same box the first one left at 1. Named misconception: <b>every object gets its own static member</b>." },
+          "2": { step: 2, text: "That answer copies the counter into the ticket before incrementing it. The constructor's order is increment first, copy second, so the first ticket already receives 1, not the starting 0. Named misconception: <b>the copy happens before the increment</b>." },
+          "3": { step: 5, text: "That answer lets the tickets count up but leaves the class counter at 1, as if Ticket::issued were the first ticket's private copy. There is only one issued box: both constructors incremented it, so it holds 2. Named misconception: <b>the class name reaches a separate copy</b>." }
+        },
+        steps: [
+          { line: 11, vars: { "Ticket::issued (static)": ["int", "0"] }, boxes: [{ name: "Ticket::issued (static)", type: "int", value: "0" }], out: "", note: "Before main runs, the one shared box is defined and set to <b>0</b>. Note where it lives: outside every object, because no object exists yet. The declaration inside the class only announced it; this line creates it." },
+          { line: 14, vars: { "Ticket::issued (static)": ["int", "0"], "a.number": ["int", "—"] }, boxes: [{ name: "a", type: "Ticket", fields: [["number", "—"]] }, { name: "Ticket::issued (static)", type: "int", value: "0" }], out: "", note: "Ticket <b>a</b> is created and its constructor starts. a has its own <b>number</b> member; it does not have its own issued." },
+          { line: 7, vars: { "Ticket::issued (static)": ["int", "1"], "a.number": ["int", "—"] }, boxes: [{ name: "a", type: "Ticket", fields: [["number", "—"]] }, { name: "Ticket::issued (static)", type: "int", value: "1" }], out: "", note: "<b>issued++</b> increments the shared box, outside a: it becomes <b>1</b>." },
+          { line: 8, vars: { "Ticket::issued (static)": ["int", "1"], "a.number": ["int", "1"] }, boxes: [{ name: "a", type: "Ticket", fields: [["number", "1"]] }, { name: "Ticket::issued (static)", type: "int", value: "1" }], out: "", note: "<b>number = issued</b> copies the shared 1 into a's own member. a is ticket 1." },
+          { line: 15, vars: { "Ticket::issued (static)": ["int", "1"], "a.number": ["int", "1"], "b.number": ["int", "—"] }, boxes: [{ name: "a", type: "Ticket", fields: [["number", "1"]] }, { name: "b", type: "Ticket", fields: [["number", "—"]] }, { name: "Ticket::issued (static)", type: "int", value: "1" }], out: "", note: "<b>The parting step.</b> Ticket <b>b</b> is created. b gets a fresh <b>number</b> member, but no fresh issued: the shared box still holds the 1 from a's construction." },
+          { line: 7, vars: { "Ticket::issued (static)": ["int", "2"], "a.number": ["int", "1"], "b.number": ["int", "—"] }, boxes: [{ name: "a", type: "Ticket", fields: [["number", "1"]] }, { name: "b", type: "Ticket", fields: [["number", "—"]] }, { name: "Ticket::issued (static)", type: "int", value: "2" }], out: "", note: "b's constructor increments the same shared box: <b>2</b>." },
+          { line: 8, vars: { "Ticket::issued (static)": ["int", "2"], "a.number": ["int", "1"], "b.number": ["int", "2"] }, boxes: [{ name: "a", type: "Ticket", fields: [["number", "1"]] }, { name: "b", type: "Ticket", fields: [["number", "2"]] }, { name: "Ticket::issued (static)", type: "int", value: "2" }], out: "", note: "b copies the shared 2 into its own number. Two objects, two numbers, one counter." },
+          { line: 16, vars: { "Ticket::issued (static)": ["int", "2"], "a.number": ["int", "1"], "b.number": ["int", "2"] }, boxes: [{ name: "a", type: "Ticket", fields: [["number", "1"]] }, { name: "b", type: "Ticket", fields: [["number", "2"]] }, { name: "Ticket::issued (static)", type: "int", value: "2" }], out: "1 2 2", note: "The print reads a's number, b's number, and the shared box through the class name: <b>1 2 2</b>." },
+          { line: 17, vars: { "Ticket::issued (static)": ["int", "2"], "a.number": ["int", "1"], "b.number": ["int", "2"] }, boxes: [{ name: "a", type: "Ticket", fields: [["number", "1"]] }, { name: "b", type: "Ticket", fields: [["number", "2"]] }, { name: "Ticket::issued (static)", type: "int", value: "2" }], out: "1 2 2", note: "The program ends. The shared counter outlived both constructions because it never belonged to either ticket." }
+        ],
+        modify: {
+          prompt: "A third ticket c is created before the print, and the print shows c's number and the shared counter. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Ticket {\npublic:\n    static int issued;\n    int number;\n    Ticket() {\n        issued++;\n        number = issued;\n    }\n};\nint Ticket::issued = 0;\n\nint main() {\n    Ticket a;\n    Ticket b;\n<mark>    Ticket c;\n    cout << c.number << \" \" << Ticket::issued << endl;</mark>\n    return 0;\n}",
+          options: ["3 3", "1 1", "3 2", "2 3"],
+          correct: 0,
+          explain: "The third constructor increments the same shared box to 3 and copies 3 into c's number, so the print is <b>3 3</b>. Every new object advances the one counter; none of them restarts it."
+        }
+      },
+      {
+        concept: "Static locals & members",
+        topic: "Classes and objects",
+        title: "Turned up through one lamp, seen by the other",
+        goal: "Writing a static member through one object writes the <b>one shared box</b>: every other object, and the class name itself, read the new value.",
+        stories: {
+          health: "A ward has two lamp objects, each with its own id, sharing one <strong>brightness</strong> setting for the whole ward. The brightness starts at <strong>50</strong>, is turned up to <strong>80</strong> through the first lamp, and the program prints the brightness seen through the second lamp and through the class name.",
+          psych: "A lab has two lamp objects, each with its own id, sharing one <strong>brightness</strong> setting for the whole lab. The brightness starts at <strong>50</strong>, is turned up to <strong>80</strong> through the first lamp, and the program prints the brightness seen through the second lamp and through the class name.",
+          business: "A shop has two lamp objects, each with its own id, sharing one <strong>brightness</strong> setting for the whole shop. The brightness starts at <strong>50</strong>, is turned up to <strong>80</strong> through the first lamp, and the program prints the brightness seen through the second lamp and through the class name.",
+          arts: "A theatre has two lamp objects, each with its own id, sharing one <strong>brightness</strong> setting for the whole stage. The brightness starts at <strong>50</strong>, is turned up to <strong>80</strong> through the first lamp, and the program prints the brightness seen through the second lamp and through the class name."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "class Lamp {",
+          "public:",
+          "    static int brightness;",
+          "    int id;",
+          "};",
+          "int Lamp::brightness = 50;",
+          "",
+          "int main() {",
+          "    Lamp a;",
+          "    Lamp b;",
+          "    a.id = 1;",
+          "    b.id = 2;",
+          "    a.brightness = 80;",
+          "    cout << b.brightness << \" \" << Lamp::brightness << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["80 80", "50 80", "80 50", "50 50"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 5, text: "That answer gives b its own brightness that stayed at 50 while the class copy moved to 80. There are not three boxes here, only one: <b>a.brightness</b>, <b>b.brightness</b> and <b>Lamp::brightness</b> are three names for the same shared box. Named misconception: <b>each object reads its own static copy</b>." },
+          "2": { step: 5, text: "That answer shares the box between the two objects but keeps a separate class-level copy at 50. The class name and the objects reach the same single box, so Lamp::brightness reads the 80 that was written through a. Named misconception: <b>the class holds a master copy apart from the objects</b>." },
+          "3": { step: 4, text: "That answer treats the write through a as lost, as if only Lamp::brightness could change the setting. Writing through an object is allowed and writes the shared box itself: after a.brightness = 80, the box holds 80 for every reader. Named misconception: <b>writing through an object does not stick</b>." }
+        },
+        steps: [
+          { line: 7, vars: { "Lamp::brightness (static)": ["int", "50"] }, boxes: [{ name: "Lamp::brightness (static)", type: "int", value: "50" }], out: "", note: "The one shared brightness box is defined outside the class and set to <b>50</b>, before any lamp exists." },
+          { line: 12, vars: { "Lamp::brightness (static)": ["int", "50"], "a.id": ["int", "1"] }, boxes: [{ name: "a", type: "Lamp", fields: [["id", "1"]] }, { name: "Lamp::brightness (static)", type: "int", value: "50" }], out: "", note: "Lamp <b>a</b> exists with its own id, 1. Its box contains no brightness: that lives in the shared box beside it." },
+          { line: 13, vars: { "Lamp::brightness (static)": ["int", "50"], "a.id": ["int", "1"], "b.id": ["int", "2"] }, boxes: [{ name: "a", type: "Lamp", fields: [["id", "1"]] }, { name: "b", type: "Lamp", fields: [["id", "2"]] }, { name: "Lamp::brightness (static)", type: "int", value: "50" }], out: "", note: "Lamp <b>b</b> joins with id 2. Two id boxes, still one brightness box." },
+          { line: 14, vars: { "Lamp::brightness (static)": ["int", "80"], "a.id": ["int", "1"], "b.id": ["int", "2"] }, boxes: [{ name: "a", type: "Lamp", fields: [["id", "1"]] }, { name: "b", type: "Lamp", fields: [["id", "2"]] }, { name: "Lamp::brightness (static)", type: "int", value: "80" }], out: "", note: "<b>The parting step.</b> <b>a.brightness = 80</b> writes through a into the shared box. Watch which box changes: not a's box, the one outside both lamps." },
+          { line: 15, vars: { "Lamp::brightness (static)": ["int", "80"], "a.id": ["int", "1"], "b.id": ["int", "2"] }, boxes: [{ name: "a", type: "Lamp", fields: [["id", "1"]] }, { name: "b", type: "Lamp", fields: [["id", "2"]] }, { name: "Lamp::brightness (static)", type: "int", value: "80" }], out: "80 80", note: "Reading through b and through the class name reaches the same box: <b>80 80</b>." },
+          { line: 16, vars: { "Lamp::brightness (static)": ["int", "80"], "a.id": ["int", "1"], "b.id": ["int", "2"] }, boxes: [{ name: "a", type: "Lamp", fields: [["id", "1"]] }, { name: "b", type: "Lamp", fields: [["id", "2"]] }, { name: "Lamp::brightness (static)", type: "int", value: "80" }], out: "80 80", note: "The program ends. The ids were private to each lamp; the brightness never was." }
+        ],
+        modify: {
+          prompt: "After the write through a, the marked line turns the brightness down through b, and the print reads it through a. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Lamp {\npublic:\n    static int brightness;\n    int id;\n};\nint Lamp::brightness = 50;\n\nint main() {\n    Lamp a;\n    Lamp b;\n    a.id = 1;\n    b.id = 2;\n    a.brightness = 80;\n<mark>    b.brightness = 30;\n    cout << a.brightness << endl;</mark>\n    return 0;\n}",
+          options: ["30", "80", "50", "110"],
+          correct: 0,
+          explain: "b's write lands in the same shared box, overwriting the 80 with <b>30</b>, and a reads that same box. With a static member, the last writer wins for every reader."
+        }
+      },
+      {
+        concept: "Static locals & members",
+        topic: "Classes and objects",
+        title: "Called before anything exists",
+        goal: "A <b>static member function</b> belongs to the class and has no <b>this</b>: it can be called through the class name before any object exists, and it works only with what it is handed and with static members.",
+        stories: {
+          health: "A clinic billing class converts dollars to cents with a <strong>static function</strong>. The program calls it through the class name for <strong>3 dollars</strong> before creating any billing object, then creates one holding 250 cents and calls the function again, through the object, for <strong>2 dollars</strong>.",
+          psych: "A study payments class converts dollars to cents with a <strong>static function</strong>. The program calls it through the class name for <strong>3 dollars</strong> before creating any payment object, then creates one holding 250 cents and calls the function again, through the object, for <strong>2 dollars</strong>.",
+          business: "A till class converts dollars to cents with a <strong>static function</strong>. The program calls it through the class name for <strong>3 dollars</strong> before creating any till object, then creates one holding 250 cents and calls the function again, through the object, for <strong>2 dollars</strong>.",
+          arts: "A box-office class converts dollars to cents with a <strong>static function</strong>. The program calls it through the class name for <strong>3 dollars</strong> before creating any box-office object, then creates one holding 250 cents and calls the function again, through the object, for <strong>2 dollars</strong>."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "class Converter {",
+          "public:",
+          "    static int toCents(int dollars) {",
+          "        return dollars * 100;",
+          "    }",
+          "    int cents;",
+          "};",
+          "",
+          "int main() {",
+          "    cout << Converter::toCents(3) << \" \";",
+          "    Converter c;",
+          "    c.cents = 250;",
+          "    cout << c.toCents(2) << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["300 200", "Does not compile — no object exists yet", "300 250", "3 2"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 1, text: "That answer requires an object before any member function can run. A <b>static</b> member function needs no object: it has no this pointer, touches no object's members, and is called through the class name, Converter::toCents(3). Named misconception: <b>every member function needs an object first</b>." },
+          "2": { step: 4, text: "That answer has the second call return the object's stored cents, 250, as if the function read c's member. A static function has no this, so it cannot see c.cents at all: it converts the 2 it was handed and returns 200. Named misconception: <b>a static function reads the object's members</b>." },
+          "3": { step: 1, text: "That answer returns the argument unchanged. The function body multiplies by 100, so 3 dollars becomes 300 cents on the first call and 2 dollars becomes 200 on the second. Named misconception: <b>the conversion is only a label</b>." }
+        },
+        steps: [
+          { line: 11, vars: {}, boxes: [], out: "", note: "main's first act is a call through the class name. No Converter object exists anywhere in memory, and none is needed." },
+          { line: 5, vars: { dollars: ["int", "3"] }, frames: [{ name: "main", vars: {} }, { name: "Converter::toCents (static)", vars: { dollars: ["int", "3"] } }], out: "", note: "<b>The parting step.</b> The static function runs with only its parameter, <b>dollars = 3</b>. There is no this, and no object box for it to read: the frame stands on its own." },
+          { line: 11, vars: {}, boxes: [], out: "300 ", note: "3 * 100 = <b>300</b> prints, still with no object in existence." },
+          { line: 13, vars: { "c.cents": ["int", "250"] }, boxes: [{ name: "c", type: "Converter", fields: [["cents", "250"]] }], out: "300 ", note: "Now an object <b>c</b> is created and its own cents member is set to 250. The static function neither knows nor cares." },
+          { line: 14, vars: { "c.cents": ["int", "250"] }, boxes: [{ name: "c", type: "Converter", fields: [["cents", "250"]] }], out: "300 200", note: "Calling through the object is allowed, but it changes nothing: the function converts the 2 it was handed and prints <b>200</b>, not c's stored 250. Final answer: <b>300 200</b>." },
+          { line: 15, vars: { "c.cents": ["int", "250"] }, boxes: [{ name: "c", type: "Converter", fields: [["cents", "250"]] }], out: "300 200", note: "The program ends. The class provided the function; the object was only ever a bystander." }
+        ],
+        modify: {
+          prompt: "The marked first call now converts 5 dollars, still before any object exists. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Converter {\npublic:\n    static int toCents(int dollars) {\n        return dollars * 100;\n    }\n    int cents;\n};\n\nint main() {\n<mark>    cout << Converter::toCents(5) << \" \";</mark>\n    Converter c;\n    c.cents = 250;\n    cout << c.toCents(2) << endl;\n    return 0;\n}",
+          options: ["500 200", "Does not compile — no object exists yet", "500 250", "5 2"],
+          correct: 0,
+          explain: "The static call converts 5 dollars to <b>500</b> cents with no object in sight, and the second call still returns 200: <b>500 200</b>."
+        }
+      },
+      {
+        concept: "Static locals & members",
+        topic: "Classes and objects",
+        title: "Shared count, private values",
+        goal: "One class can hold both kinds of state at once: a <b>static</b> count shared by every object, read by a static function, beside an ordinary member that each object keeps for itself.",
+        stories: {
+          health: "A clinic counter class tracks how many counters have been made, in a <strong>shared static count</strong>, while each counter keeps its own value. Two counters are made, and the program prints the shared count through a static function, then each counter's own value.",
+          psych: "A study counter class tracks how many counters have been made, in a <strong>shared static count</strong>, while each counter keeps its own value. Two counters are made, and the program prints the shared count through a static function, then each counter's own value.",
+          business: "A stock counter class tracks how many counters have been made, in a <strong>shared static count</strong>, while each counter keeps its own value. Two counters are made, and the program prints the shared count through a static function, then each counter's own value.",
+          arts: "A prop counter class tracks how many counters have been made, in a <strong>shared static count</strong>, while each counter keeps its own value. Two counters are made, and the program prints the shared count through a static function, then each counter's own value."
+        },
+        code: [
+          "#include <iostream>",
+          "using namespace std;",
+          "class Counter {",
+          "public:",
+          "    static int made;",
+          "    int value;",
+          "    Counter() {",
+          "        made++;",
+          "        value = made;",
+          "    }",
+          "    static int totalMade() {",
+          "        return made;",
+          "    }",
+          "};",
+          "int Counter::made = 0;",
+          "",
+          "int main() {",
+          "    Counter a;",
+          "    Counter b;",
+          "    cout << Counter::totalMade() << \" \" << a.value << \" \" << b.value << endl;",
+          "    return 0;",
+          "}"
+        ],
+        question: "What will this program print?",
+        options: ["2 1 2", "2 2 2", "1 1 1", "0 1 2"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 5, text: "That answer shares everything: when the count reaches 2, a's value is dragged up to 2 as well. Only <b>made</b> is static. <b>value</b> is an ordinary member, copied once at construction, so a keeps the 1 it was given. Named misconception: <b>one static member makes every member shared</b>." },
+          "2": { step: 4, text: "That answer gives each counter its own made count, so neither ever passes 1. <b>made</b> is one box for the class, outside both objects: b's constructor increments the same box a's constructor left at 1. Named misconception: <b>every object gets its own static member</b>." },
+          "3": { step: 6, text: "That answer has the static function read a stale zero, as if totalMade saw a class-level copy apart from the one the constructors incremented. The function reads the same single made box, which holds 2. Named misconception: <b>the static function reads a separate copy</b>." }
+        },
+        steps: [
+          { line: 14, vars: { "Counter::made (static)": ["int", "0"] }, boxes: [{ name: "Counter::made (static)", type: "int", value: "0" }], out: "", note: "The shared count box is defined outside the class at <b>0</b>, before any counter exists." },
+          { line: 17, vars: { "Counter::made (static)": ["int", "0"], "a.value": ["int", "—"] }, boxes: [{ name: "a", type: "Counter", fields: [["value", "—"]] }, { name: "Counter::made (static)", type: "int", value: "0" }], out: "", note: "Counter <b>a</b> is created. a owns a value member; the made box stays outside it." },
+          { line: 7, vars: { "Counter::made (static)": ["int", "1"], "a.value": ["int", "—"] }, boxes: [{ name: "a", type: "Counter", fields: [["value", "—"]] }, { name: "Counter::made (static)", type: "int", value: "1" }], out: "", note: "a's constructor increments the shared box to <b>1</b>." },
+          { line: 8, vars: { "Counter::made (static)": ["int", "1"], "a.value": ["int", "1"] }, boxes: [{ name: "a", type: "Counter", fields: [["value", "1"]] }, { name: "Counter::made (static)", type: "int", value: "1" }], out: "", note: "The shared 1 is copied into a's own value. From here, a's value and the shared count lead separate lives." },
+          { line: 18, vars: { "Counter::made (static)": ["int", "1"], "a.value": ["int", "1"], "b.value": ["int", "—"] }, boxes: [{ name: "a", type: "Counter", fields: [["value", "1"]] }, { name: "b", type: "Counter", fields: [["value", "—"]] }, { name: "Counter::made (static)", type: "int", value: "1" }], out: "", note: "Counter <b>b</b> is created with a fresh value member, facing the same shared box, still holding 1." },
+          { line: 7, vars: { "Counter::made (static)": ["int", "2"], "a.value": ["int", "1"], "b.value": ["int", "—"] }, boxes: [{ name: "a", type: "Counter", fields: [["value", "1"]] }, { name: "b", type: "Counter", fields: [["value", "—"]] }, { name: "Counter::made (static)", type: "int", value: "2" }], out: "", note: "<b>The parting step.</b> b's constructor takes the shared box to <b>2</b>, and a's value does not move: it stays 1, because value was never shared." },
+          { line: 8, vars: { "Counter::made (static)": ["int", "2"], "a.value": ["int", "1"], "b.value": ["int", "2"] }, boxes: [{ name: "a", type: "Counter", fields: [["value", "1"]] }, { name: "b", type: "Counter", fields: [["value", "2"]] }, { name: "Counter::made (static)", type: "int", value: "2" }], out: "", note: "b copies the shared 2 into its own value." },
+          { line: 11, vars: { "Counter::made (static)": ["int", "2"], "a.value": ["int", "1"], "b.value": ["int", "2"] }, boxes: [{ name: "a", type: "Counter", fields: [["value", "1"]] }, { name: "b", type: "Counter", fields: [["value", "2"]] }, { name: "Counter::made (static)", type: "int", value: "2" }], out: "", note: "The static function <b>totalMade</b> runs with no this and no object: it reads the shared made box directly and returns 2. It could not read a.value or b.value even if it wanted to." },
+          { line: 19, vars: { "Counter::made (static)": ["int", "2"], "a.value": ["int", "1"], "b.value": ["int", "2"] }, boxes: [{ name: "a", type: "Counter", fields: [["value", "1"]] }, { name: "b", type: "Counter", fields: [["value", "2"]] }, { name: "Counter::made (static)", type: "int", value: "2" }], out: "2 1 2", note: "The print lands: shared count <b>2</b>, then the private values <b>1</b> and <b>2</b>." },
+          { line: 20, vars: { "Counter::made (static)": ["int", "2"], "a.value": ["int", "1"], "b.value": ["int", "2"] }, boxes: [{ name: "a", type: "Counter", fields: [["value", "1"]] }, { name: "b", type: "Counter", fields: [["value", "2"]] }, { name: "Counter::made (static)", type: "int", value: "2" }], out: "2 1 2", note: "The program ends: one shared count, two private values, and a function that needed no object to read the count." }
+        ],
+        modify: {
+          prompt: "A third counter c is made before the print, and the print shows the shared count and c's value. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Counter {\npublic:\n    static int made;\n    int value;\n    Counter() {\n        made++;\n        value = made;\n    }\n    static int totalMade() {\n        return made;\n    }\n};\nint Counter::made = 0;\n\nint main() {\n    Counter a;\n    Counter b;\n<mark>    Counter c;\n    cout << Counter::totalMade() << \" \" << c.value << endl;</mark>\n    return 0;\n}",
+          options: ["3 3", "3 1", "1 1", "2 3"],
+          correct: 0,
+          explain: "The third construction takes the shared count to 3 and copies 3 into c's private value, so the print is <b>3 3</b>. a and b keep 1 and 2; only the shared box moved."
+        }
+      }
+
     ];
 
     /* ---------------- State (persisted in this browser — see persistence block at the end) ---------------- */
@@ -16818,7 +17224,8 @@ int main() {
       { name: "Programs — command-line arguments", list: [197, 198, 199, 200, 201, 202] },
       { name: "Templates — one recipe, many types", list: [203, 204, 205, 206, 207, 208] },
       { name: "Namespaces — names & scope resolution", list: [209, 210, 211, 212, 213, 214] },
-      { name: "Numbers — floating point & formatting", list: [215, 216, 217, 218, 219, 220] }
+      { name: "Numbers — floating point & formatting", list: [215, 216, 217, 218, 219, 220] },
+      { name: "Static — state that outlives the call", list: [221, 222, 223, 224, 225, 226] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -17446,7 +17853,8 @@ int main() {
       var cur = funcAt(info, step.line);
       var mainFrame = { name: "main", vars: {}, boxes: [] };
       var placed = {}, boxNames = {};
-      (step.boxes || []).forEach(function (b) { mainFrame.boxes.push(b); boxNames[b.name] = true; placed[b.name] = true; });
+      var outsideBoxes = [];
+      (step.boxes || []).forEach(function (b) { if (isOutsideKey(b.name)) outsideBoxes.push(b); else mainFrame.boxes.push(b); boxNames[b.name] = true; placed[b.name] = true; });
       var callee = null;
       if (cur && cur.name !== "main") callee = cur;
       else {
@@ -17458,14 +17866,14 @@ int main() {
       }
       var calleeFrame = callee ? { name: callee.name, vars: {}, boxes: [] } : null;
       Object.keys(vars).forEach(function (k) {
-        if (placed[k] || info.globals[k]) return;
+        if (placed[k] || info.globals[k] || isOutsideKey(k)) return;
         var inMain = !!info.main.owned[k], inCal = !!(callee && callee.owned[k]);
         if (inCal && (!inMain || (cur && cur.name !== "main"))) { calleeFrame.vars[k] = vars[k]; placed[k] = true; }
         else if (inMain) { mainFrame.vars[k] = vars[k]; placed[k] = true; }
         else if (inCal) { calleeFrame.vars[k] = vars[k]; placed[k] = true; }
       });
       Object.keys(vars).forEach(function (k) {
-        if (placed[k] || info.globals[k]) return;
+        if (placed[k] || info.globals[k] || isOutsideKey(k)) return;
         (calleeFrame || mainFrame).vars[k] = vars[k]; placed[k] = true;
       });
       if (callee && calleeFrame) {
@@ -17477,10 +17885,10 @@ int main() {
         });
       }
       var outside = {};
-      Object.keys(vars).forEach(function (k) { if (info.globals[k]) outside[k] = vars[k]; });
+      Object.keys(vars).forEach(function (k) { if (info.globals[k] || isOutsideKey(k)) outside[k] = vars[k]; });
       var frames = [mainFrame];
       if (calleeFrame) frames.push(calleeFrame);
-      return { frames: frames, outside: outside, boxes: [] };
+      return { frames: frames, outside: outside, boxes: outsideBoxes };
     }
     function effFrames(ex, stepIdx) {
       var step = ex.steps[stepIdx];
@@ -29658,8 +30066,9 @@ int main() {
       $("pinv-mode").hidden = mode !== "pinv";
       $("mutant-mode").hidden = mode !== "mutant";
       $("diag-mode").hidden = mode !== "diag";
+      $("teachwall-mode").hidden = mode !== "teachwall";
       $("make-mode").hidden = mode !== "make";
-      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","make"].forEach(function(m){
+      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","teachwall","make"].forEach(function(m){
         var b = $("mode-" + m);
         b.setAttribute("aria-selected", mode === m ? "true" : "false");
         b.setAttribute("aria-pressed", mode === m ? "true" : "false");
@@ -29679,6 +30088,7 @@ int main() {
       if (mode === "pinv") renderPinv();
       if (mode === "mutant") renderMutant();
       if (mode === "diag") renderWpred();
+      if (mode === "teachwall") renderTeachWall();
       if (mode === "make") renderMake();
       if (typeof renderRoute === "function") { routeLastSig = ""; renderRoute(); }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -29698,12 +30108,13 @@ int main() {
     $("mode-pinv").addEventListener("click", function () { setMode("pinv"); });
     $("mode-mutant").addEventListener("click", function () { setMode("mutant"); });
     $("mode-diag").addEventListener("click", function () { setMode("diag"); });
+    $("mode-teachwall").addEventListener("click", function () { setMode("teachwall"); });
     $("mode-make").addEventListener("click", function () { setMode("make"); });
 
 
     /* ---------------- Mode tabs: arrow-key navigation ---------------- */
     (function(){
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","teachwall","make"];
       var tablist = document.getElementById("mode-tablist");
       if (tablist) tablist.addEventListener("keydown", function(e){
         if (!(e.target.classList && e.target.classList.contains("mode-btn"))) return;
@@ -29724,12 +30135,12 @@ int main() {
        and the tab bar is untouched. */
     var MODE_NAMES = {
       bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", make: "Make"
+      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", teachwall: "Teach-back wall", make: "Make"
     };
     var drawerIsOpen = false;
     var drawerHideTimer = null;
     function currentModeKey() {
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","teachwall","make"];
       for (var i = 0; i < order.length; i++) {
         var b = $("mode-" + order[i]);
         if (b && b.getAttribute("aria-selected") === "true") return order[i];
@@ -29750,6 +30161,7 @@ int main() {
         if (mode === "pinv" && typeof pinvDoneCount === "function") return pinvDoneCount() + " / " + PINV_ROUNDS.length;
         if (mode === "mutant" && typeof mutantDoneCount === "function") return mutantDoneCount() + " / " + MUTANT_ROUNDS.length;
         if (mode === "diag" && typeof diagDoneCount === "function") return diagDoneCount() + " / " + DIAG_ROUNDS.length;
+        if (mode === "teachwall" && typeof teachWallDoneCount === "function") return teachWallDoneCount() + " / " + TEACHWALL_PROMPTS.length;
         if (mode === "make" && typeof makeDoneCount === "function") return makeDoneCount() + " / " + MAKE_PROMPTS.length;
       } catch (e) {}
       return "";
@@ -40564,6 +40976,382 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
         try { tfSave(); } catch (e) {}
       }
     }
+
+    /* ================= Anonymous teach-back wall (2026-12-17) =================
+       A new mode: seeded trap prompts, each with three anonymous
+       teach-back lines. The class votes which line states the rule
+       correctly, then reveals the verdict. Students pin their own line
+       under a class code only: no name is asked for, stored, or shown.
+       Everything lives in this browser under its own localStorage key
+       (tracefirst-teachwall-v1), separate from the progress record, so
+       the wall works offline on one projected device. A TFW1: share
+       code carries the class code, anonymous lines and vote counts to
+       another device for merging, the same no-server pattern as the
+       other share codes. Nothing is uploaded. */
+    var TEACHWALL_PROMPTS = [
+      { id: "static-local", tag: "Static locals", title: "The counter that remembers",
+        prompt: "A function declares <b>static int total = 0;</b>, adds its argument, and returns total. It is called with 5, then 7. Which line states the rule correctly?",
+        lines: [
+          "Each call rebuilds total from zero, so the calls return 5 and then 7.",
+          "The static box is made once and keeps its value between calls, so the second call adds 7 to the 5 already there and returns 12.",
+          "The static box is shared with main, so main can reset it between calls."
+        ], correct: 1,
+        why: "A static local is initialised once, on the first call, and survives every return. The second call finds 5 waiting and returns 12. It is still local in scope: only the function can name it." },
+      { id: "static-member", tag: "Static members", title: "One counter for every ticket",
+        prompt: "A class declares <b>static int issued;</b> and each constructor increments it. Two objects are created. Which line states the rule correctly?",
+        lines: [
+          "There is one issued box for the whole class, outside both objects, so the two constructions take it to 2.",
+          "Each object carries its own issued box, so both objects see the count reach 1.",
+          "The static member exists only while a constructor is running."
+        ], correct: 0,
+        why: "A static member belongs to the class, not to any object: one shared box, defined once outside the class. Ordinary members are per object; static members are not." },
+      { id: "integer-division", tag: "Integer division", title: "Seven halves that were not",
+        prompt: "The program computes <b>7 / 2</b> with both operands int and prints the result. Which line states the rule correctly?",
+        lines: [
+          "The result is 3.5, and printing rounds it to 4.",
+          "The result is 3.5 stored in the box, and only the display drops the fraction.",
+          "Both operands are int, so the division is integer division: the fraction is discarded and the result is exactly 3."
+        ], correct: 2,
+        why: "The types of the operands decide the operation. int divided by int gives an int, truncated toward zero: 7 / 2 is 3, and no fraction ever exists in the box." },
+      { id: "loop-boundary", tag: "Loops", title: "How many passes?",
+        prompt: "A loop runs <b>for (int i = 0; i < 5; i++)</b>. Which line states the rule correctly?",
+        lines: [
+          "The body runs five times, with i taking 0, 1, 2, 3 and 4; the test fails when i reaches 5.",
+          "The body runs six times, because i starts at 0 and ends at 5 inclusive.",
+          "The body runs four times, because the test is checked before the first pass."
+        ], correct: 0,
+        why: "Count the values that pass the test: 0 through 4 is five values. The pass with i equal to 5 never happens, because i < 5 is false there." },
+      { id: "pass-by-value", tag: "Functions", title: "The change that stayed home",
+        prompt: "A function takes <b>int x</b> and does <b>x = x + 1;</b>. main passes its variable n, holding 10, then prints n. Which line states the rule correctly?",
+        lines: [
+          "n prints 11, because the function changed the variable it was handed.",
+          "n prints 10, because the parameter is a copy: the function changed its own box, not main's.",
+          "n prints 10 only if the function returns nothing; a return value would carry the change back."
+        ], correct: 1,
+        why: "Pass by value copies the argument into a new parameter box. Assignments inside the function write that copy, which dies at the return; main's n is untouched." },
+      { id: "setw", tag: "Formatting", title: "The width that did not stick",
+        prompt: "The program prints <b>cout << setw(6) << 42 << 42;</b>. Which line states the rule correctly?",
+        lines: [
+          "Both numbers print in six-wide fields, because formatting settings stick until changed.",
+          "The width pads the first number with zeros to make 000042.",
+          "setw sizes only the next item's field, then resets: the first 42 is padded with spaces to six characters and the second prints at natural width."
+        ], correct: 2,
+        why: "setw is the one formatting setting that does not stick: it applies to the next item only, pads with spaces by default, and then resets to zero." }
+    ];
+    var teachWall = null;
+    function teachWallLoad() {
+      if (teachWall) return teachWall;
+      teachWall = { code: "", current: 0, votes: {}, counts: {}, revealed: {}, lines: [], imported: [] };
+      try {
+        var raw = window.localStorage.getItem("tracefirst-teachwall-v1");
+        if (raw) {
+          var d = JSON.parse(raw);
+          if (d && typeof d === "object") {
+            if (typeof d.code === "string") teachWall.code = d.code.slice(0, 24);
+            if (typeof d.current === "number") teachWall.current = Math.max(0, Math.min(TEACHWALL_PROMPTS.length - 1, d.current));
+            if (d.votes && typeof d.votes === "object") teachWall.votes = d.votes;
+            if (d.counts && typeof d.counts === "object") teachWall.counts = d.counts;
+            if (d.revealed && typeof d.revealed === "object") teachWall.revealed = d.revealed;
+            if (Array.isArray(d.lines)) teachWall.lines = d.lines.filter(function (l) { return l && typeof l.text === "string" && typeof l.pid === "string"; }).slice(0, 500);
+            if (Array.isArray(d.imported)) teachWall.imported = d.imported.slice(0, 200);
+          }
+        }
+      } catch (e) {}
+      return teachWall;
+    }
+    function teachWallSave() {
+      try { window.localStorage.setItem("tracefirst-teachwall-v1", JSON.stringify(teachWallLoad())); } catch (e) {}
+    }
+    function teachWallNormCode(v) {
+      return String(v || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 24);
+    }
+    function teachWallCounts(pid) {
+      var w = teachWallLoad();
+      if (!Array.isArray(w.counts[pid]) || w.counts[pid].length !== 3) w.counts[pid] = [0, 0, 0];
+      return w.counts[pid];
+    }
+    function teachWallDoneCount() {
+      var w = teachWallLoad();
+      return TEACHWALL_PROMPTS.filter(function (p) { return typeof w.votes[p.id] === "number"; }).length;
+    }
+    function teachWallShareCode() {
+      var w = teachWallLoad();
+      var payload = { v: 1, code: w.code, counts: w.counts, lines: w.lines };
+      return "TFW1:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    }
+    function renderTeachWall() {
+      var w = teachWallLoad();
+      var p = TEACHWALL_PROMPTS[w.current];
+      if (!p) return;
+      var codeIn = $("teachwall-code");
+      if (codeIn && document.activeElement !== codeIn) codeIn.value = w.code;
+      var cs = $("teachwall-code-status");
+      if (cs) cs.textContent = w.code ? "Wall: class code " + w.code + " — anonymous, on this device only." : "Enter a class code to pin lines under it. No name is ever asked for.";
+      $("teachwall-tag").textContent = p.tag + " · trap " + (w.current + 1) + " of " + TEACHWALL_PROMPTS.length;
+      $("teachwall-title").textContent = p.title;
+      $("teachwall-prompt").innerHTML = p.prompt;
+      var nav = $("teachwall-nav"); nav.innerHTML = "";
+      TEACHWALL_PROMPTS.forEach(function (q, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "btn ghost small";
+        b.setAttribute("aria-pressed", i === w.current ? "true" : "false");
+        b.textContent = "Trap " + (i + 1) + (typeof w.votes[q.id] === "number" ? " ✓" : "");
+        b.addEventListener("click", function () { w.current = i; teachWallSave(); renderTeachWall(); });
+        nav.appendChild(b);
+      });
+      var counts = teachWallCounts(p.id);
+      var total = counts[0] + counts[1] + counts[2];
+      var revealed = !!w.revealed[p.id];
+      var box = $("teachwall-lines"); box.innerHTML = "";
+      p.lines.forEach(function (line, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "opt-btn";
+        b.setAttribute("aria-pressed", w.votes[p.id] === i ? "true" : "false");
+        var tally = total ? " — " + counts[i] + (counts[i] === 1 ? " vote" : " votes") + " on this device" : "";
+        b.innerHTML = '<span class="key">' + "ABC"[i] + "</span><span>" + esc(line) + esc(tally) + "</span>";
+        if (revealed) {
+          b.disabled = true;
+          if (i === p.correct) b.classList.add("reveal-correct");
+          else if (w.votes[p.id] === i) b.classList.add("reveal-wrong");
+        } else {
+          b.addEventListener("click", function () {
+            var old = w.votes[p.id];
+            if (old === i) return;
+            if (typeof old === "number" && counts[old] > 0) counts[old]--;
+            counts[i]++;
+            w.votes[p.id] = i;
+            teachWallSave(); renderTeachWall();
+            announce("Vote counted for line " + "ABC"[i] + ". Reveal when the class has voted.");
+          });
+        }
+        box.appendChild(b);
+      });
+      var vs = $("teachwall-vote-status");
+      if (vs) vs.textContent = revealed ? "Revealed. Move to the next trap when the class has said why the winning line wins."
+        : (typeof w.votes[p.id] === "number" ? "Your vote is in (" + total + (total === 1 ? " vote" : " votes") + " counted on this device). You can change it before the reveal."
+        : "Vote first: which line states the rule correctly?");
+      var msg = $("teachwall-msg");
+      if (msg) {
+        msg.hidden = !revealed;
+        if (revealed) {
+          msg.className = "make-msg show " + (w.votes[p.id] === p.correct ? "good" : "info");
+          msg.innerHTML = "<strong>Line " + "ABC"[p.correct] + " states the rule.</strong> " + esc(p.why);
+        }
+      }
+      var pinned = $("teachwall-pinned");
+      if (pinned) {
+        var mine = w.lines.filter(function (l) { return l.pid === p.id && (!w.code || l.code === w.code); });
+        if (!mine.length) {
+          pinned.innerHTML = '<p class="journal-status">No lines pinned for this trap under ' + (w.code ? "class code " + esc(w.code) : "a class code") + " yet. Yours could be the first — it will show with no name attached.</p>";
+        } else {
+          pinned.innerHTML = mine.map(function (l) {
+            return '<div class="diag-pred" style="margin-top:8px;">' + esc(l.text) + ' <span class="journal-status">— anonymous, class code ' + esc(l.code || "—") + "</span></div>";
+          }).join("");
+        }
+      }
+      var share = $("teachwall-share");
+      if (share) share.value = teachWallShareCode();
+      var sb = $("teachwall-scorebar");
+      if (sb) sb.textContent = teachWallDoneCount() + " / " + TEACHWALL_PROMPTS.length + " traps voted · " + w.lines.length + (w.lines.length === 1 ? " line" : " lines") + " pinned";
+      if (typeof syncMobileNav === "function") syncMobileNav("teachwall");
+    }
+    (function wireTeachWall() {
+      var codeBtn = $("teachwall-code-btn");
+      if (codeBtn) codeBtn.addEventListener("click", function () {
+        var w = teachWallLoad();
+        w.code = teachWallNormCode($("teachwall-code").value);
+        teachWallSave(); renderTeachWall();
+        announce(w.code ? "Class code " + w.code + " set. Lines you pin carry that code and no name." : "Class code cleared.");
+      });
+      var revealBtn = $("teachwall-reveal-btn");
+      if (revealBtn) revealBtn.addEventListener("click", function () {
+        var w = teachWallLoad(), p = TEACHWALL_PROMPTS[w.current];
+        if (typeof w.votes[p.id] !== "number") {
+          var vs = $("teachwall-vote-status");
+          if (vs) vs.textContent = "Vote for a line first — the reveal means more after the class has committed.";
+          announce("Vote for a line first, then reveal.");
+          return;
+        }
+        w.revealed[p.id] = true;
+        teachWallSave(); renderTeachWall();
+        announce("Line " + "ABC"[p.correct] + " states the rule. " + p.why);
+      });
+      var nextBtn = $("teachwall-next-btn");
+      if (nextBtn) nextBtn.addEventListener("click", function () {
+        var w = teachWallLoad();
+        w.current = (w.current + 1) % TEACHWALL_PROMPTS.length;
+        teachWallSave(); renderTeachWall();
+      });
+      var pinBtn = $("teachwall-pin-btn");
+      if (pinBtn) pinBtn.addEventListener("click", function () {
+        var w = teachWallLoad(), p = TEACHWALL_PROMPTS[w.current];
+        var inp = $("teachwall-own"), st = $("teachwall-pin-status");
+        var text = String(inp.value || "").trim().slice(0, 240);
+        if (!w.code) { if (st) st.textContent = "Set a class code first — it is the only label your line will carry."; return; }
+        if (!text) { if (st) st.textContent = "Write the rule in one line first."; return; }
+        var dup = w.lines.some(function (l) { return l.code === w.code && l.pid === p.id && l.text === text; });
+        if (!dup) w.lines.push({ code: w.code, pid: p.id, text: text });
+        inp.value = "";
+        teachWallSave(); renderTeachWall();
+        if (st) st.textContent = dup ? "That exact line is already on the wall." : "Pinned anonymously under class code " + w.code + ".";
+        announce("Your teach-back line is on the wall, with no name attached.");
+      });
+      var copyBtn = $("teachwall-copy-btn");
+      if (copyBtn) copyBtn.addEventListener("click", function () {
+        var share = $("teachwall-share"), st = $("teachwall-copy-status");
+        share.value = teachWallShareCode();
+        var w = teachWallLoad(), ownHash = share.value.length + ":" + share.value.slice(5, 45);
+        if (w.imported.indexOf(ownHash) === -1) { w.imported.push(ownHash); teachWallSave(); }
+        function done(ok) { if (st) st.textContent = ok ? "Copied — merge it on the other device to combine walls." : "Select the code and copy it by hand."; }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(share.value).then(function () { done(true); }, function () { done(false); });
+        else { share.select(); try { done(document.execCommand("copy")); } catch (e) { done(false); } }
+      });
+      var importBtn = $("teachwall-import-btn");
+      if (importBtn) importBtn.addEventListener("click", function () {
+        var w = teachWallLoad(), st = $("teachwall-import-status");
+        var t = String($("teachwall-import").value || "").trim();
+        try {
+          if (t.indexOf("TFW1:") !== 0) throw new Error("prefix");
+          var hash = t.length + ":" + t.slice(5, 45);
+          if (w.imported.indexOf(hash) !== -1) { if (st) st.textContent = "That wall code was already merged here, so nothing was counted twice."; return; }
+          var obj = JSON.parse(decodeURIComponent(escape(atob(t.slice(5).replace(/\s+/g, "")))));
+          if (!obj || obj.v !== 1) throw new Error("shape");
+          var added = 0;
+          if (Array.isArray(obj.lines)) obj.lines.forEach(function (l) {
+            if (!l || typeof l.text !== "string" || typeof l.pid !== "string") return;
+            var clean = { code: teachWallNormCode(l.code), pid: l.pid.slice(0, 40), text: l.text.slice(0, 240) };
+            if (!w.lines.some(function (x) { return x.code === clean.code && x.pid === clean.pid && x.text === clean.text; })) { w.lines.push(clean); added++; }
+          });
+          if (obj.counts && typeof obj.counts === "object") Object.keys(obj.counts).forEach(function (pid) {
+            var c = obj.counts[pid];
+            if (!Array.isArray(c) || c.length !== 3) return;
+            var mine = teachWallCounts(pid);
+            for (var i = 0; i < 3; i++) mine[i] += Math.max(0, Math.min(10000, parseInt(c[i], 10) || 0));
+          });
+          if (!w.code && obj.code) w.code = teachWallNormCode(obj.code);
+          w.imported.push(hash);
+          $("teachwall-import").value = "";
+          teachWallSave(); renderTeachWall();
+          if (st) st.textContent = "Merged: " + added + (added === 1 ? " new anonymous line" : " new anonymous lines") + " and its vote counts added to this wall.";
+        } catch (e) {
+          if (st) st.textContent = "That is not a TFW1: wall code, so nothing was merged.";
+        }
+      });
+    })();
+
+    /* ================= Voice-command stepping (2026-12-17) =================
+       Optional spoken controls for the tracer: next, back, lock and
+       repeat, through the Web Speech API. SpeechRecognition listens;
+       speechSynthesis reads the current step back after each command
+       (describeStep, the same text the aria live region announces).
+       Where recognition is unsupported the toggle explains that and
+       stays off; keyboard and mouse stepping are untouched either way.
+       Commands act only while the Prediction Tracer mode is showing. */
+    var voiceOn = false, voiceRec = null;
+    function voiceSupported() {
+      return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    }
+    function voiceStatus(text) {
+      var el = $("voice-status");
+      if (el) el.textContent = text;
+    }
+    function voiceSpeak(text) {
+      announce(text);
+      voiceStatus(text);
+      if (!("speechSynthesis" in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new window.SpeechSynthesisUtterance(String(text));
+        u.rate = 1;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    function voiceReadBack(prefix) {
+      var text = (prefix ? prefix + " " : "") + describeStep();
+      voiceSpeak(text);
+    }
+    function voiceCommand(raw) {
+      var t = " " + String(raw || "").toLowerCase().replace(/[^a-z ]/g, " ") + " ";
+      var tracerShowing = !$("tracer-mode").hidden;
+      if (!tracerShowing) { voiceStatus("Voice commands drive the Prediction Tracer. Open that mode, then say next, back, lock or repeat."); return; }
+      var s = state.ex[state.current];
+      if (/\b(lock|commit)\b/.test(t)) {
+        var lb = $("lock-btn"), lb2 = $("stage2-lock-btn");
+        if (lb && !lb.disabled && lb.style.display !== "none") { lb.click(); voiceSpeak("Prediction locked. Say next to step through the trace."); }
+        else if (lb2 && !lb2.disabled && !$("stage2-panel").hidden) { lb2.click(); voiceSpeak("Second prediction locked. Say next to step through the trace."); }
+        else if (s && s.locked) voiceReadBack("Your prediction is already locked.");
+        else voiceSpeak("Choose a prediction first, then say lock.");
+        return;
+      }
+      if (/\b(next|step|forward|continue)\b/.test(t)) {
+        if (!s || !s.locked) { voiceSpeak("The tracer is locked until you commit. Choose a prediction, then say lock."); return; }
+        if (traceAdvance()) voiceReadBack("");
+        else voiceReadBack("That was the last step.");
+        return;
+      }
+      if (/\b(back|previous|before)\b/.test(t)) {
+        if (!s || !s.locked) { voiceSpeak("The tracer is locked until you commit. Choose a prediction, then say lock."); return; }
+        traceRetreat();
+        voiceReadBack("");
+        return;
+      }
+      if (/\b(repeat|again|read)\b/.test(t)) { voiceReadBack(""); return; }
+      voiceStatus("Heard: " + String(raw || "").trim() + ". Say next, back, lock or repeat.");
+    }
+    function voiceSetOn(on) {
+      var btn = $("voice-toggle");
+      if (on && !voiceSupported()) {
+        voiceOn = false;
+        if (btn) { btn.setAttribute("aria-pressed", "false"); btn.textContent = "Voice commands: off"; }
+        voiceStatus("Voice commands are not supported in this browser: it has no speech recognition. Keyboard and mouse stepping work exactly as before, and the read-aloud comfort toggle can still speak each step.");
+        announce("Voice commands are not supported in this browser. Keyboard and mouse stepping are unchanged.");
+        return;
+      }
+      voiceOn = !!on;
+      if (btn) { btn.setAttribute("aria-pressed", voiceOn ? "true" : "false"); btn.textContent = voiceOn ? "Voice commands: on — listening" : "Voice commands: off"; }
+      if (!voiceOn) {
+        if (voiceRec) { try { voiceRec.stop(); } catch (e) {} voiceRec = null; }
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        voiceStatus("Voice commands off. Keyboard and mouse stepping work exactly as before.");
+        return;
+      }
+      var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      voiceRec = new Rec();
+      voiceRec.lang = "en-US";
+      voiceRec.continuous = true;
+      voiceRec.interimResults = false;
+      voiceRec.onresult = function (ev) {
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) voiceCommand(ev.results[i][0].transcript);
+        }
+      };
+      voiceRec.onerror = function (ev) {
+        if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
+          voiceOn = false;
+          if (btn) { btn.setAttribute("aria-pressed", "false"); btn.textContent = "Voice commands: off"; }
+          voiceStatus("Microphone access was not allowed, so voice commands are off. Allow the microphone to use them; keyboard and mouse stepping are unchanged.");
+        }
+      };
+      voiceRec.onend = function () {
+        if (voiceOn && voiceRec) { try { voiceRec.start(); } catch (e) {} }
+      };
+      try {
+        voiceRec.start();
+        voiceSpeak("Voice commands on. Say next, back, lock or repeat.");
+      } catch (e) {
+        voiceOn = false;
+        if (btn) { btn.setAttribute("aria-pressed", "false"); btn.textContent = "Voice commands: off"; }
+        voiceStatus("Voice commands could not start in this browser. Keyboard and mouse stepping work exactly as before.");
+      }
+    }
+    (function wireVoice() {
+      var btn = $("voice-toggle");
+      if (!btn) return;
+      if (!voiceSupported()) {
+        voiceStatus("Optional hands-free stepping (next, back, lock, repeat) needs speech recognition, which this browser does not provide. Keyboard and mouse stepping work exactly as before.");
+      }
+      btn.addEventListener("click", function () { voiceSetOn(!voiceOn); });
+    })();
     </script>
     <script>
     /* ---------------- Mode tab dropdowns ----------------
@@ -40576,7 +41364,7 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       function byId(id) { return document.getElementById(id); }
       var MODE_LABELS = {
         bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", make: "Make"
+        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", teachwall: "Teach-back wall", make: "Make"
       };
       /* Declutter: primary sections first in every dropdown; secondary
          entries carry more:true and fold behind one "More sections"
@@ -40663,6 +41451,10 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
           { label: "Rounds — nine wrong predictions, in order", target: "diag-rounds" },
           { label: "Name the parting step", target: "diag-card" }
         ] },
+        { mode: "teachwall", items: [
+          { label: "Vote on three anonymous lines", target: "teachwall-card" },
+          { label: "Class code", target: "teachwall-tools" }
+        ] },
         { mode: "make", items: [
           { label: "Prompts \u2014 thirty programs to write, in order", target: "make-prompts" },
           { label: "Editor & test bench", target: "make-editor-card" },
@@ -40679,7 +41471,7 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       try { reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
 
       function currentMode() {
-        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "pinv", "mutant", "diag", "make"];
+        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "pinv", "mutant", "diag", "teachwall", "make"];
         for (var i = 0; i < order.length; i++) {
           var b = byId("mode-" + order[i]);
           if (b && b.getAttribute("aria-selected") === "true") return order[i];
