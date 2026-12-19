@@ -397,6 +397,11 @@
       .verdict .jump { margin-top: 12px; }
       /* Roadmap additions: confidence note, follow-up, suggested next, what-if */
       .verdict .confident-note { font-size: .9rem; color: var(--ink-soft); }
+      .hint-ladder { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+      .hint-ladder .hint-head { font-weight: 700; font-size: .92rem; margin: 0 0 4px; }
+      .hint-ladder .hint-note { font-size: .88rem; color: var(--ink-soft); margin: 4px 0 8px; }
+      .hint-list { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 6px; font-size: .93rem; }
+      .hint-list .hint-kind { font-weight: 700; }
       .followup { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
       .followup h4 { font-size: .95rem; }
       .followup .fu-code { font-family: "IBM Plex Mono", monospace; font-size: .88rem; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-top: 8px; white-space: pre-wrap; }
@@ -2354,7 +2359,7 @@ for (int i = 0; i < 3; i++) {
             <select class="lecture-select" id="lecture-ex-select" aria-label="Choose an exercise to project"></select>
             <button class="btn" type="button" id="lecture-project-btn">Project this exercise</button>
           </div>
-          <p class="lecture-pick-note">Any of the 227 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
+          <p class="lecture-pick-note">Any of the 233 Prediction Tracer exercises can be projected. Projecting an exercise starts it with empty tallies and a fresh trace.</p>
         </div>
 
         <div id="lecture-project" hidden>
@@ -2613,6 +2618,13 @@ for (int i = 0; i < 3; i++) {
                   <p class="pair-status" id="joint-status" role="status"></p>
                 </div>
               </div>
+            </div>
+            <div class="hint-ladder" id="hint-ladder">
+              <p class="hint-head">Hints, if you want them</p>
+              <p class="hint-note">Three hints, revealed in order: the line to watch, the boxes that move, then the rule. Revealing a hint is recorded with your locked prediction, so the record separates unaided predictions from hint-assisted ones. Using a hint is not a penalty; it is information.</p>
+              <button class="btn ghost small" type="button" id="hint-btn">Reveal hint 1 of 3: line to watch</button>
+              <span class="locknote" id="hint-status" role="status"></span>
+              <ol class="hint-list" id="hint-list"></ol>
             </div>
             <div class="bits-toggle" id="confidence-row" style="border-top:none; margin-top:2px; padding-top:0;">
               <span class="bits-label" id="confidence-label">How sure are you?</span>
@@ -3006,7 +3018,7 @@ for (int i = 0; i < 3; i++) {
           <span class="journal-status" id="assign-open-status" role="status"></span>
         </div>
         <h4 style="margin-top:18px;font-size:.95rem;">Export assignment CSV</h4>
-        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Downloads a CSV for the assignment open below — or, if none is open, the most recent assignment saved in this browser. One row per exercise: exercise number, title, status (not attempted / attempted / correct), attempts, confidence, and completion date, all from this browser's saved prediction record.</p>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Downloads a CSV for the assignment open below — or, if none is open, the most recent assignment saved in this browser. One row per exercise: exercise number, title, status (not attempted / attempted / correct), attempts, confidence, hints used, exercise version, and completion date, all from this browser's saved prediction record.</p>
         <div class="journal-actions">
           <button class="btn ghost small" type="button" id="assign-csv-btn">Export assignment CSV</button>
           <span class="journal-status" id="assign-csv-note" role="status"></span>
@@ -3210,7 +3222,7 @@ for (int i = 0; i < 3; i++) {
         <div class="roster-list" id="roster-list"></div>
         <div id="catalogue-bystudent"></div>
         <h4 style="margin-top:22px;font-size:.95rem;">Class misconception heatmap</h4>
-        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">One row per exercise <strong>attempted on this device</strong>: attempts, first-prediction accuracy, and how many misses were <strong>confident-wrong</strong> (marked “Sure”, then missed) — the misses that mark a carried misconception rather than a guess. Shading follows the confident-wrong rate. Exercises nobody on this device has attempted are not listed and are never shown as zeros: they are marked “no data” in the export. This is this browser's saved record only — it is not a whole class unless this device is the class's device. Switch the heatmap to a roster student below to see that student's own record from their progress code instead.</p>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">One row per exercise <strong>attempted on this device</strong>: attempts, first-prediction accuracy, and how many misses were <strong>confident-wrong</strong> (marked “Sure”, then missed) — the misses that mark a carried misconception rather than a guess. Shading follows the confident-wrong rate. Each row also shows whether the prediction was unaided or hint-assisted, and flags attempts locked on an older exercise version (or before version stamps existed) with ⚠. Exercises nobody on this device has attempted are not listed and are never shown as zeros: they are marked “no data” in the export. This is this browser's saved record only — it is not a whole class unless this device is the class's device. Switch the heatmap to a roster student below to see that student's own record from their progress code instead.</p>
         <div class="journal-actions" style="margin-top:10px;">
           <label style="font-weight:600;font-size:.92rem;" for="heatmap-student-select">Heatmap shows</label>
           <select id="heatmap-student-select" style="font:inherit;font-size:.95rem;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);"><option value="-1">This device's record</option></select>
@@ -4060,12 +4072,12 @@ int main() {
         <div id="instructors-body" hidden>
           <div class="lecture-inst-entry">
             <h4>Lecture mode — run a tracer exercise in front of the class</h4>
-            <p>A single projected screen: pick any of the 227 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
+            <p>A single projected screen: pick any of the 233 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
             <div class="journal-actions"><button class="btn small" type="button" id="lecture-open-btn-2">Open Lecture mode</button></div>
           </div>
                     <div class="studio" id="inst-studio">
             <h4>Instructor exercise studio</h4>
-            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 191 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
+            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 233 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
             <div class="authored-field">
               <label for="inst-title">Exercise title</label>
               <input class="authored-input" type="text" id="inst-title" maxlength="80" placeholder="e.g. The average that is not an average" autocomplete="off">
@@ -16980,8 +16992,239 @@ int main() {
           correct: 0,
           explain: "The third construction takes the shared count to 3 and copies 3 into c's private value, so the print is <b>3 3</b>. a and b keep 1 and 2; only the shared box moved."
         }
+      },
+      {
+        concept: "Operator overloading",
+        topic: "Classes and objects",
+        version: 1,
+        title: "The plus sign is a function call",
+        goal: "For objects, <b>a + b</b> is a hidden call to <b>a.operator+(b)</b>: the left object is <b>this</b>, the right object is the argument, and the function returns a <b>new</b> object. Neither operand is changed unless the function changes it.",
+        stories: {
+          health: "A recovery app holds two <strong>Score</strong> objects, one worth 30 points and one worth 12. It adds them into a third score, then prints the new score and the first one again.",
+          psych: "A study app holds two <strong>Score</strong> objects, one worth 30 points and one worth 12. It adds them into a third score, then prints the new score and the first one again.",
+          business: "A loyalty program holds two <strong>Score</strong> objects, one worth 30 points and one worth 12. It adds them into a third score, then prints the new score and the first one again.",
+          arts: "A rehearsal tracker holds two <strong>Score</strong> objects, one worth 30 points and one worth 12. It adds them into a third score, then prints the new score and the first one again."
+        },
+        code: ["#include <iostream>", "using namespace std;", "class Score {", "public:", "    int pts;", "    Score(int p) { pts = p; }", "    Score operator+(const Score& other) const {", "        return Score(pts + other.pts);", "    }", "};", "", "int main() {", "    Score a(30);", "    Score b(12);", "    Score c = a + b;", "    cout << c.pts << \" \" << a.pts << endl;", "    return 0;", "}"],
+        question: "What will this program print?",
+        options: ["42 30", "42 42", "12 30", "30 30"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 3, text: "That answer lets the plus sign write back into <b>a</b>, taking a up to 42 as well. The function only reads <b>pts</b> and <b>other.pts</b> and returns a new Score; a is never assigned to. Named misconception: <b>operator+ changes the left object</b>." },
+          "2": { step: 3, text: "That answer keeps only the right operand, as if <b>b</b> replaced the sum. Inside the call, <b>pts</b> is a's 30 and <b>other.pts</b> is b's 12, and the return adds them. Named misconception: <b>the right operand wins</b>." },
+          "3": { step: 3, text: "That answer returns <b>a</b> unchanged, as if the overloaded plus were decoration. The return line builds a new Score from 30 + 12. Named misconception: <b>operator+ returns the left object unchanged</b>." }
+        },
+        steps: [
+          {"line": 12, "vars": {"a.pts": ["int", "30"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}], "out": "", "note": "Score <b>a</b> is created holding 30 points."},
+          {"line": 13, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}], "out": "", "note": "Score <b>b</b> is created holding 12. Two separate objects, two separate pts boxes."},
+          {"line": 14, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}, {"name": "a.operator+(b) — hidden call", "type": "Score", "fields": [["this.pts", "30"], ["other.pts", "12"], ["returns.pts", "—"]]}], "out": "", "note": "<b>a + b</b> is not built-in arithmetic on objects. It is the hidden call <b>a.operator+(b)</b>: a is <b>this</b>, b arrives as <b>other</b>."},
+          {"line": 7, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}, {"name": "a.operator+(b) — hidden call", "type": "Score", "fields": [["this.pts", "30"], ["other.pts", "12"], ["returns.pts", "42"]]}], "out": "", "note": "<b>The parting step.</b> The function returns a <b>new</b> Score built from 30 + 12 = 42. a still holds 30: reading this.pts does not change it."},
+          {"line": 14, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"], "c.pts": ["int", "42"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}, {"name": "c", "type": "Score", "fields": [["pts", "42"]]}], "out": "", "note": "The returned object lands in <b>c</b>. The hidden call is over; a and b were only read."},
+          {"line": 15, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"], "c.pts": ["int", "42"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}, {"name": "c", "type": "Score", "fields": [["pts", "42"]]}], "out": "42 30", "note": "The print shows the new score, 42, beside the untouched a, 30."},
+          {"line": 16, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"], "c.pts": ["int", "42"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}, {"name": "c", "type": "Score", "fields": [["pts", "42"]]}], "out": "42 30", "note": "The program ends: one new object from the call, both operands as they were."}
+        ],
+        hints: ["Line to watch: the line with a + b. Ask which function that symbol calls, and which object is on its left.", "Boxes that move: a hidden-call box appears, then a new c box. Watch whether a's own pts box ever changes.", "The rule: a + b means a.operator+(b). The left object is this, the right object is the argument, and what comes back is whatever the function returns."],
+        modify: {
+          prompt: "The marked lines change: c is built from a + a, and the print shows c and b. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Score {\npublic:\n    int pts;\n    Score(int p) { pts = p; }\n    Score operator+(const Score& other) const {\n        return Score(pts + other.pts);\n    }\n};\n\nint main() {\n    Score a(30);\n    Score b(12);\n<mark>    Score c = a + a;\n    cout << c.pts << \" \" << b.pts << endl;</mark>\n    return 0;\n}",
+          options: ["60 12", "42 12", "30 12", "60 30"],
+          correct: 0,
+          explain: "The hidden call is now <b>a.operator+(a)</b>: this.pts is 30 and other.pts is also 30, so c holds 60. b was never involved and still prints 12: <b>60 12</b>."
+        }
+      },
+      {
+        concept: "Operator overloading",
+        topic: "Classes and objects",
+        version: 1,
+        title: "Two plus signs, two hidden calls",
+        goal: "A chain like <b>a + b + c</b> groups from the left: <b>(a + b) + c</b>. Each plus is its own hidden call, and the first call's returned object becomes the left operand of the second.",
+        stories: {
+          health: "A recovery app adds three <strong>Score</strong> objects in one expression, then prints the total and the first score again.",
+          psych: "A study app adds three <strong>Score</strong> objects in one expression, then prints the total and the first score again.",
+          business: "A loyalty program adds three <strong>Score</strong> objects in one expression, then prints the total and the first score again.",
+          arts: "A rehearsal tracker adds three <strong>Score</strong> objects in one expression, then prints the total and the first score again."
+        },
+        code: ["#include <iostream>", "using namespace std;", "class Score {", "public:", "    int pts;", "    Score(int p) { pts = p; }", "    Score operator+(const Score& other) const {", "        return Score(pts + other.pts);", "    }", "};", "", "int main() {", "    Score a(10);", "    Score b(20);", "    Score c(5);", "    Score total = a + b + c;", "    cout << total.pts << \" \" << a.pts << endl;", "    return 0;", "}"],
+        question: "What will this program print?",
+        options: ["35 10", "30 10", "25 10", "35 35"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 4, text: "That answer stops after the first plus, banking 10 + 20 = 30 and ignoring the second call. The chain groups left, so the temporary 30 then meets <b>+ c</b> in a second hidden call. Named misconception: <b>a chain of + runs only once</b>." },
+          "2": { step: 3, text: "That answer adds only b and c, 20 + 5 = 25, as if the first object were a label for the expression. The first hidden call is <b>a.operator+(b)</b>, and a's 10 is in the sum from the start. Named misconception: <b>the first operand is skipped in a chain</b>." },
+          "3": { step: 4, text: "That answer writes the finished total back into <b>a</b>. Both calls only read their operands and return new objects; a keeps its 10 through the whole chain. Named misconception: <b>chained + writes back into the first object</b>." }
+        },
+        steps: [
+          {"line": 12, "vars": {"a.pts": ["int", "10"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "10"]]}], "out": "", "note": "Score <b>a</b> starts at 10."},
+          {"line": 13, "vars": {"a.pts": ["int", "10"], "b.pts": ["int", "20"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "10"]]}, {"name": "b", "type": "Score", "fields": [["pts", "20"]]}], "out": "", "note": "Score <b>b</b> starts at 20."},
+          {"line": 14, "vars": {"a.pts": ["int", "10"], "b.pts": ["int", "20"], "c.pts": ["int", "5"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "10"]]}, {"name": "b", "type": "Score", "fields": [["pts", "20"]]}, {"name": "c", "type": "Score", "fields": [["pts", "5"]]}], "out": "", "note": "Score <b>c</b> starts at 5. Three objects wait for the chain."},
+          {"line": 15, "vars": {"a.pts": ["int", "10"], "b.pts": ["int", "20"], "c.pts": ["int", "5"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "10"]]}, {"name": "b", "type": "Score", "fields": [["pts", "20"]]}, {"name": "c", "type": "Score", "fields": [["pts", "5"]]}, {"name": "a.operator+(b) — hidden call 1", "type": "Score", "fields": [["this.pts", "10"], ["other.pts", "20"], ["returns.pts", "30"]]}], "out": "", "note": "The chain groups from the left, so the first hidden call is <b>a.operator+(b)</b>. It returns a temporary Score holding 30."},
+          {"line": 15, "vars": {"a.pts": ["int", "10"], "b.pts": ["int", "20"], "c.pts": ["int", "5"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "10"]]}, {"name": "b", "type": "Score", "fields": [["pts", "20"]]}, {"name": "c", "type": "Score", "fields": [["pts", "5"]]}, {"name": "(a + b).operator+(c) — hidden call 2", "type": "Score", "fields": [["this.pts", "30"], ["other.pts", "5"], ["returns.pts", "35"]]}], "out": "", "note": "<b>The parting step.</b> The temporary becomes the left operand: <b>(a + b).operator+(c)</b> adds 30 + 5 and returns 35. a itself still holds 10."},
+          {"line": 15, "vars": {"a.pts": ["int", "10"], "b.pts": ["int", "20"], "c.pts": ["int", "5"], "total.pts": ["int", "35"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "10"]]}, {"name": "b", "type": "Score", "fields": [["pts", "20"]]}, {"name": "c", "type": "Score", "fields": [["pts", "5"]]}, {"name": "total", "type": "Score", "fields": [["pts", "35"]]}], "out": "", "note": "The second returned object lands in <b>total</b>. The temporary is gone; a, b and c were only read."},
+          {"line": 16, "vars": {"a.pts": ["int", "10"], "b.pts": ["int", "20"], "c.pts": ["int", "5"], "total.pts": ["int", "35"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "10"]]}, {"name": "b", "type": "Score", "fields": [["pts", "20"]]}, {"name": "c", "type": "Score", "fields": [["pts", "5"]]}, {"name": "total", "type": "Score", "fields": [["pts", "35"]]}], "out": "35 10", "note": "The print shows the chained total, 35, beside the untouched a, 10."},
+          {"line": 17, "vars": {"a.pts": ["int", "10"], "b.pts": ["int", "20"], "c.pts": ["int", "5"], "total.pts": ["int", "35"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "10"]]}, {"name": "b", "type": "Score", "fields": [["pts", "20"]]}, {"name": "c", "type": "Score", "fields": [["pts", "5"]]}, {"name": "total", "type": "Score", "fields": [["pts", "35"]]}], "out": "35 10", "note": "The program ends: two hidden calls, one temporary, no operand changed."}
+        ],
+        hints: ["Line to watch: the total line. Count the plus signs: each one is a separate hidden call.", "Boxes that move: a temporary box appears between the two calls. Track what it holds when the second call starts.", "The rule: a + b + c groups as (a + b) + c. The first call's returned object is the left operand of the second call."],
+        modify: {
+          prompt: "The marked lines change: total is built from a + c only, and the print shows total and c. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Score {\npublic:\n    int pts;\n    Score(int p) { pts = p; }\n    Score operator+(const Score& other) const {\n        return Score(pts + other.pts);\n    }\n};\n\nint main() {\n    Score a(10);\n    Score b(20);\n    Score c(5);\n<mark>    Score total = a + c;\n    cout << total.pts << \" \" << c.pts << endl;</mark>\n    return 0;\n}",
+          options: ["15 5", "35 5", "10 5", "15 10"],
+          correct: 0,
+          explain: "One hidden call now: <b>a.operator+(c)</b> returns 10 + 5 = 15 into total, and c still holds 5: <b>15 5</b>. b takes no part."
+        }
+      },
+      {
+        concept: "Operator overloading",
+        topic: "Classes and objects",
+        version: 1,
+        title: "Equal means what the function checks",
+        goal: "For objects, <b>p == q</b> is a hidden call to <b>p.operator==(q)</b>, and it answers whatever that function checks: here, <b>both</b> coordinates must match. It does not ask whether p and q are the same object.",
+        stories: {
+          health: "A clinic map program holds three <strong>Point</strong> objects and asks twice whether points are equal, printing each answer as 0 or 1.",
+          psych: "A study map program holds three <strong>Point</strong> objects and asks twice whether points are equal, printing each answer as 0 or 1.",
+          business: "A delivery program holds three <strong>Point</strong> objects and asks twice whether points are equal, printing each answer as 0 or 1.",
+          arts: "A stage-blocking program holds three <strong>Point</strong> objects and asks twice whether points are equal, printing each answer as 0 or 1."
+        },
+        code: ["#include <iostream>", "using namespace std;", "class Point {", "public:", "    int x;", "    int y;", "    Point(int px, int py) { x = px; y = py; }", "    bool operator==(const Point& other) const {", "        return x == other.x && y == other.y;", "    }", "};", "", "int main() {", "    Point p(2, 3);", "    Point q(2, 4);", "    Point r(2, 3);", "    cout << (p == q) << \" \" << (p == r) << endl;", "    return 0;", "}"],
+        question: "What will this program print?",
+        options: ["0 1", "1 1", "0 0", "1 0"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 3, text: "That answer compares only the x coordinates: 2 matches 2 in both questions. The function's return line joins two tests with <b>&amp;&amp;</b>, and p's y of 3 fails against q's y of 4. Named misconception: <b>operator== compares only the first field</b>." },
+          "2": { step: 4, text: "That answer asks whether the two sides are the very same object, so separate objects can never be equal. The hidden call compares <b>fields</b>: p and r hold the same x and the same y, so the second answer is 1. Named misconception: <b>== checks identity, not the fields</b>." },
+          "3": { step: 5, text: "Those are the right answers in the wrong order. The print evaluates its chain left to right: <b>p == q</b> first, then <b>p == r</b>. Named misconception: <b>the two comparisons swap places</b>." }
+        },
+        steps: [
+          {"line": 13, "vars": {"p.x": ["int", "2"], "p.y": ["int", "3"]}, "boxes": [{"name": "p", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}], "out": "", "note": "Point <b>p</b> is created at (2, 3)."},
+          {"line": 14, "vars": {"p.x": ["int", "2"], "p.y": ["int", "3"], "q.x": ["int", "2"], "q.y": ["int", "4"]}, "boxes": [{"name": "p", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}, {"name": "q", "type": "Point", "fields": [["x", "2"], ["y", "4"]]}], "out": "", "note": "Point <b>q</b> is created at (2, 4): same x as p, different y."},
+          {"line": 15, "vars": {"p.x": ["int", "2"], "p.y": ["int", "3"], "q.x": ["int", "2"], "q.y": ["int", "4"], "r.x": ["int", "2"], "r.y": ["int", "3"]}, "boxes": [{"name": "p", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}, {"name": "q", "type": "Point", "fields": [["x", "2"], ["y", "4"]]}, {"name": "r", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}], "out": "", "note": "Point <b>r</b> is created at (2, 3): a separate object holding p's exact coordinates."},
+          {"line": 16, "vars": {"p.x": ["int", "2"], "p.y": ["int", "3"], "q.x": ["int", "2"], "q.y": ["int", "4"], "r.x": ["int", "2"], "r.y": ["int", "3"]}, "boxes": [{"name": "p", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}, {"name": "q", "type": "Point", "fields": [["x", "2"], ["y", "4"]]}, {"name": "r", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}, {"name": "p.operator==(q) — hidden call", "type": "bool", "fields": [["this", "(2, 3)"], ["other", "(2, 4)"], ["returns", "0"]]}], "out": "", "note": "<b>The parting step.</b> <b>p == q</b> calls <b>p.operator==(q)</b>. The x test passes, the y test fails, and <b>&amp;&amp;</b> needs both: the call returns false, printed as 0."},
+          {"line": 16, "vars": {"p.x": ["int", "2"], "p.y": ["int", "3"], "q.x": ["int", "2"], "q.y": ["int", "4"], "r.x": ["int", "2"], "r.y": ["int", "3"]}, "boxes": [{"name": "p", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}, {"name": "q", "type": "Point", "fields": [["x", "2"], ["y", "4"]]}, {"name": "r", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}, {"name": "p.operator==(r) — hidden call", "type": "bool", "fields": [["this", "(2, 3)"], ["other", "(2, 3)"], ["returns", "1"]]}], "out": "", "note": "The second hidden call, <b>p.operator==(r)</b>, finds both coordinates matching in a different object. Field equality is enough: it returns true, printed as 1."},
+          {"line": 16, "vars": {"p.x": ["int", "2"], "p.y": ["int", "3"], "q.x": ["int", "2"], "q.y": ["int", "4"], "r.x": ["int", "2"], "r.y": ["int", "3"]}, "boxes": [{"name": "p", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}, {"name": "q", "type": "Point", "fields": [["x", "2"], ["y", "4"]]}, {"name": "r", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}], "out": "0 1", "note": "The print lands left to right: 0 for p against q, 1 for p against r."},
+          {"line": 17, "vars": {"p.x": ["int", "2"], "p.y": ["int", "3"], "q.x": ["int", "2"], "q.y": ["int", "4"], "r.x": ["int", "2"], "r.y": ["int", "3"]}, "boxes": [{"name": "p", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}, {"name": "q", "type": "Point", "fields": [["x", "2"], ["y", "4"]]}, {"name": "r", "type": "Point", "fields": [["x", "2"], ["y", "3"]]}], "out": "0 1", "note": "The program ends. No point moved: == only asked a question."}
+        ],
+        hints: ["Line to watch: the return line inside operator==. It names exactly what equality means for a Point.", "Boxes that move: none of the point boxes change. Watch the hidden-call box and what it returns for each question.", "The rule: p == q means p.operator==(q), and the function decides. Here both coordinates must match; being the same object is not required."],
+        modify: {
+          prompt: "The marked line changes: q is created at (2, 3) instead of (2, 4). What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Point {\npublic:\n    int x;\n    int y;\n    Point(int px, int py) { x = px; y = py; }\n    bool operator==(const Point& other) const {\n        return x == other.x && y == other.y;\n    }\n};\n\nint main() {\n    Point p(2, 3);\n<mark>    Point q(2, 3);</mark>\n    Point r(2, 3);\n    cout << (p == q) << \" \" << (p == r) << endl;\n    return 0;\n}",
+          options: ["1 1", "0 1", "1 0", "0 0"],
+          correct: 0,
+          explain: "q now matches p in both coordinates, so <b>p.operator==(q)</b> returns true as well. Both answers print 1: <b>1 1</b>."
+        }
+      },
+      {
+        concept: "Operator overloading",
+        topic: "Classes and objects",
+        version: 1,
+        title: "The field the function ignores",
+        goal: "An overloaded <b>==</b> checks only what its body checks. This one compares <b>id</b> alone, so two records with the same id are equal even when their grades differ, and asking the question changes neither record.",
+        stories: {
+          health: "A clinic training program holds two <strong>Student</strong> records with the same id and different grades. It asks whether they are equal, then prints both grades.",
+          psych: "A study program holds two <strong>Student</strong> records with the same id and different grades. It asks whether they are equal, then prints both grades.",
+          business: "A training program holds two <strong>Student</strong> records with the same id and different grades. It asks whether they are equal, then prints both grades.",
+          arts: "An arts program holds two <strong>Student</strong> records with the same id and different grades. It asks whether they are equal, then prints both grades."
+        },
+        code: ["#include <iostream>", "using namespace std;", "class Student {", "public:", "    int id;", "    int grade;", "    Student(int i, int g) { id = i; grade = g; }", "    bool operator==(const Student& other) const {", "        return id == other.id;", "    }", "};", "", "int main() {", "    Student a(7, 90);", "    Student b(7, 55);", "    cout << (a == b) << \" \" << a.grade << \" \" << b.grade << endl;", "    return 0;", "}"],
+        question: "What will this program print?",
+        options: ["1 90 55", "0 90 55", "1 90 90", "0 55 55"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer demands that every field match before == can say yes. This function's return line mentions <b>id</b> only; the grades are never compared, so the answer is 1. Named misconception: <b>every field must match for ==</b>." },
+          "2": { step: 2, text: "That answer lets the equality test copy a's grade over b's, as if == assigned. The hidden call only reads the two ids and returns a bool; b's grade stays 55. Named misconception: <b>== copies the left object over the right</b>." },
+          "3": { step: 2, text: "That answer makes the grade decide and then overwrites both grades with b's. The function never looks at grade at all: id 7 matches id 7, the call returns true, and both grades print as they were. Named misconception: <b>the grade decides equality</b>." }
+        },
+        steps: [
+          {"line": 13, "vars": {"a.id": ["int", "7"], "a.grade": ["int", "90"]}, "boxes": [{"name": "a", "type": "Student", "fields": [["id", "7"], ["grade", "90"]]}], "out": "", "note": "Student <b>a</b> is created: id 7, grade 90."},
+          {"line": 14, "vars": {"a.id": ["int", "7"], "a.grade": ["int", "90"], "b.id": ["int", "7"], "b.grade": ["int", "55"]}, "boxes": [{"name": "a", "type": "Student", "fields": [["id", "7"], ["grade", "90"]]}, {"name": "b", "type": "Student", "fields": [["id", "7"], ["grade", "55"]]}], "out": "", "note": "Student <b>b</b> is created: the same id 7, a different grade, 55."},
+          {"line": 15, "vars": {"a.id": ["int", "7"], "a.grade": ["int", "90"], "b.id": ["int", "7"], "b.grade": ["int", "55"]}, "boxes": [{"name": "a", "type": "Student", "fields": [["id", "7"], ["grade", "90"]]}, {"name": "b", "type": "Student", "fields": [["id", "7"], ["grade", "55"]]}, {"name": "a.operator==(b) — hidden call", "type": "bool", "fields": [["this.id", "7"], ["other.id", "7"], ["grades compared", "no"], ["returns", "1"]]}], "out": "", "note": "<b>The parting step.</b> <b>a == b</b> calls <b>a.operator==(b)</b>, whose whole test is id against id: 7 matches 7. The grades are not consulted, and neither record changes."},
+          {"line": 15, "vars": {"a.id": ["int", "7"], "a.grade": ["int", "90"], "b.id": ["int", "7"], "b.grade": ["int", "55"]}, "boxes": [{"name": "a", "type": "Student", "fields": [["id", "7"], ["grade", "90"]]}, {"name": "b", "type": "Student", "fields": [["id", "7"], ["grade", "55"]]}], "out": "1 90 55", "note": "The print shows the answer 1, then the two untouched grades, 90 and 55."},
+          {"line": 16, "vars": {"a.id": ["int", "7"], "a.grade": ["int", "90"], "b.id": ["int", "7"], "b.grade": ["int", "55"]}, "boxes": [{"name": "a", "type": "Student", "fields": [["id", "7"], ["grade", "90"]]}, {"name": "b", "type": "Student", "fields": [["id", "7"], ["grade", "55"]]}], "out": "1 90 55", "note": "The program ends: equal by id, different by grade, exactly as the function defines it."}
+        ],
+        hints: ["Line to watch: the return line inside operator==. List the fields it mentions, and the fields it never mentions.", "Boxes that move: no student box changes. Watch the hidden-call box: which fields does it carry in?", "The rule: an overloaded == means whatever its body checks, no more. Fields the body ignores cannot make the answer false."],
+        modify: {
+          prompt: "The marked line changes: b is created with id 8 and grade 90. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Student {\npublic:\n    int id;\n    int grade;\n    Student(int i, int g) { id = i; grade = g; }\n    bool operator==(const Student& other) const {\n        return id == other.id;\n    }\n};\n\nint main() {\n    Student a(7, 90);\n<mark>    Student b(8, 90);</mark>\n    cout << (a == b) << \" \" << a.grade << \" \" << b.grade << endl;\n    return 0;\n}",
+          options: ["0 90 90", "1 90 90", "1 90 55", "0 90 55"],
+          correct: 0,
+          explain: "The grades now match, but the function never checks them. Id 7 against id 8 fails, so the answer is 0 and both grades print 90: <b>0 90 90</b>."
+        }
+      },
+      {
+        concept: "Operator overloading",
+        topic: "Classes and objects",
+        version: 1,
+        title: "Teaching cout a new object",
+        goal: "<b>cout &lt;&lt; a</b> is a hidden call to <b>operator&lt;&lt;(cout, a)</b>: the stream arrives as <b>out</b>, the object as <b>s</b>, and the function writes whatever it chooses, then <b>returns the stream</b>.",
+        stories: {
+          health: "A recovery app prints a <strong>Score</strong> object directly with cout, using an output operator written for the class.",
+          psych: "A study app prints a <strong>Score</strong> object directly with cout, using an output operator written for the class.",
+          business: "A loyalty program prints a <strong>Score</strong> object directly with cout, using an output operator written for the class.",
+          arts: "A rehearsal tracker prints a <strong>Score</strong> object directly with cout, using an output operator written for the class."
+        },
+        code: ["#include <iostream>", "using namespace std;", "class Score {", "public:", "    int pts;", "    Score(int p) { pts = p; }", "    friend ostream& operator<<(ostream& out, const Score& s) {", "        out << s.pts << \" pts\";", "        return out;", "    }", "};", "", "int main() {", "    Score a(42);", "    cout << a << endl;", "    return 0;", "}"],
+        question: "What will this program print?",
+        options: ["42 pts", "42", "pts 42", "Score(42)"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 2, text: "That answer prints only the member, as if cout reached inside the object by itself. The hidden call writes two things to the stream: <b>s.pts</b>, then the text <b>\" pts\"</b>. Named misconception: <b>operator&lt;&lt; prints only the member</b>." },
+          "2": { step: 2, text: "That answer writes the label before the number. The function's line runs left to right: <b>s.pts</b> first, then <b>\" pts\"</b> after it. Named misconception: <b>operator&lt;&lt; writes its label first</b>." },
+          "3": { step: 1, text: "That answer has cout print the type name, as if objects print themselves by default. Objects have no default printing: this program prints only because <b>operator&lt;&lt;</b> was written for Score, and it writes the number and the label. Named misconception: <b>cout prints the type name</b>." }
+        },
+        steps: [
+          {"line": 13, "vars": {"a.pts": ["int", "42"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "42"]]}], "out": "", "note": "Score <b>a</b> is created holding 42."},
+          {"line": 14, "vars": {"a.pts": ["int", "42"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "42"]]}, {"name": "operator<<(cout, a) — hidden call", "type": "ostream&", "fields": [["out", "cout"], ["s.pts", "42"], ["returns", "out (the stream)"]]}], "out": "", "note": "<b>cout &lt;&lt; a</b> cannot use the built-in insertion: a is not a number or text. It is the hidden call <b>operator&lt;&lt;(cout, a)</b>, with the stream as <b>out</b> and a as <b>s</b>."},
+          {"line": 7, "vars": {"a.pts": ["int", "42"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "42"]]}, {"name": "out (the stream)", "type": "ostream", "fields": [["written so far", "42 pts"]]}], "out": "42 pts", "note": "<b>The parting step.</b> Inside the call, <b>out &lt;&lt; s.pts &lt;&lt; \" pts\"</b> writes the number and then the label into the stream: 42 pts."},
+          {"line": 8, "vars": {"a.pts": ["int", "42"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "42"]]}, {"name": "out (the stream)", "type": "ostream", "fields": [["written so far", "42 pts"], ["returned", "yes — the same stream"]]}], "out": "42 pts", "note": "The function <b>returns out</b>, handing the same stream back to the expression. That return is what the next &lt;&lt; in a chain will receive."},
+          {"line": 14, "vars": {"a.pts": ["int", "42"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "42"]]}], "out": "42 pts", "note": "Back in main, <b>&lt;&lt; endl</b> ends the line on the returned stream. The printed line is 42 pts."},
+          {"line": 15, "vars": {"a.pts": ["int", "42"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "42"]]}], "out": "42 pts", "note": "The program ends. a was only read; the stream did the travelling."}
+        ],
+        hints: ["Line to watch: the line inside operator<< that writes to out. It lists, in order, everything that will appear.", "Boxes that move: the stream box fills up inside the hidden call. Watch what it holds when the call returns.", "The rule: cout << a means operator<<(cout, a). The function writes what it chooses to the stream and returns the stream."],
+        modify: {
+          prompt: "The marked lines change: a holds 7, and the print adds an exclamation mark after a. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Score {\npublic:\n    int pts;\n    Score(int p) { pts = p; }\n    friend ostream& operator<<(ostream& out, const Score& s) {\n        out << s.pts << \" pts\";\n        return out;\n    }\n};\n\nint main() {\n<mark>    Score a(7);\n    cout << a << \"!\" << endl;</mark>\n    return 0;\n}",
+          options: ["7 pts!", "7!", "pts 7!", "42 pts!"],
+          correct: 0,
+          explain: "The hidden call writes <b>7 pts</b> and returns the stream, so the next insertion adds the exclamation mark right after it: <b>7 pts!</b>."
+        }
+      },
+      {
+        concept: "Operator overloading",
+        topic: "Classes and objects",
+        version: 1,
+        title: "The stream comes back",
+        goal: "A chain like <b>cout &lt;&lt; a &lt;&lt; \" and \" &lt;&lt; b</b> works because each <b>operator&lt;&lt;</b> <b>returns the stream</b>: the returned stream is the left operand of the next insertion, all the way down the chain.",
+        stories: {
+          health: "A recovery app prints two <strong>Score</strong> objects in one chained cout statement, with a word between them.",
+          psych: "A study app prints two <strong>Score</strong> objects in one chained cout statement, with a word between them.",
+          business: "A loyalty program prints two <strong>Score</strong> objects in one chained cout statement, with a word between them.",
+          arts: "A rehearsal tracker prints two <strong>Score</strong> objects in one chained cout statement, with a word between them."
+        },
+        code: ["#include <iostream>", "using namespace std;", "class Score {", "public:", "    int pts;", "    Score(int p) { pts = p; }", "    friend ostream& operator<<(ostream& out, const Score& s) {", "        out << s.pts << \" pts\";", "        return out;", "    }", "};", "", "int main() {", "    Score a(30);", "    Score b(12);", "    cout << a << \" and \" << b << endl;", "    return 0;", "}"],
+        question: "What will this program print?",
+        options: ["30 pts and 12 pts", "30 pts", "30 and 12 pts", "12 pts and 30 pts"],
+        correct: 0,
+        diagnoses: {
+          "1": { step: 3, text: "That answer stops the chain after the first object, as if the first insertion used the stream up. The function <b>returns out</b>, so the stream comes back ready for <b>&lt;&lt; \" and \"</b> and then for b. Named misconception: <b>chained &lt;&lt; stops after the first object</b>." },
+          "2": { step: 4, text: "That answer writes the label only once, at the end. Each object goes through its own hidden call, and each call writes its own <b>\" pts\"</b> after its number. Named misconception: <b>the label prints once for the whole chain</b>." },
+          "3": { step: 2, text: "That answer runs the chain backwards. Insertions group from the left: a is written first, then the word, then b. Named misconception: <b>a chain prints right to left</b>." }
+        },
+        steps: [
+          {"line": 13, "vars": {"a.pts": ["int", "30"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}], "out": "", "note": "Score <b>a</b> starts at 30."},
+          {"line": 14, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}], "out": "", "note": "Score <b>b</b> starts at 12."},
+          {"line": 15, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}, {"name": "operator<<(cout, a) — hidden call 1", "type": "ostream&", "fields": [["out", "cout"], ["s.pts", "30"], ["written", "30 pts"], ["returns", "out (the stream)"]]}], "out": "30 pts", "note": "The first insertion is the hidden call <b>operator&lt;&lt;(cout, a)</b>. It writes 30 pts and <b>returns the stream</b>."},
+          {"line": 15, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}, {"name": "returned stream", "type": "ostream", "fields": [["written so far", "30 pts and "], ["next insertion", "b"]]}], "out": "30 pts and ", "note": "<b>The parting step.</b> The returned stream receives the next insertion, <b>&lt;&lt; \" and \"</b>, and returns again. Nothing about the chain is finished: b is still to come."},
+          {"line": 15, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}, {"name": "operator<<(stream, b) — hidden call 2", "type": "ostream&", "fields": [["out", "the returned stream"], ["s.pts", "12"], ["written", "12 pts"], ["returns", "out (the stream)"]]}], "out": "30 pts and 12 pts", "note": "The second hidden call writes b the same way, label included: 12 pts. The stream returns once more for <b>endl</b>."},
+          {"line": 15, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}], "out": "30 pts and 12 pts", "note": "The full line stands: each object printed by its own call, joined by the word, on one returned stream."},
+          {"line": 16, "vars": {"a.pts": ["int", "30"], "b.pts": ["int", "12"]}, "boxes": [{"name": "a", "type": "Score", "fields": [["pts", "30"]]}, {"name": "b", "type": "Score", "fields": [["pts", "12"]]}], "out": "30 pts and 12 pts", "note": "The program ends. If operator&lt;&lt; returned nothing, the chain would have nowhere to go after a."}
+        ],
+        hints: ["Line to watch: the return line inside operator<<. Ask what the next << in the chain receives.", "Boxes that move: the stream box comes back after each insertion, fuller each time. Track it down the chain.", "The rule: chained << works because each insertion returns the stream. The returned stream is the left operand of the next insertion."],
+        modify: {
+          prompt: "The marked line changes: the chain prints b first, then a. What prints now?",
+          code: "#include <iostream>\nusing namespace std;\nclass Score {\npublic:\n    int pts;\n    Score(int p) { pts = p; }\n    friend ostream& operator<<(ostream& out, const Score& s) {\n        out << s.pts << \" pts\";\n        return out;\n    }\n};\n\nint main() {\n    Score a(30);\n    Score b(12);\n<mark>    cout << b << \" and \" << a << endl;</mark>\n    return 0;\n}",
+          options: ["12 pts and 30 pts", "30 pts and 12 pts", "12 and 30 pts", "12 pts"],
+          correct: 0,
+          explain: "The chain runs left to right as written: b's hidden call writes <b>12 pts</b>, the returned stream takes the word, then a's call writes <b>30 pts</b>: <b>12 pts and 30 pts</b>."
+        }
       }
-
     ];
 
     /* ---------------- State (persisted in this browser — see persistence block at the end) ---------------- */
@@ -16991,7 +17234,7 @@ int main() {
                pair: false, pairASelected: -1, pairALocked: false,
                pairBSelected: -1, pairBLocked: false, jointSelected: -1, jointLocked: false, rationale: "", muddy: 0,
                confidence: "", followSel: -1, followLocked: false, followCorrect: null,
-               teachBack: "", lastDuel: "", reSel: -1, reLocked: false, reCorrect: null, reAtStep: -1, bpLine: 0, bpVals: {}, bpLocked: false, bpRight: -1, bpTotal: 0, bpAtStep: -1, nsOn: false, nsPicks: {}, nsRight: 0, nsTotal: 0, watchExpr: "", lockSecs: -1, boxPred: {}, stage2: false, firstSel: -1, firstLocked: false, secondSel: -1, invSel: -1, trapStyle: false };
+               teachBack: "", lastDuel: "", reSel: -1, reLocked: false, reCorrect: null, reAtStep: -1, bpLine: 0, bpVals: {}, bpLocked: false, bpRight: -1, bpTotal: 0, bpAtStep: -1, nsOn: false, nsPicks: {}, nsRight: 0, nsTotal: 0, watchExpr: "", lockSecs: -1, boxPred: {}, stage2: false, firstSel: -1, firstLocked: false, secondSel: -1, invSel: -1, trapStyle: false, hintsUsed: 0, exVer: 0 };
     }
     var state = {
       skin: "health",
@@ -17225,7 +17468,8 @@ int main() {
       { name: "Templates — one recipe, many types", list: [203, 204, 205, 206, 207, 208] },
       { name: "Namespaces — names & scope resolution", list: [209, 210, 211, 212, 213, 214] },
       { name: "Numbers — floating point & formatting", list: [215, 216, 217, 218, 219, 220] },
-      { name: "Static — state that outlives the call", list: [221, 222, 223, 224, 225, 226] }
+      { name: "Static — state that outlives the call", list: [221, 222, 223, 224, 225, 226] },
+      { name: "Operators — overloading", list: [227, 228, 229, 230, 231, 232] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -17617,6 +17861,7 @@ int main() {
         cSure.disabled = !!s.locked; cUnsure.disabled = !!s.locked;
         if (cRow) cRow.style.display = s.locked && !s.confidence ? "none" : "";
       }
+      renderHintLadder();
       renderBoxPred();
     }
     (function wireConfidence() {
@@ -17630,10 +17875,137 @@ int main() {
       if (cSure) cSure.addEventListener("click", function () { pick("sure"); });
       if (cUnsure) cUnsure.addEventListener("click", function () { pick("unsure"); });
     })();
+
+    /* ---------------- Graduated hint ladder + exercise version stamps
+       (2026-12-19) ----------------
+       Before locking, a student may reveal up to three hints in order:
+       (1) the line to watch, (2) the boxes that move there, (3) the
+       rule. Exercises may author their own three hints (`hints` in the
+       exercise data, as the operator-overloading pack does); every
+       other exercise derives them from its own authored trace: the
+       line its diagnoses part on most often, the boxes that change at
+       that step, and its stated goal. Each reveal is counted in
+       s.hintsUsed and rides the per-exercise record (collect/hydrate,
+       journal, TFP1: code), so the verdict and the instructor digest
+       can separate unaided predictions from hint-assisted ones.
+       At the same lock, s.exVer stamps the version of the exercise the
+       prediction was made on (ex.version, defaulting to 1 for every
+       exercise written before versioning). When an exercise is edited,
+       its version is bumped in the data; records stamped with an older
+       version — or with no stamp at all, from before 2026-12-19 — are
+       flagged as older-version attempts in the verdict, the digest and
+       the heatmap rather than silently mixed into current data. */
+    function tfExerciseVersion(ex) {
+      return (ex && typeof ex.version === "number" && ex.version >= 1) ? Math.floor(ex.version) : 1;
+    }
+    function tfStampLock(s, ex) {
+      if (!s || !ex) return;
+      s.exVer = tfExerciseVersion(ex);
+      if (typeof s.hintsUsed !== "number" || s.hintsUsed < 0) s.hintsUsed = 0;
+      if (s.hintsUsed > 3) s.hintsUsed = 3;
+    }
+    function tfHintTexts(ex) {
+      if (ex && Array.isArray(ex.hints) && ex.hints.length >= 3) return ex.hints.slice(0, 3);
+      var lineCounts = {}, bestStep = -1, bestN = 0;
+      if (ex && ex.diagnoses) Object.keys(ex.diagnoses).forEach(function (k) {
+        var st = ex.diagnoses[k] && ex.diagnoses[k].step;
+        if (typeof st !== "number" || !ex.steps[st]) return;
+        lineCounts[st] = (lineCounts[st] || 0) + 1;
+        if (lineCounts[st] > bestN) { bestN = lineCounts[st]; bestStep = st; }
+      });
+      if (bestStep < 0 && ex && ex.steps && ex.steps.length) bestStep = Math.min(1, ex.steps.length - 1);
+      var step = (ex && bestStep >= 0) ? ex.steps[bestStep] : null;
+      var lineNo = step ? step.line + 1 : 1;
+      var lineTxt = (ex && step && ex.code[step.line]) ? ex.code[step.line].trim() : "";
+      var changed = [];
+      if (step) {
+        var prevVars = bestStep > 0 ? (ex.steps[bestStep - 1].vars || {}) : {};
+        Object.keys(step.vars || {}).forEach(function (name) {
+          if (!prevVars[name] || prevVars[name][1] !== step.vars[name][1]) changed.push(name);
+        });
+      }
+      if (!changed.length && ex && ex.steps) {
+        var seenCh = {};
+        ex.steps.forEach(function (st2, si) {
+          var pv = si > 0 ? (ex.steps[si - 1].vars || {}) : {};
+          Object.keys(st2.vars || {}).forEach(function (name) {
+            if ((!pv[name] || pv[name][1] !== st2.vars[name][1]) && !seenCh[name]) { seenCh[name] = true; changed.push(name); }
+          });
+        });
+        changed = changed.slice(0, 4);
+      }
+      var rule = String((ex && ex.goal) || "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+      return [
+        "Line to watch: line " + lineNo + (lineTxt ? " — " + lineTxt : "") + ". Decide what that line does before you choose; it is where the models of this program part company.",
+        changed.length
+          ? "Boxes that move there: " + changed.join(", ") + ". Track those boxes into and out of that line; the other boxes are bystanders at that moment."
+          : "Boxes that move: follow the memory boxes line by line and name the first box whose value surprises you; that is the box to reason about.",
+        "The rule: " + (rule || "read the exercise goal again, then apply it to the exact values in this program.")
+      ];
+    }
+    var TF_HINT_KINDS = ["Line to watch", "Boxes that move", "The rule"];
+    function renderHintLadder() {
+      var btn = $("hint-btn"), list = $("hint-list"), status = $("hint-status");
+      if (!btn || !list) return;
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      if (!ex || !s) return;
+      var used = (typeof s.hintsUsed === "number") ? Math.max(0, Math.min(3, s.hintsUsed)) : 0;
+      var hints = tfHintTexts(ex);
+      list.innerHTML = hints.slice(0, used).map(function (h, i) {
+        return '<li><span class="hint-kind">Hint ' + (i + 1) + " — " + TF_HINT_KINDS[i] + ":</span> " + esc(h) + "</li>";
+      }).join("");
+      if (s.locked) {
+        btn.disabled = true;
+        btn.textContent = used ? "Hints revealed before locking: " + used + " of 3" : "No hints revealed";
+        if (status) status.textContent = used
+          ? "Recorded with this prediction as hint-assisted (" + used + " hint" + (used === 1 ? "" : "s") + ")."
+          : "Recorded with this prediction as unaided.";
+      } else if (used >= 3) {
+        btn.disabled = true;
+        btn.textContent = "All 3 hints revealed";
+        if (status) status.textContent = "Locking now records this prediction as hint-assisted (3 hints).";
+      } else {
+        btn.disabled = false;
+        btn.textContent = "Reveal hint " + (used + 1) + " of 3: " + TF_HINT_KINDS[used].toLowerCase();
+        if (status) status.textContent = used
+          ? used + " hint" + (used === 1 ? "" : "s") + " revealed so far; locking records the count."
+          : "No hints revealed yet; locking now records this prediction as unaided.";
+      }
+    }
+    (function wireHintLadder() {
+      var btn = $("hint-btn");
+      if (!btn) return;
+      btn.addEventListener("click", function () {
+        var s = state.ex[state.current];
+        if (!s || s.locked) return;
+        if (typeof s.hintsUsed !== "number" || s.hintsUsed < 0) s.hintsUsed = 0;
+        if (s.hintsUsed >= 3) return;
+        s.hintsUsed++;
+        announce("Hint " + s.hintsUsed + " of 3 revealed: " + TF_HINT_KINDS[s.hintsUsed - 1] + ". Hint use is recorded with your locked prediction.");
+        renderHintLadder();
+      });
+    })();
+    function tfHintVerdictHtml(ex, s) {
+      var used = (typeof s.hintsUsed === "number") ? Math.max(0, Math.min(3, s.hintsUsed)) : 0;
+      var html = "";
+      if (used > 0) {
+        html += '<p class="confident-note"><b>Hint-assisted prediction:</b> you revealed ' + used + " of 3 hints before locking" +
+          (s.correct ? ", and the prediction landed. The record keeps the two facts separate: correct, with help." : ". The hints are part of this record, so the miss is read as a miss even with help — the rule in hint 3 is the one to carry to the next exercise.") + "</p>";
+      } else if (s.correct) {
+        html += '<p class="confident-note"><b>Unaided prediction:</b> no hints revealed before locking.</p>';
+      }
+      var cur = tfExerciseVersion(ex);
+      if (typeof s.exVer === "number" && s.exVer >= 1 && s.exVer < cur) {
+        html += '<p class="confident-note"><b>Older-version attempt:</b> this prediction was locked on version ' + s.exVer + " of this exercise; the exercise is now version " + cur + ". The verdict above is read against the current version.</p>";
+      } else if (!(typeof s.exVer === "number" && s.exVer >= 1)) {
+        html += '<p class="confident-note"><b>Older-version attempt (unstamped):</b> this prediction was locked before exercise version stamps existed, so the version it was made on is not recorded. The verdict above is read against the current version ' + cur + ".</p>";
+      }
+      return html;
+    }
     function finalizePairPrediction(idx) {
       var ex = EXERCISES[state.current], s = state.ex[state.current];
       var prInLock = $("pair-rationale-input"); if (prInLock) s.rationale = prInLock.value.trim().slice(0, 140);
-      s.selected = idx; s.locked = true; s.pair = true;
+      s.selected = idx; s.locked = true; s.pair = true; tfStampLock(s, ex);
       s.correct = idx === ex.correct;
       announce("Pair prediction locked: " + ex.options[idx] + ". The tracer is now open.");
       renderAll();
@@ -17662,6 +18034,7 @@ int main() {
       s.selected = s.secondSel;
       s.locked = true;
       s.stage2 = true;
+      tfStampLock(s, ex);
       s.correct = s.selected === ex.correct;
       announce("Second prediction locked: " + ex.options[s.selected] + ". The tracer is now open.");
       renderAll();
@@ -19454,6 +19827,9 @@ int main() {
       { key: "ctorf", label: "the constructor runs at creation and can guard its values", match: /Constructors/,
         code: ["#include <iostream>", "using namespace std;", "", "class Slot {", "public:", "    int h;", "    Slot(int v) { h = v; if (h < 0) h = 0; }", "};", "", "int main() {", "    Slot s(-4);", "    cout << s.h << endl;", "    return 0;", "}"],
         correct: "0", wrong: "-4" },
+      { key: "operatorf", label: "an overloaded operator is a hidden function call: it does what its body says and returns what its body returns", match: /Operator overloading/, hand: true,
+        code: ["#include <iostream>", "using namespace std;", "class Score {", "public:", "    int pts;", "    Score(int p) { pts = p; }", "    Score operator+(const Score& other) const {", "        return Score(pts + other.pts);", "    }", "};", "", "int main() {", "    Score a(4);", "    Score b(9);", "    Score c = a + b;", "    cout << c.pts << \" \" << a.pts << endl;", "    return 0;", "}"],
+        correct: "13 4", wrong: "13 13" },
       { key: "classf", label: "an object's state lives in the object between calls", match: /Classes & Objects|Member Functions/,
         code: ["#include <iostream>", "using namespace std;", "", "class Counter {", "public:", "    int n;", "    Counter() { n = 0; }", "    void tick() { n++; }", "};", "", "int main() {", "    Counter c;", "    c.tick();", "    c.tick();", "    cout << c.n << endl;", "    return 0;", "}"],
         correct: "2", wrong: "1" },
@@ -19771,13 +20147,13 @@ int main() {
       if (s.correct) {
         v.innerHTML = '<div class="verdict good"><h3>Your model matched the machine.</h3>' +
           '<div class="vs"><div><span>You predicted</span>' + esc(mine) + '</div><div><span>The program printed</span>' + esc(actual) + "</div></div>" +
-          "<p>A correct prediction is evidence your mental model of this concept is sound — for these values. Stage 4 changes a value to check the model, not the memory.</p>" + reHtml + bpHtml + stage2Html + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + teachBackHtml(s) + "</div>";
+          "<p>A correct prediction is evidence your mental model of this concept is sound — for these values. Stage 4 changes a value to check the model, not the memory.</p>" + tfHintVerdictHtml(ex, s) + reHtml + bpHtml + stage2Html + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + teachBackHtml(s) + "</div>";
       } else {
         var d = ex.diagnoses[s.selected];
         var confNote = s.confidence === "sure" ? '<p class="confident-note">You marked this prediction “Sure” — a confident miss, and the kind worth a second look: the model felt solid and still parted from the machine.</p>' : "";
         v.innerHTML = '<div class="verdict bad"><h3>Your model and the machine parted company.</h3>' +
           '<div class="vs"><div><span>You predicted</span>' + esc(mine) + '</div><div><span>The program printed</span>' + esc(actual) + "</div></div>" +
-          tfTrapNameHtml(ex, s, d) + "<p>" + d.text + "</p>" + trapNoteHtmlForDiag(d.text) + reHtml + bpHtml + stage2Html + confNote + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + '<button class="btn small ghost jump" id="jump-btn" type="button">Jump to the parting step</button>' +
+          tfTrapNameHtml(ex, s, d) + "<p>" + d.text + "</p>" + trapNoteHtmlForDiag(d.text) + tfHintVerdictHtml(ex, s) + reHtml + bpHtml + stage2Html + confNote + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + '<button class="btn small ghost jump" id="jump-btn" type="button">Jump to the parting step</button>' +
           '<div id="followup-box"></div><p class="suggest-next" id="suggest-next"></p>' + teachBackHtml(s) + "</div>";
         $("jump-btn").addEventListener("click", function () {
           stopPlayback();
@@ -20129,6 +20505,7 @@ int main() {
         return;
       }
       s.locked = true;
+      tfStampLock(s, ex);
       s.correct = s.selected === ex.correct;
       announce("Prediction locked: " + ex.options[s.selected] + ". The tracer is now open.");
       renderAll();
@@ -30292,6 +30669,8 @@ int main() {
         lines.push("Prediction: " + ex.options[s.selected]);
         if (s.confidence === "sure") lines.push("Confidence: Sure");
         else if (s.confidence === "unsure") lines.push("Confidence: Not sure");
+        lines.push("Hints used: " + ((typeof s.hintsUsed === "number") ? Math.max(0, Math.min(3, s.hintsUsed)) : 0));
+        lines.push("Exercise version: " + ((typeof s.exVer === "number" && s.exVer >= 1) ? s.exVer : "not recorded (older attempt)"));
         if (s.rationale) lines.push("Why: " + s.rationale);
         lines.push("Correct output: " + ex.options[ex.correct]);
         if (typeof s.lockSecs === "number" && s.lockSecs >= 0) lines.push("Time on task: " + Math.round(s.lockSecs) + " seconds");
@@ -30385,6 +30764,8 @@ int main() {
         lines.push("Verdict: " + (s.correct ? "Correct" : "Parted"));
         if (s.confidence === "sure") lines.push("Confidence: Sure");
         else if (s.confidence === "unsure") lines.push("Confidence: Not sure");
+        lines.push("Hints used: " + ((typeof s.hintsUsed === "number") ? Math.max(0, Math.min(3, s.hintsUsed)) : 0) + ((typeof s.hintsUsed === "number" && s.hintsUsed > 0) ? " (hint-assisted)" : " (unaided)"));
+        lines.push("Exercise version: " + ((typeof s.exVer === "number" && s.exVer >= 1) ? s.exVer : "not recorded (older attempt)"));
         if (!s.correct) {
           var pi = partingInfo(ex, s);
           if (pi) lines.push("Parting line: Line " + pi.line + ": " + pi.text);
@@ -30493,6 +30874,13 @@ int main() {
       if (d.pacingPlan !== undefined && d.pacingPlan !== null && !tfIsPlainObj(d.pacingPlan)) return false;
       if (d.weekChallenge !== undefined && d.weekChallenge !== null && !tfIsPlainObj(d.weekChallenge)) return false;
       if (d.weekLog !== undefined && !tfIsPlainObj(d.weekLog)) return false;
+      for (var ti = 0; ti < d.tracer.length; ti++) {
+        var te = d.tracer[ti];
+        if (te && typeof te === "object" && !Array.isArray(te)) {
+          if (te.hintsUsed !== undefined && typeof te.hintsUsed !== "number") return false;
+          if (te.exVer !== undefined && typeof te.exVer !== "number") return false;
+        }
+      }
       return true;
     }
     function tfSanitizeProgressFile(d) {
@@ -30771,7 +31159,7 @@ int main() {
       function flush(){ /* entries counted on verdict/prediction capture below */ }
       var linesAll = raw.split(/\r?\n/);
       var cur = null;
-      function ensure(n){ if (!agg[n]) agg[n] = { attempts:0, wrong:0, wrongPred:{}, parting:{}, whyByPred:{}, muddy:{}, muddyTotal:0, cw:0, uw:0, teachbacks:[], times:[] }; return agg[n]; }
+      function ensure(n){ if (!agg[n]) agg[n] = { attempts:0, wrong:0, wrongPred:{}, parting:{}, whyByPred:{}, muddy:{}, muddyTotal:0, cw:0, uw:0, teachbacks:[], times:[], unaidedAtt:0, unaidedRight:0, hintAtt:0, hintRight:0, hintsTotal:0, stale:0 }; return agg[n]; }
       linesAll.forEach(function(line){
         var L = line.trim();
         if (!L) return;
@@ -30780,6 +31168,9 @@ int main() {
         if (!cur) return;
         var pm = L.match(/^Prediction\s*:\s*(.+)$/i); if (pm) { cur.prediction = pm[1].trim().replace(/\s*\(pair\)\s*$/i, "").trim(); return; }
         var cfm = L.match(/^Confidence\s*:\s*(.+)$/i); if (cfm) { cur.confidence = /^not sure/i.test(cfm[1].trim()) ? "unsure" : (/^sure/i.test(cfm[1].trim()) ? "sure" : ""); return; }
+        var hm = L.match(/^Hints used\s*:\s*(\d+)/i); if (hm) { cur.hints = Math.max(0, Math.min(3, parseInt(hm[1], 10))); return; }
+        var evm = L.match(/^Exercise version\s*:\s*(\d+)/i); if (evm) { cur.exVer = parseInt(evm[1], 10); return; }
+        if (/^Exercise version\s*:\s*not recorded/i.test(L)) { cur.exVer = 0; return; }
         var wm = L.match(/^Why\s*:\s*(.+)$/i); if (wm) { cur.why = wm[1].trim(); return; }
         var tmm = L.match(/^Time on task\s*:\s*(\d+)\s*seconds?/i); if (tmm) { cur.time = parseInt(tmm[1], 10); return; }
         var tbm = L.match(/^Teach-back\s*:\s*(.+)$/i); if (tbm && tbm[1].trim()) { ensure(cur.num).teachbacks.push({ text: tbm[1].trim(), prediction: cur.prediction, correct: cur.correct }); return; }
@@ -30790,6 +31181,12 @@ int main() {
           var a = ensure(cur.num); a.attempts++;
           if (typeof cur.time === "number" && cur.time >= 0) a.times.push(cur.time);
           var isWrong = /parted|wrong|incorrect/i.test(cur.verdict) || (cur.prediction !== null && cur.correct !== null && cur.prediction !== cur.correct);
+          if (typeof cur.hints === "number") {
+            if (cur.hints > 0) { a.hintAtt++; a.hintsTotal += cur.hints; if (!isWrong) a.hintRight++; }
+            else { a.unaidedAtt++; if (!isWrong) a.unaidedRight++; }
+          }
+          var curVer = (typeof tfExerciseVersion === "function" && EXERCISES[cur.num - 1]) ? tfExerciseVersion(EXERCISES[cur.num - 1]) : 1;
+          if (!(typeof cur.exVer === "number" && cur.exVer >= curVer)) a.stale++;
           if (isWrong) {
             a.wrong++;
             if (cur.confidence === "sure") a.cw++;
@@ -30824,13 +31221,13 @@ int main() {
       countEl.textContent = "Read " + parsed.journalCount + " journal" + (parsed.journalCount===1?"":"s") + " — " + parsed.entries + " exercise entries found, " + nums.reduce(function(s,n){return s+parsed.agg[n].attempts;},0) + " with a verdict.";
       function medOf(arr) { if (!arr || !arr.length) return null; var c = arr.slice().sort(function (x, y) { return x - y; }); var m = Math.floor(c.length / 2); return c.length % 2 ? c[m] : Math.round((c[m - 1] + c[m]) / 2); }
       function fmtSecs(v) { if (v === null || v === undefined) return "—"; if (v < 90) return v + "s"; return Math.floor(v / 60) + "m " + (v % 60 ? (v % 60) + "s" : ""); }
-      var html = '<div class="digest-table-wrap"><table class="digest-table"><caption class="sr-live">Instructor misconception digest by exercise</caption><thead><tr><th scope="col">Exercise</th><th scope="col">Attempts</th><th scope="col">Wrong</th><th scope="col">Median time</th><th scope="col">Confidently wrong (sure / not sure)</th><th scope="col">Most common wrong prediction</th><th scope="col">Most common parting line</th></tr></thead><tbody>';
+      var html = '<div class="digest-table-wrap"><table class="digest-table"><caption class="sr-live">Instructor misconception digest by exercise</caption><thead><tr><th scope="col">Exercise</th><th scope="col">Attempts</th><th scope="col">Wrong</th><th scope="col">Median time</th><th scope="col">Confidently wrong (sure / not sure)</th><th scope="col">Unaided (right / attempts)</th><th scope="col">Hint-assisted (right / attempts)</th><th scope="col">Older-version attempts</th><th scope="col">Most common wrong prediction</th><th scope="col">Most common parting line</th></tr></thead><tbody>';
       var mostMissed = null;
       nums.forEach(function(n){
         var a = parsed.agg[n];
         if (!mostMissed || a.wrong > parsed.agg[mostMissed].wrong) mostMissed = n;
         var title = a.title || (EXERCISES[n-1] ? EXERCISES[n-1].title : "");
-        html += '<tr' + (a.wrong > 0 ? ' class="hot"' : '') + '><td><strong>' + n + (title ? " — " + esc(title) : "") + '</strong></td><td>' + a.attempts + '</td><td>' + a.wrong + '</td><td>' + fmtSecs(medOf(a.times)) + '</td><td>' + (a.wrong ? (a.cw + " / " + a.uw) : "—") + '</td><td>' + (a.wrong ? esc(mostCommon(a.wrongPred) || "—") : "—") + '</td><td>' + (a.wrong ? esc(mostCommon(a.parting) || "—") : "—") + '</td></tr>';
+        html += '<tr' + (a.wrong > 0 ? ' class="hot"' : '') + '><td><strong>' + n + (title ? " — " + esc(title) : "") + '</strong></td><td>' + a.attempts + '</td><td>' + a.wrong + '</td><td>' + fmtSecs(medOf(a.times)) + '</td><td>' + (a.wrong ? (a.cw + " / " + a.uw) : "—") + '</td><td>' + (a.unaidedAtt ? (a.unaidedRight + " / " + a.unaidedAtt) : "—") + '</td><td>' + (a.hintAtt ? (a.hintRight + " / " + a.hintAtt) : "—") + '</td><td>' + (a.stale ? a.stale + " ⚠" : "0") + '</td><td>' + (a.wrong ? esc(mostCommon(a.wrongPred) || "—") : "—") + '</td><td>' + (a.wrong ? esc(mostCommon(a.parting) || "—") : "—") + '</td></tr>';
       });
       html += "</tbody></table></div>";
       // ---- Time on task: rushed (fast, wrong) vs stalled (slow, right) ----
@@ -30866,6 +31263,20 @@ int main() {
         }).join("; ") + ".</p>";
       } else {
         html += '<p class="digest-summary"><strong>Confidently wrong:</strong> none in these journals — no wrong prediction was marked “Sure”.</p>';
+      }
+      var hintAttTotal = nums.reduce(function(sum,n){ return sum + (parsed.agg[n].hintAtt || 0); }, 0);
+      var hintRightTotal = nums.reduce(function(sum,n){ return sum + (parsed.agg[n].hintRight || 0); }, 0);
+      var unaidedAttTotal = nums.reduce(function(sum,n){ return sum + (parsed.agg[n].unaidedAtt || 0); }, 0);
+      var unaidedRightTotal = nums.reduce(function(sum,n){ return sum + (parsed.agg[n].unaidedRight || 0); }, 0);
+      if (hintAttTotal + unaidedAttTotal > 0) {
+        html += '<p class="digest-summary"><strong>Hints:</strong> ' + unaidedRightTotal + " of " + unaidedAttTotal + " unaided predictions were correct; " + hintRightTotal + " of " + hintAttTotal + " hint-assisted predictions were correct. Journals written before hint recording carry no hint line and are counted in neither group — they are not read as unaided.</p>";
+      } else {
+        html += '<p class="digest-summary"><strong>Hints:</strong> no hint use is recorded in these journals (they predate hint recording, or no journal here carries a hint line), so unaided and hint-assisted predictions cannot be separated for this set.</p>';
+      }
+      var staleTotal = nums.reduce(function(sum,n){ return sum + (parsed.agg[n].stale || 0); }, 0);
+      if (staleTotal > 0) {
+        var staleNums = nums.filter(function(n){ return parsed.agg[n].stale > 0; });
+        html += '<p class="digest-summary"><strong>Older-version attempts ⚠:</strong> ' + staleTotal + " attempt" + (staleTotal===1?" was":"s were") + " locked on an older version of the exercise, or before version stamps existed, on: " + staleNums.map(function(n){ return "Exercise " + n + " (" + parsed.agg[n].stale + ")"; }).join("; ") + ". Those attempts are flagged in the table, not removed: read their wrong rates as data about the version the student actually saw.</p>";
       }
       if (mostMissed !== null && parsed.agg[mostMissed].wrong > 0) {
         var mm = parsed.agg[mostMissed];
@@ -31059,7 +31470,8 @@ int main() {
     function buildDigestHandoutData(parsed, nums) {
       try {
         var totAtt = 0, totWrong = 0, totCw = 0, totUw = 0;
-        nums.forEach(function (n) { var a = parsed.agg[n]; totAtt += a.attempts; totWrong += a.wrong; totCw += a.cw; totUw += a.uw; });
+        var totHintAtt = 0, totHintRight = 0, totUnaidedAtt = 0, totUnaidedRight = 0, totStale = 0;
+        nums.forEach(function (n) { var a = parsed.agg[n]; totAtt += a.attempts; totWrong += a.wrong; totCw += a.cw; totUw += a.uw; totHintAtt += a.hintAtt || 0; totHintRight += a.hintRight || 0; totUnaidedAtt += a.unaidedAtt || 0; totUnaidedRight += a.unaidedRight || 0; totStale += a.stale || 0; });
         var missed = nums.filter(function (n) { return parsed.agg[n].wrong > 0; }).sort(function (a, b) {
           var d = parsed.agg[b].wrong - parsed.agg[a].wrong; return d !== 0 ? d : a - b;
         }).slice(0, 3).map(function (n) {
@@ -31094,7 +31506,7 @@ int main() {
           });
         });
         var muddy = mudRows.sort(function (a, b) { return b.count - a.count || a.num - b.num; }).slice(0, 3);
-        return { journals: parsed.journalCount, attempts: totAtt, wrong: totWrong, cw: totCw, uw: totUw,
+        return { journals: parsed.journalCount, attempts: totAtt, wrong: totWrong, cw: totCw, uw: totUw, hintAtt: totHintAtt, hintRight: totHintRight, unaidedAtt: totUnaidedAtt, unaidedRight: totUnaidedRight, stale: totStale,
           cwPct: totWrong > 0 ? Math.round(100 * totCw / totWrong) : 0,
           missed: missed, traps: traps, muddy: muddy,
           dateStr: new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) };
@@ -31106,7 +31518,10 @@ int main() {
       h += '<div class="dg-title">Weekly digest — for the next lecture</div>';
       h += '<div class="dg-meta">' + esc(d.dateStr) + ' · Built from ' + d.journals + ' student journal' + (d.journals === 1 ? '' : 's') + ' · ' + d.attempts + ' predictions with a verdict, ' + d.wrong + ' wrong.</div>';
       h += '<div class="dg-sec"><h3>The headline</h3>';
-      h += '<p style="margin:0;">Confidently wrong: <strong>' + d.cw + ' of ' + d.wrong + ' wrong predictions (' + d.cwPct + '%)</strong> were marked “Sure” — the models to surface first, because the class does not know it holds them.</p></div>';
+      h += '<p style="margin:0;">Confidently wrong: <strong>' + d.cw + ' of ' + d.wrong + ' wrong predictions (' + d.cwPct + '%)</strong> were marked “Sure” — the models to surface first, because the class does not know it holds them.</p>';
+      if ((d.hintAtt || 0) + (d.unaidedAtt || 0) > 0) h += '<p style="margin:6px 0 0;">Hints: <strong>' + (d.unaidedRight || 0) + ' of ' + (d.unaidedAtt || 0) + ' unaided</strong> predictions correct, against <strong>' + (d.hintRight || 0) + ' of ' + (d.hintAtt || 0) + ' hint-assisted</strong>.</p>';
+      if (d.stale) h += '<p style="margin:6px 0 0;">Older-version attempts ⚠: <strong>' + d.stale + '</strong> were locked on an older exercise version, or before version stamps existed — flagged in the digest, not removed.</p>';
+      h += '</div>';
       if (d.traps.length) {
         h += '<div class="dg-sec"><h3>Traps that fired</h3><ul>' + d.traps.map(function (t) {
           return '<li><strong>' + esc(t.label) + '</strong> — ' + t.count + ' wrong prediction' + (t.count === 1 ? '' : 's') + ' (Exercise' + (t.exs.length === 1 ? ' ' : 's ') + t.exs.join(', ') + ')</li>';
@@ -31230,22 +31645,24 @@ int main() {
     }
     function assignStatusOf(idx) {
       var s = state.ex[idx];
-      if (!s) return { status: "not attempted", attempts: 0, confidence: "", date: "" };
+      if (!s) return { status: "not attempted", attempts: 0, confidence: "", hints: "", version: "", date: "" };
       var attempted = !!(s.locked || s.modDone);
       var att = (typeof gapState !== "undefined" && gapState && gapState.attempts && gapState.attempts[idx]) ? gapState.attempts[idx] : null;
       return {
         status: !attempted ? "not attempted" : (s.correct ? "correct" : "attempted"),
         attempts: s.locked ? 1 : 0,
         confidence: s.confidence === "sure" ? "Sure" : (s.confidence === "unsure" ? "Not sure" : ""),
+        hints: s.locked ? ((typeof s.hintsUsed === "number") ? Math.max(0, Math.min(3, s.hintsUsed)) : 0) : "",
+        version: s.locked ? ((typeof s.exVer === "number" && s.exVer >= 1) ? s.exVer : "not recorded (older attempt)") : "",
         date: att && att.date ? att.date : ""
       };
     }
     function assignCsvText(a) {
       function q(v) { var s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
-      var rows = [["Exercise", "Title", "Status", "Attempts", "Confidence", "Completion date"]];
+      var rows = [["Exercise", "Title", "Status", "Attempts", "Confidence", "Hints used", "Exercise version", "Completion date"]];
       a.exs.forEach(function (idx) {
         var st = assignStatusOf(idx);
-        rows.push([idx + 1, EXERCISES[idx].title + " (" + EXERCISES[idx].concept + ")", st.status, st.attempts, st.confidence, st.date]);
+        rows.push([idx + 1, EXERCISES[idx].title + " (" + EXERCISES[idx].concept + ")", st.status, st.attempts, st.confidence, st.hints, st.version, st.date]);
       });
       return rows.map(function (r) { return r.map(q).join(","); }).join("\r\n") + "\r\n";
     }
@@ -33449,7 +33866,16 @@ int main() {
           { q: "A try block throws a string, and the only catch takes an int. What happens?", options: ["No handler matches, so the program terminates", "The catch converts the string to an int and runs", "The throw is ignored and the try block continues"], correct: 0, why: "A catch receives only its own type. An unmatched exception leaves main uncaught, and an uncaught exception terminates the program." },
           { q: "Creating a derived-class object runs the constructors in which order?", options: ["Base first, then the derived class's own", "Derived first, then the base", "Only the derived class's \u2014 the base is already built"], correct: 0, why: "The base part must exist before the derived part can be built on it: base constructor first, always." }
         ],
-        drag: { q: "Complete the base-class declaration so that calls through a base reference are answered by the object's own class:", pre: "", slot: "", post: " string speak() { return \"some sound\"; }", tokens: ["virtual", "static", "friend"], correct: "virtual", why: "virtual is the word that turns a base-class call into a question the object answers \u2014 polymorphism. Without it, the declared type decides." } }
+        drag: { q: "Complete the base-class declaration so that calls through a base reference are answered by the object's own class:", pre: "", slot: "", post: " string speak() { return \"some sound\"; }", tokens: ["virtual", "static", "friend"], correct: "virtual", why: "virtual is the word that turns a base-class call into a question the object answers \u2014 polymorphism. Without it, the declared type decides." } },
+      "Operators — overloading": { title: "Briefing: Operators — overloading",
+        body: "A symbol like <b>+</b>, <b>==</b> or <b>&lt;&lt;</b> between objects is not built-in arithmetic. It is a <b>hidden function call</b>: <code>a + b</code> calls <code>a.operator+(b)</code>, with <b>a</b> as <code>this</code> and <b>b</b> as the argument; <code>cout &lt;&lt; a</code> calls <code>operator&lt;&lt;(cout, a)</code>, with the stream first. The symbol does <b>whatever the function body says</b> and returns <b>whatever the body returns</b> — a new object from operator+, a bool from operator==, and the <b>stream itself</b> from operator&lt;&lt;, which is what lets insertions chain. Operands change only if the body changes them.",
+        example: ["class Score {", "public:", "    int pts;", "    Score(int p) { pts = p; }", "    Score operator+(const Score& other) const {", "        return Score(pts + other.pts);", "    }", "};"], note: "With a holding 30 and b holding 12, <code>a + b</code> calls a.operator+(b) and returns a new Score holding 42. a still holds 30.",
+        checks: [
+          { q: "a + b, where a and b are Score objects, is really…", options: ["The call a.operator+(b)", "Built-in addition of the two objects", "The call b.operator+(a)"], correct: 0, why: "The left operand is the object the call acts on (this); the right operand is the argument." },
+          { q: "operator== for a class checks…", options: ["Exactly the fields its body mentions", "Every field, always", "Whether the two sides are the same object"], correct: 0, why: "Equality means what the function defines. Fields the body ignores cannot make the answer false." },
+          { q: "cout << a << b can chain because operator<<…", options: ["Returns the stream", "Returns the object a", "Returns nothing, and cout remembers"], correct: 0, why: "The returned stream becomes the left operand of the next insertion. Without the return, the chain has nowhere to go." }
+        ],
+        drag: { q: "Complete the return line so a chained insertion can continue:", pre: "        return ", slot: "", post: ";", tokens: ["out", "s", "cout"], correct: "out", why: "Returning out hands the same stream back to the expression, ready for the next <<." } }
 
     };
     function briefGroupOf(idx) {
@@ -35904,6 +36330,8 @@ var PINV_ROUNDS = [
           secondSel: (typeof s.secondSel === "number" ? s.secondSel : -1),
           invSel: (typeof s.invSel === "number" ? s.invSel : -1),
           trapStyle: !!s.trapStyle,
+          hintsUsed: (typeof s.hintsUsed === "number") ? Math.max(0, Math.min(3, Math.floor(s.hintsUsed))) : 0,
+          exVer: (typeof s.exVer === "number" && s.exVer >= 1) ? Math.floor(s.exVer) : 0,
           boxPred: tfBoxPredClean(s.boxPred)
         });
       });
@@ -36158,6 +36586,8 @@ var PINV_ROUNDS = [
           if (typeof sv.secondSel === "number") s.secondSel = sv.secondSel;
           if (typeof sv.invSel === "number") s.invSel = sv.invSel;
           s.trapStyle = !!sv.trapStyle;
+          if (typeof sv.hintsUsed === "number") s.hintsUsed = Math.max(0, Math.min(3, Math.floor(sv.hintsUsed)));
+          if (typeof sv.exVer === "number" && sv.exVer >= 1) s.exVer = Math.floor(sv.exVer);
           s.firstLocked = !!(s.locked && s.stage2);
           s.jointLocked = !!sv.jointLocked;
           if (s.locked || s.modDone) state.ex[i] = s;
@@ -36986,7 +37416,9 @@ var PINV_ROUNDS = [
           try { var fu = followFor(ex, tfpStrip(ex.diagnoses[s.selected].text)); if (fu) fam = fu.fam.label; } catch (e) {}
         }
         out.push([i + 1, s.correct ? 1 : 0, fam, (typeof s.muddy === "number" ? s.muddy : 0),
-          (s.teachBack && s.teachBack.trim()) ? s.teachBack.trim() : "", ex.options[s.selected] || "", s.modDone ? 1 : 0]);
+          (s.teachBack && s.teachBack.trim()) ? s.teachBack.trim() : "", ex.options[s.selected] || "", s.modDone ? 1 : 0,
+          (typeof s.hintsUsed === "number") ? Math.max(0, Math.min(3, Math.floor(s.hintsUsed))) : 0,
+          (typeof s.exVer === "number" && s.exVer >= 1) ? Math.floor(s.exVer) : 0]);
       });
       return out;
     }
@@ -37017,7 +37449,9 @@ var PINV_ROUNDS = [
           (typeof e[3] === "number" && e[3] > 0) ? Math.floor(e[3]) : 0,
           typeof e[4] === "string" ? e[4].slice(0, 240) : "",
           typeof e[5] === "string" ? e[5].slice(0, 120) : "",
-          e[6] === 1 ? 1 : 0]);
+          e[6] === 1 ? 1 : 0,
+          (typeof e[7] === "number" && e[7] >= 0) ? Math.min(3, Math.floor(e[7])) : -1,
+          (typeof e[8] === "number" && e[8] >= 1) ? Math.floor(e[8]) : 0]);
       }
       var cleanC = {};
       Object.keys(obj.c).forEach(function (k) {
@@ -37048,7 +37482,9 @@ var PINV_ROUNDS = [
         html += "<ul>" + entries.map(function (e) {
           var ex = EXERCISES[e[0] - 1];
           return "<li><strong>Exercise " + e[0] + (ex ? " \u2014 " + esc(ex.title) : "") + ":</strong> " +
-            (e[1] ? "correct" : "not correct") + (e[5] ? " \u2014 predicted \u201C" + esc(e[5]) + "\u201D" : "") + (e[6] ? " \u00b7 modify done" : "") + "</li>";
+            (e[1] ? "correct" : "not correct") + (e[5] ? " \u2014 predicted \u201C" + esc(e[5]) + "\u201D" : "") + (e[6] ? " \u00b7 modify done" : "") +
+            (typeof e[7] === "number" && e[7] >= 0 ? " \u00b7 " + (e[7] > 0 ? "hint-assisted (" + e[7] + " hint" + (e[7] === 1 ? "" : "s") + ")" : "unaided") : " \u00b7 hints not recorded") +
+            ((typeof e[8] === "number" && e[8] >= 1 && ex && e[8] >= tfExerciseVersion(ex)) ? " \u00b7 exercise version " + e[8] : " \u00b7 older-version attempt \u26a0" + ((typeof e[8] === "number" && e[8] >= 1) ? " (version " + e[8] + ")" : " (unstamped)")) + "</li>";
         }).join("") + "</ul>";
       }
       if (obj.cc && obj.tg && typeof seededSeedFor === "function" && typeof VAR_GENERATORS !== "undefined" && typeof variantRng === "function") {
@@ -37717,6 +38153,24 @@ var PINV_ROUNDS = [
       return String(name || "").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2212/g, "-").replace(/\s+/g, " ").replace(/\.\s*$/, "").trim();
     }
     var TRAP_NOTES = {
+      "operator+ changes the left object": "operator+ is an ordinary function: it changes only what its body assigns to. A body that reads pts and other.pts and returns a new object leaves both operands exactly as they were. Writing back into the left object is operator+= territory, and only if that body does the writing.",
+      "the right operand wins": "In a + b the left object is this and the right object is the argument. Both are available inside the call, and the result is whatever the return line builds from them. The right operand does not replace the left, and neither is skipped.",
+      "operator+ returns the left object unchanged": "Overloading a symbol does not make it decoration. The return line runs like any function's return: here it constructs a new object from the two operands' members, and that new object is the value of the expression.",
+      "a chain of + runs only once": "Each plus sign in a chain is its own call. a + b + c groups as (a + b) + c, so the first call returns a temporary object and the second call adds c to that temporary. Two symbols, two calls, one temporary in between.",
+      "the first operand is skipped in a chain": "The first object in a chain is the left operand of the first call: a + b + c begins with a.operator+(b). Its value is in the temporary from the start, and the second call builds on that temporary.",
+      "chained + writes back into the first object": "A chain of operator+ calls returns new objects at every step. The first object is read by the first call and never assigned to, so it keeps its original value however long the chain runs.",
+      "operator== compares only the first field": "operator== checks exactly the fields its return line mentions, joined exactly as written. With x == other.x && y == other.y, a matching first field cannot rescue a mismatching second one: && needs both.",
+      "== checks identity, not the fields": "For objects, == asks the overloaded function, and that function usually compares fields. Two separate objects holding the same field values are equal under it. Sameness of object is a different question, about addresses, and == does not ask it unless the body does.",
+      "the two comparisons swap places": "A cout chain evaluates and writes left to right. The first comparison's answer is printed first, the second comparison's answer second, in the order the chain is written.",
+      "every field must match for ==": "An overloaded == is only as strict as its body. If the return line compares id alone, then records with the same id are equal whatever their other fields hold. Fields the body never mentions cannot make the answer false.",
+      "== copies the left object over the right": "== is a question, not an assignment. The hidden call reads the fields it compares and returns a bool; it writes to neither object. Copying is operator=, a different function entirely.",
+      "the grade decides equality": "Which field decides equality is written in the function body, not guessed from the class. Here the return line names id, so the grade is irrelevant to the answer: matching grades cannot make unequal ids equal.",
+      "operator<< prints only the member": "operator<< writes everything its body sends to the stream, in order: here the member, then a text label. cout does not reach inside the object on its own; the function decides what an object looks like in print.",
+      "operator<< writes its label first": "Inside operator<<, insertions run left to right like any chain. out << s.pts << \" pts\" writes the number first and the label after it, because that is the order written in the body.",
+      "cout prints the type name": "Objects have no default printed form. cout << a compiles only because an operator<< was written for the class, and what appears is exactly what that function writes: no type name appears unless the body writes one.",
+      "chained << stops after the first object": "Chaining works because operator<< returns the stream. The returned stream is the left operand of the next insertion, so a chain can carry as many insertions as are written. Returning nothing would strand the chain after the first object.",
+      "the label prints once for the whole chain": "Every object in the chain goes through its own operator<< call, and each call writes its full output, label included. Two objects in one chain means the label is written twice, once per call.",
+      "a chain prints right to left": "Insertions group and run from the left: cout << a << b writes a first, then b, each on the stream the previous insertion returned. The written order is the printed order.",
       "the digit character is the number it pictures": "A digit character stores the character's code, not the number the digit names: '7' is stored as 55, the code for the character 7. The number 7 appears only after a conversion step — subtracting '0', whose code is 48 — which leaves the digit's face value. Until that step runs, arithmetic on the box is arithmetic on the code.",
       "the code is the value": "A character's code and the value it stands for are different things sharing one box. '9' holds the code 57; the value the program usually wants is 9, and getting it takes an explicit step — subtracting '0'. Storing the character into an int without that step carries the code across unchanged, not the value.",
       "a character can never equal a number": "In a comparison, a char is promoted to its code before the test runs, so a character and a number compare directly: 'A' == 65 is true, because the code for 'A' is 65. The types differ, but once the promotion happens the comparison is between two numbers.",
@@ -38142,7 +38596,7 @@ var PINV_ROUNDS = [
         if (classRoster.some(function (r) { return r.h === h; })) { dupes++; return; }
         var name = before || ("Student " + (classRoster.length + 1));
         var rc = rosterCountsFor(obj);
-        classRoster.push({ name: name.slice(0, 60), h: h, n: obj.t.length, c: rc.counts, sec: secLabel, cc: (typeof obj.cc === "string") ? obj.cc : "", t: obj.t.map(function (e) { return [e[0], e[1], e[5]]; }) });
+        classRoster.push({ name: name.slice(0, 60), h: h, n: obj.t.length, c: rc.counts, sec: secLabel, cc: (typeof obj.cc === "string") ? obj.cc : "", t: obj.t.map(function (e) { return [e[0], e[1], e[5], (typeof e[7] === "number" ? e[7] : -1), (typeof e[8] === "number" ? e[8] : 0)]; }) });
         added++;
       });
       return { added: added, invalid: invalid, dupes: dupes, found: matches.length };
@@ -38367,7 +38821,7 @@ var PINV_ROUNDS = [
       EXERCISES.forEach(function (ex, i) {
         var s = state.ex[i];
         if (!s || !s.locked) return;
-        rows.push({ n: i + 1, label: ex.title + " (" + ex.concept + ")", attempts: 1, correct: s.correct ? 1 : 0, cw: (!s.correct && s.confidence === "sure") ? 1 : 0 });
+        rows.push({ n: i + 1, label: ex.title + " (" + ex.concept + ")", attempts: 1, correct: s.correct ? 1 : 0, cw: (!s.correct && s.confidence === "sure") ? 1 : 0, hints: (typeof s.hintsUsed === "number") ? Math.max(0, Math.min(3, s.hintsUsed)) : 0, ver: (typeof s.exVer === "number" && s.exVer >= 1) ? s.exVer : 0, curVer: tfExerciseVersion(ex) });
       });
       return rows;
     }
@@ -38379,7 +38833,7 @@ var PINV_ROUNDS = [
       var rows = [];
       (r.t || []).forEach(function (e) {
         var ex = EXERCISES[e[0] - 1]; if (!ex) return;
-        rows.push({ n: e[0], label: ex.title + " (" + ex.concept + ")", attempts: 1, correct: e[1] === 1 ? 1 : 0, cw: 0 });
+        rows.push({ n: e[0], label: ex.title + " (" + ex.concept + ")", attempts: 1, correct: e[1] === 1 ? 1 : 0, cw: 0, hints: (typeof e[3] === "number") ? e[3] : -1, ver: (typeof e[4] === "number" && e[4] >= 1) ? e[4] : 0, curVer: tfExerciseVersion(ex) });
       });
       return rows;
     }
@@ -38413,7 +38867,7 @@ var PINV_ROUNDS = [
       }
       var srcIdx = heatSource();
       var rows = heatRowsActive();
-      var sig = srcIdx + "|" + rows.map(function (r) { return r.n + ":" + r.correct + ":" + r.cw; }).join("|");
+      var sig = srcIdx + "|" + rows.map(function (r) { return r.n + ":" + r.correct + ":" + r.cw + ":" + r.hints + ":" + r.ver; }).join("|");
       if (!force && sig === renderHeatmap._sig) return;
       renderHeatmap._sig = sig;
       var note = $("heatmap-source-note");
@@ -38433,11 +38887,13 @@ var PINV_ROUNDS = [
         box.innerHTML = '<p class="cat-nodata">' + (srcIdx >= 0 ? "Nothing to heat-map yet: this student's progress code lists no exercises." : "Nothing to heat-map yet. Work a tracer exercise on this device and its row will appear here with its real numbers.") + '</p>';
         return;
       }
-      var html = '<div class="digest-table-wrap"><table class="digest-table heat-table"><thead><tr><th scope="col">Exercise</th><th scope="col">Attempts</th><th scope="col">Correct</th><th scope="col">Accuracy</th><th scope="col">Confident-wrong</th><th scope="col">Confident-wrong rate</th></tr></thead><tbody>';
+      var html = '<div class="digest-table-wrap"><table class="digest-table heat-table"><thead><tr><th scope="col">Exercise</th><th scope="col">Attempts</th><th scope="col">Correct</th><th scope="col">Accuracy</th><th scope="col">Confident-wrong</th><th scope="col">Confident-wrong rate</th><th scope="col">Hints</th><th scope="col">Exercise version</th></tr></thead><tbody>';
       rows.forEach(function (r) {
         var acc = r.attempts ? Math.round((r.correct / r.attempts) * 100) : 0;
         var rate = r.attempts ? r.cw / r.attempts : 0;
-        html += "<tr><td><strong>Exercise " + r.n + "</strong> — " + esc(r.label) + "</td><td>" + r.attempts + "</td><td>" + r.correct + "</td><td>" + acc + "%</td><td>" + r.cw + '</td><td class="heat-' + heatBand(rate) + '">' + Math.round(rate * 100) + "%</td></tr>";
+        var hintTxt = (typeof r.hints !== "number" || r.hints < 0) ? "not recorded" : (r.hints > 0 ? "hint-assisted (" + r.hints + ")" : "unaided");
+        var verTxt = (r.ver >= 1 && r.ver >= r.curVer) ? "v" + r.ver : ("older ⚠" + (r.ver >= 1 ? " (v" + r.ver + ", current v" + r.curVer + ")" : " (unstamped)"));
+        html += "<tr><td><strong>Exercise " + r.n + "</strong> — " + esc(r.label) + "</td><td>" + r.attempts + "</td><td>" + r.correct + "</td><td>" + acc + "%</td><td>" + r.cw + '</td><td class="heat-' + heatBand(rate) + '">' + Math.round(rate * 100) + "%</td><td>" + hintTxt + "</td><td>" + verTxt + "</td></tr>";
       });
       html += "</tbody></table></div>";
       box.innerHTML = html;
@@ -38446,11 +38902,14 @@ var PINV_ROUNDS = [
       function q(v) { var s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
       var byN = {};
       heatRowsActive().forEach(function (r) { byN[r.n] = r; });
-      var rows = [["Exercise", "Title", "Attempts", "Correct", "Accuracy", "Confident-wrong", "Confident-wrong rate"]];
+      var rows = [["Exercise", "Title", "Attempts", "Correct", "Accuracy", "Confident-wrong", "Confident-wrong rate", "Hints", "Exercise version", "Older-version attempt"]];
       EXERCISES.forEach(function (ex, i) {
         var r = byN[i + 1];
-        if (!r) { rows.push([i + 1, ex.title + " (" + ex.concept + ")", "no data", "", "", "", ""]); return; }
-        rows.push([r.n, r.label, r.attempts, r.correct, Math.round((r.correct / r.attempts) * 100) + "%", r.cw, Math.round((r.cw / r.attempts) * 100) + "%"]);
+        if (!r) { rows.push([i + 1, ex.title + " (" + ex.concept + ")", "no data", "", "", "", "", "", "", ""]); return; }
+        rows.push([r.n, r.label, r.attempts, r.correct, Math.round((r.correct / r.attempts) * 100) + "%", r.cw, Math.round((r.cw / r.attempts) * 100) + "%",
+          (typeof r.hints !== "number" || r.hints < 0) ? "not recorded" : (r.hints > 0 ? "hint-assisted (" + r.hints + ")" : "unaided"),
+          r.ver >= 1 ? r.ver : "not recorded (older attempt)",
+          (r.ver >= 1 && r.ver >= r.curVer) ? "no" : "yes"]);
       });
       return rows.map(function (r) { return r.map(q).join(","); }).join("\r\n") + "\r\n";
     }
