@@ -631,6 +631,12 @@
       .record-list .rstat.tested{color:var(--accent-strong);font-weight:600}
       @media(max-width:700px){.primer-line{grid-template-columns:1fr}.primer-line code{padding-bottom:4px}.primer-line p{padding-top:4px}.route-head{flex-wrap:wrap}.route-state{display:none}}
 
+      /* Fast entry: learner controls remain visible without expanding the mode or exercise indexes. */
+      .quick-entry{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+      .quick-entry .btn{min-height:44px;padding:9px 15px;max-width:100%;white-space:normal}
+      .quick-entry .btn:focus-visible,#route-toggle:focus-visible,.hdr-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+      .quick-entry-note{margin-top:6px;font-size:.88rem;color:var(--ink-soft)}
+      @media(max-width:520px){.quick-entry{display:grid;grid-template-columns:minmax(0,1fr)}.quick-entry .btn{width:100%;text-align:center}.quick-entry-note{line-height:1.4}}
       /* ---------- Mode toggle ---------- */
       .mode-toggle {
         display: flex; flex-wrap: wrap; gap: 6px; margin-top: 26px;
@@ -2001,7 +2007,7 @@
   <body>
     <main class="wrap">
       <div class="bgbar">
-        <a class="hdr-btn" href="#start-here">Start Here</a>
+        <a class="hdr-btn" href="#start-here" id="header-start-here">Start Here</a>
         <button type="button" class="ref-open-btn ref-open-trigger" id="ref-open-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ref-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Reference</button>
         <div class="display-wrap">
           <button type="button" class="hdr-btn" id="display-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="display-popover">Display <span aria-hidden="true">&#9662;</span></button>
@@ -2051,12 +2057,17 @@
       <section class="intro">
         <h1>Predict before you run.</h1>
         <p class="lede">TraceFirst is a C++ tracer built on one rule: <strong>you never run code you have not first predicted</strong>. Commit to an answer, then step through the program and watch where your prediction and the machine part. New to programming? <strong>Start with Bolt's World</strong>, the first mode below. It teaches the logic first, before the tracer asks you to predict real code.</p>
+        <div class="quick-entry" role="group" aria-label="Quick learning entry">
+          <button class="btn" type="button" id="quick-bolt">New to coding? Open Bolt's World</button>
+          <button class="btn ghost" type="button" id="quick-current">Jump to current exercise</button>
+        </div>
+        <p class="quick-entry-note">The jump opens the current activity without changing your selected exercise or saved progress.</p>
       </section>
 
       <section class="route-panel" id="start-here" aria-labelledby="route-h">
         <div class="route-head">
           <div>
-            <h2 id="route-h">New here? Start here.</h2>
+            <h2 id="route-h" tabindex="-1">New here? Start here.</h2>
             <p class="route-sub" id="route-progress">A first route through TraceFirst, in order. Ticks appear as you finish each step. Progress is saved on this device only: no account, nothing sent anywhere.</p>
           </div>
           <button class="btn ghost small" type="button" id="route-toggle" aria-expanded="false" aria-controls="route-body">Expand</button>
@@ -4375,7 +4386,7 @@ int main() {
         <p>TraceFirst is a personal project, built and maintained by one person. If something worked, confused you, or is missing, tell me here. It takes about a minute and it is anonymous.</p>
         <a class="btn ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSe2sHpwPEIMd8AKw_nhuZJaEjJ00Mi-ea5tTFrmpmAXAhITLQ/viewform" target="_blank" rel="noopener">Leave feedback</a>
       </section>
-      <p class="foot" style="margin-top:8px;">TraceFirst is designed and built by <a href="https://ebukaoguchi.github.io/">Ebuka Philip Oguchi, Ph.D.</a></p>
+      <p class="foot" style="margin-top:8px;">TraceFirst is designed and built by <a href="https://ebukaoguchi.github.io/">Ebuka Philip Oguchi, Ph.D.</a> · <a href="https://ebukaoguchi.github.io/teaching.html">Teaching portfolio</a> · <a href="https://github.com/ebukaoguchi/systems-labs">Systems labs</a></p>
 
       <div class="sr-live" aria-live="polite" id="live"></div>
       <div id="worksheet-print" aria-hidden="true"></div>
@@ -30473,6 +30484,15 @@ int main() {
       var panel = document.getElementById("meet-the-code");
       if (panel) panel.hidden = true;
     }
+    function revealStartRoute() {
+      var body = document.getElementById("route-body");
+      var toggle = document.getElementById("route-toggle");
+      if (body && body.hidden && toggle) toggle.click();
+      var heading = document.getElementById("route-h");
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    }
     (function wireRoute() {
       var panel = document.getElementById("start-here");
       if (panel) panel.querySelectorAll("[data-route]").forEach(function (btn) {
@@ -30494,6 +30514,11 @@ int main() {
         else if (allDone && !isHidden && routeManualExpand) { routeManualExpand = false; }
         else { routeCollapsed = !isHidden; if (!routeCollapsed) routeManualExpand = true; }
         routeLastSig = ""; renderRoute();
+      });
+      var headerRoute = document.getElementById("header-start-here");
+      if (headerRoute) headerRoute.addEventListener("click", function (e) {
+        e.preventDefault();
+        revealStartRoute();
       });
       var meetLink = document.getElementById("meet-code-link");
       if (meetLink) meetLink.addEventListener("click", openPrimer);
@@ -30877,7 +30902,7 @@ int main() {
     })();
 
     /* ---------------- Mode toggle ---------------- */
-    function setMode(mode) {
+    function setMode(mode, skipTopScroll) {
       stopPlayback();
       $("bolt-mode").hidden = mode !== "bolt";
       $("tracer-mode").hidden = mode !== "tracer";
@@ -30921,8 +30946,36 @@ int main() {
       if (mode === "statemachine") renderStateMachine();
       if (mode === "make") renderMake();
       if (typeof renderRoute === "function") { routeLastSig = ""; renderRoute(); }
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (!skipTopScroll) window.scrollTo({ top: 0, behavior: "smooth" });
     }
+    /* Quick entry changes navigation only. It does not reselect a world,
+       advance a trace, open an answer, or mutate the progress record. */
+    function jumpToCurrentExercise() {
+      var active = document.querySelector(".mode-btn[aria-selected='true']");
+      var mode = active ? active.id.replace(/^mode-/, "") : "tracer";
+      var targets = {
+        bolt: ["bolt-tour-h", "bolt-title"], tracer: ["inst-play-title", "lecture-proj-title", "ex-title"],
+        gym: ["gym-hunt"], refactor: ["refactor-stage1"], translator: ["translator-sample"],
+        challenges: ["ch-tasks-wrap"], bridge: ["bridge-card"], order: ["order-card"],
+        match: ["match-card"], perr: ["perr-card"], owncode: ["own-trace-card", "own-predict-card", "own-card"],
+        spot: ["spot-card"], pinv: ["pinv-card"], mutant: ["mutant-card"],
+        diag: ["diag-card"], teachwall: ["teachwall-card"], statemachine: ["sm-card"], make: ["make-editor-card"]
+      };
+      var panel = document.getElementById(mode + "-mode");
+      var target = (targets[mode] || []).map(function (id) { return document.getElementById(id); })
+        .find(function (el) { return el && el.getClientRects().length && !el.closest("[hidden]"); });
+      if (!target && panel) target = panel.querySelector("h2") || panel;
+      if (!target) return;
+      var heading = target.matches("h2,h3,h4,summary") ? target : (target.querySelector("h2,h3,h4,summary") || target);
+      if (!heading.hasAttribute("tabindex") && !heading.matches("summary")) heading.setAttribute("tabindex", "-1");
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    }
+    $("quick-current").addEventListener("click", jumpToCurrentExercise);
+    $("quick-bolt").addEventListener("click", function () {
+      setMode("bolt", true);
+      requestAnimationFrame(jumpToCurrentExercise);
+    });
     $("mode-bolt").addEventListener("click", function () { setMode("bolt"); });
     $("mode-tracer").addEventListener("click", function () { setMode("tracer"); });
     $("mode-gym").addEventListener("click", function () { setMode("gym"); });
@@ -31078,10 +31131,7 @@ int main() {
       var startBtn = $("drawer-start-here");
       if (startBtn) startBtn.addEventListener("click", function () {
         closeDrawer(false);
-        var panel = document.getElementById("start-here");
-        if (panel) setTimeout(function () { panel.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60);
-        var t = $("drawer-toggle");
-        if (t) t.focus();
+        setTimeout(revealStartRoute, 60);
       });
       var instBtn = $("drawer-instructors");
       if (instBtn) instBtn.addEventListener("click", function () {
@@ -42478,7 +42528,7 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       function byId(id) { return document.getElementById(id); }
       var MODE_LABELS = {
         bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", teachwall: "Teach-back wall", make: "Make"
+        translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", teachwall: "Teach-back wall", statemachine: "State Machines", make: "Make"
       };
       /* Declutter: primary sections first in every dropdown; secondary
          entries carry more:true and fold behind one "More sections"
@@ -42772,6 +42822,7 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
           if (!row || !row.parentNode) return;
           var subs = document.createElement("div");
           subs.className = "drawer-subs";
+          subs.setAttribute("role", "group");
           subs.setAttribute("aria-label", MODE_LABELS[entry.mode] + " sections");
           entry.items.forEach(function (item) {
             var b = document.createElement("button");
