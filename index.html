@@ -4,6 +4,92 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <!-- TraceFirst Dec 29 2026: system accessibility preferences on first load.
+         Runs before the main stylesheet paints. If this browser already has
+         TraceFirst preferences (tracefirst-progress-v1), they are kept: only
+         the new contrast / forced-colors classes, which had no earlier
+         control, follow the system. On a true first visit, dark scheme,
+         reduced motion and (with contrast) larger text follow the system.
+         The choice is stored under its own key, tracefirst-a11y-v1, and the
+         panel near the progress-code section can override it; the override
+         persists. Existing Background / Reduce motion / Larger text controls
+         are synced by the Dec 29 script at the end of the body. -->
+    <style>
+      html.tf-a11y-reduced *, html.tf-a11y-reduced *::before, html.tf-a11y-reduced *::after {
+        animation: none !important; transition: none !important; scroll-behavior: auto !important;
+      }
+      html.tf-a11y-large { font-size: 18.5px; }
+      html.tf-a11y-large body { font-size: 18.5px; }
+      :root.tf-a11y-contrast, :root.tf-a11y-contrast[data-bg="white"] {
+        --ink: #000000; --ink-soft: #1f2a24; --line: #43554a;
+        --accent: #064e36; --accent-strong: #043d2a; --panel-2: #edf1ed;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root.tf-a11y-contrast {
+          --ink: #ffffff; --ink-soft: #e6f0e9; --line: #9db8a9;
+          --accent: #7ff0c4; --accent-strong: #b8ffe0; --panel-2: #26312b;
+        }
+      }
+      :root.tf-a11y-contrast[data-bg="white"] {
+        --ink: #000000; --ink-soft: #1f2a24; --line: #43554a;
+        --accent: #064e36; --accent-strong: #043d2a; --panel-2: #edf1ed;
+      }
+      :root.tf-a11y-contrast[data-bg="black"], :root.tf-a11y-contrast[data-bg="green"] {
+        --ink: #ffffff; --ink-soft: #e6f0e9; --line: #9db8a9;
+        --accent: #7ff0c4; --accent-strong: #b8ffe0;
+      }
+      :root.tf-a11y-contrast :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      @media (forced-colors: active) {
+        html.tf-a11y-forced * { forced-color-adjust: auto; }
+        html.tf-a11y-forced .card, html.tf-a11y-forced .btn,
+        html.tf-a11y-forced input, html.tf-a11y-forced select,
+        html.tf-a11y-forced textarea { border-color: CanvasText; }
+        html.tf-a11y-forced a { color: LinkText; }
+      }
+    </style>
+    <script>
+      (function () {
+        try {
+          var AKEY = "tracefirst-a11y-v1", PKEY = "tracefirst-progress-v1";
+          function mq(q) { try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; } }
+          var sys = {
+            dark: mq("(prefers-color-scheme: dark)"),
+            reduced: mq("(prefers-reduced-motion: reduce)"),
+            contrast: mq("(prefers-contrast: more)"),
+            forced: mq("(forced-colors: active)")
+          };
+          var progRaw = null;
+          try { progRaw = window.localStorage.getItem(PKEY); } catch (e) {}
+          var saved = null;
+          try { saved = JSON.parse(window.localStorage.getItem(AKEY) || "null"); } catch (e) {}
+          var state;
+          if (saved && typeof saved === "object" && saved.v === 1) {
+            state = saved;
+          } else {
+            var firstVisit = !progRaw;
+            state = {
+              v: 1, mode: "system", firstVisit: firstVisit, keptExisting: !firstVisit,
+              dark: !!(firstVisit && sys.dark),
+              reduced: !!(firstVisit && sys.reduced),
+              large: !!(firstVisit && (sys.contrast || sys.forced)),
+              contrast: !!(sys.contrast || sys.forced),
+              forced: !!sys.forced
+            };
+            try { window.localStorage.setItem(AKEY, JSON.stringify(state)); } catch (e) {}
+          }
+          state.system = sys;
+          window.__tfA11y = state;
+          if (state.mode !== "off") {
+            var root = document.documentElement;
+            if (state.reduced) { root.classList.add("tf-a11y-reduced"); root.setAttribute("data-motion", "reduced"); }
+            if (state.large) { root.classList.add("tf-a11y-large"); root.setAttribute("data-textsize", "large"); }
+            if (state.contrast) root.classList.add("tf-a11y-contrast");
+            if (state.forced) root.classList.add("tf-a11y-forced");
+            if (state.dark) root.setAttribute("data-bg", "black");
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="theme-color" content="#0e6b4f" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -14,19 +100,19 @@
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <title>TraceFirst — Predict Before You Run | C++ Prediction Tracer</title>
 <meta name="author" content="Ebuka Philip Oguchi">
-<meta name="description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 245 exercises." />
+<meta name="description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 251 exercises." />
 <link rel="canonical" href="https://tracefirstlab.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="TraceFirst" />
 <meta property="og:title" content="TraceFirst — Predict Before You Run | C++ Prediction Tracer" />
-<meta property="og:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 245 exercises." />
+<meta property="og:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 251 exercises." />
 <meta property="og:url" content="https://tracefirstlab.com/" />
 <meta property="og:image" content="https://tracefirstlab.com/icon-512.png" />
 <meta property="og:image:width" content="512" />
 <meta property="og:image:height" content="512" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="TraceFirst — Predict Before You Run | C++ Prediction Tracer" />
-<meta name="twitter:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 245 exercises." />
+<meta name="twitter:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 251 exercises." />
 <meta name="twitter:image" content="https://tracefirstlab.com/icon-512.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -4127,12 +4213,12 @@ int main() {
         <div id="instructors-body" hidden>
           <div class="lecture-inst-entry">
             <h4>Lecture mode — run a tracer exercise in front of the class</h4>
-            <p>A single projected screen: pick any of the 245 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
+            <p>A single projected screen: pick any of the 251 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
             <div class="journal-actions"><button class="btn small" type="button" id="lecture-open-btn-2">Open Lecture mode</button></div>
           </div>
                     <div class="studio" id="inst-studio">
             <h4>Instructor exercise studio</h4>
-            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 245 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
+            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 251 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
             <div class="authored-field">
               <label for="inst-title">Exercise title</label>
               <input class="authored-input" type="text" id="inst-title" maxlength="80" placeholder="e.g. The average that is not an average" autocomplete="off">
@@ -17291,7 +17377,13 @@ int main() {
       {"concept": "cmath functions", "topic": "Math library functions", "version": 1, "title": "Four ways down from -2.7", "goal": "<b>floor</b> goes to the integer below, <b>ceil</b> to the integer above, <b>trunc</b> toward zero, and <b>round</b> to the nearest. With negatives, below and toward zero part company.", "stories": {"health": "A clinic app rounds a -2.7 temperature change four ways and prints floor, ceil, trunc, round.", "psych": "A study app rounds a -2.7 score change four ways and prints floor, ceil, trunc, round.", "business": "A stock app rounds a -2.7 price change four ways and prints floor, ceil, trunc, round.", "arts": "A rehearsal app rounds a -2.7 tempo change four ways and prints floor, ceil, trunc, round."}, "code": ["#include <iostream>", "#include <cmath>", "using namespace std;", "int main() {", "    double x = -2.7;", "    cout << floor(x) << \" \" << ceil(x) << \" \"", "         << trunc(x) << \" \" << round(x) << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["-3 -2 -2 -3", "-2 -3 -2 -3", "-3 -2 -3 -3", "-3 -2 -2 -2"], "correct": 0, "diagnoses": {"1": {"step": 1, "text": "floor goes down the number line, not toward zero: the integer below -2.7 is -3, and ceil is -2. Named misconception: <b>floor truncates toward zero</b>."}, "2": {"step": 1, "text": "trunc chops the fraction toward zero, giving -2. Going to -3 is floor's job, not trunc's. Named misconception: <b>trunc is floor</b>."}, "3": {"step": 1, "text": "-2.7 is nearer to -3 than to -2, so round gives -3. Rounding follows distance, not direction toward zero. Named misconception: <b>round goes toward zero</b>."}}, "steps": [{"line": 4, "vars": {"x": ["double", "-2.7"]}, "out": "", "note": "x holds -2.7, between -3 and -2, nearer to -3."}, {"line": 5, "vars": {"x": ["double", "-2.7"]}, "out": "-3 -2 -2 -3", "note": "floor -3, ceil -2, trunc -2 (toward zero), round -3 (nearest): <b>-3 -2 -2 -3</b>."}], "hints": ["Line to watch: the four calls in the cout chain — each answers a different question about -2.7.", "Boxes that move: none. x is read four times and never written.", "The rule: floor is down, ceil is up, trunc is toward zero, round is nearest. Negatives separate down from toward zero."], "modify": {"prompt": "x changes to 2.7. What prints now?", "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\nint main() {\n<mark>    double x = 2.7;</mark>\n    cout << floor(x) << \" \" << ceil(x) << \" \"\n         << trunc(x) << \" \" << round(x) << endl;\n    return 0;\n}", "options": ["2 3 2 3", "3 2 2 3", "2 3 3 3", "2 3 2 2"], "correct": 0, "explain": "For a positive value floor and trunc agree at 2, ceil is 3, and round takes the nearer 3: <b>2 3 2 3</b>."}},
       {"concept": "cmath functions", "topic": "Math library functions", "version": 1, "title": "fabs, abs, and a root that loses its fraction", "goal": "<b>fabs</b> returns the magnitude of a double and <b>abs</b> of an int. Storing <b>sqrt(10)</b> in an <b>int</b> box converts the returned double by truncating its fraction — 3.16... becomes 3, never 4.", "stories": {"health": "A clinic app prints the magnitude of -3.5, the magnitude of -3, and the whole-number part of sqrt(10).", "psych": "A study app prints the magnitude of -3.5, the magnitude of -3, and the whole-number part of sqrt(10).", "business": "A stock app prints the magnitude of -3.5, the magnitude of -3, and the whole-number part of sqrt(10).", "arts": "A rehearsal app prints the magnitude of -3.5, the magnitude of -3, and the whole-number part of sqrt(10)."}, "code": ["#include <iostream>", "#include <cmath>", "using namespace std;", "int main() {", "    double d = fabs(-3.5);", "    int a = abs(-3);", "    int root = sqrt(10);", "    cout << d << \" \" << a << \" \" << root << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["3.5 3 3", "-3.5 3 3", "3.5 3 3.16", "3.5 3 4"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "fabs returns the magnitude: the distance from zero, with the sign removed. d holds 3.5. Named misconception: <b>fabs keeps the sign</b>."}, "2": {"step": 3, "text": "sqrt(10) returns about 3.16, but root is an int box: the assignment converts by truncating the fraction, so root holds exactly 3. Named misconception: <b>an int box holds the fraction</b>."}, "3": {"step": 3, "text": "Conversion to int truncates; it does not round. 3.16... becomes 3 even though 3 is not the nearest integer to every such value. Named misconception: <b>conversion to int rounds</b>."}}, "steps": [{"line": 4, "vars": {"d": ["double", "3.5"]}, "out": "", "note": "fabs(-3.5) returns 3.5."}, {"line": 5, "vars": {"d": ["double", "3.5"], "a": ["int", "3"]}, "out": "", "note": "abs(-3) returns the int 3."}, {"line": 6, "vars": {"d": ["double", "3.5"], "a": ["int", "3"], "root": ["int", "3"]}, "out": "", "note": "sqrt(10) returns about 3.16; storing it in an int truncates the fraction. root holds 3."}, {"line": 7, "vars": {"d": ["double", "3.5"], "a": ["int", "3"], "root": ["int", "3"]}, "out": "3.5 3 3", "note": "It prints <b>3.5 3 3</b>."}], "hints": ["Line to watch: int root = sqrt(10); — the box type decides what survives the assignment.", "Boxes that move: d, a, then root — root receives a truncated copy of the returned double.", "The rule: the function returns a double; the receiving box's type governs the conversion."], "modify": {"prompt": "The three calls change: fabs(-2.25), abs(-7), sqrt(15) into the int. What prints now?", "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\nint main() {\n<mark>    double d = fabs(-2.25);</mark>\n<mark>    int a = abs(-7);</mark>\n<mark>    int root = sqrt(15);</mark>\n    cout << d << \" \" << a << \" \" << root << endl;\n    return 0;\n}", "options": ["2.25 7 3", "-2.25 7 3", "2.25 7 3.87", "2.25 7 4"], "correct": 0, "explain": "Magnitudes 2.25 and 7; sqrt(15) is about 3.87, truncated to 3 in the int box: <b>2.25 7 3</b>."}},
       {"concept": "cmath functions", "topic": "Math library functions", "version": 1, "title": "hypot finishes the triangle; fmod keeps the sign", "goal": "<b>hypot(3, 4)</b> returns the hypotenuse, 5 — the square root is part of the function. <b>fmod</b> is the floating remainder, and its sign follows the <b>dividend</b>: fmod(-17, 5) is -2.", "stories": {"health": "A clinic app prints a 3-4 ramp's length, then the remainders of 17.5 by 5 and -17 by 5.", "psych": "A study app prints a 3-4 diagram's hypotenuse, then the remainders of 17.5 by 5 and -17 by 5.", "business": "A stock app prints a 3-4 bay diagonal, then the remainders of 17.5 by 5 and -17 by 5.", "arts": "A rehearsal app prints a 3-4 stage diagonal, then the remainders of 17.5 by 5 and -17 by 5."}, "code": ["#include <iostream>", "#include <cmath>", "using namespace std;", "int main() {", "    double h = hypot(3, 4);", "    double r = fmod(17.5, 5);", "    double s = fmod(-17, 5);", "    cout << h << \" \" << r << \" \" << s << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["5 2.5 -2", "25 2.5 -2", "5 2 -2", "5 2.5 2"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "25 is 3 squared plus 4 squared. hypot takes the square root as well, returning 5. Named misconception: <b>hypot stops at the squares</b>."}, "2": {"step": 3, "text": "fmod works on doubles: 17.5 is three 5s plus 2.5, so the remainder is 2.5, fraction included. Named misconception: <b>fmod is integer remainder</b>."}, "3": {"step": 3, "text": "The sign of fmod follows the dividend, like % in C++: -17 leaves -2, not 2. Named misconception: <b>the remainder is always positive</b>."}}, "steps": [{"line": 4, "vars": {"h": ["double", "5"]}, "out": "", "note": "hypot(3, 4) returns sqrt(9 + 16) = 5."}, {"line": 5, "vars": {"h": ["double", "5"], "r": ["double", "2.5"]}, "out": "", "note": "17.5 = 3 x 5 + 2.5, so fmod returns 2.5."}, {"line": 6, "vars": {"h": ["double", "5"], "r": ["double", "2.5"], "s": ["double", "-2"]}, "out": "", "note": "-17 = -3 x 5 + (-2): the remainder carries the dividend's sign."}, {"line": 7, "vars": {"h": ["double", "5"], "r": ["double", "2.5"], "s": ["double", "-2"]}, "out": "5 2.5 -2", "note": "It prints <b>5 2.5 -2</b>."}], "hints": ["Line to watch: double s = fmod(-17, 5); — whose sign does the remainder carry?", "Boxes that move: h, r, s each take one returned value.", "The rule: fmod's sign follows the first argument, exactly as % does for ints."], "modify": {"prompt": "The calls change: hypot(6, 8), fmod(20.5, 6), fmod(-20, 6). What prints now?", "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\nint main() {\n<mark>    double h = hypot(6, 8);</mark>\n<mark>    double r = fmod(20.5, 6);</mark>\n<mark>    double s = fmod(-20, 6);</mark>\n    cout << h << \" \" << r << \" \" << s << endl;\n    return 0;\n}", "options": ["10 2.5 -2", "100 2.5 -2", "10 2 -2", "10 2.5 2"], "correct": 0, "explain": "hypot(6, 8) is 10; 20.5 leaves 2.5 after three 6s; -20 leaves -2: <b>10 2.5 -2</b>."}},
-      {"concept": "cmath functions", "topic": "Math library functions", "version": 1, "title": "sin speaks radians, not degrees", "goal": "<b>sin</b> and <b>cos</b> take angles in <b>radians</b>. sin(90) is the sine of 90 radians — about 0.89 — not the sine of a right angle. The right angle in radians is pi/2, about 1.57.", "stories": {"health": "A clinic app prints sin(0), cos(0), and sin(90) rounded to two decimals.", "psych": "A study app prints sin(0), cos(0), and sin(90) rounded to two decimals.", "business": "A stock app prints sin(0), cos(0), and sin(90) rounded to two decimals.", "arts": "A rehearsal app prints sin(0), cos(0), and sin(90) rounded to two decimals."}, "code": ["#include <iostream>", "#include <cmath>", "using namespace std;", "int main() {", "    double a = sin(0);", "    double b = cos(0);", "    double c = round(sin(90) * 100) / 100;", "    cout << a << \" \" << b << \" \" << c << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["0 1 0.89", "0 1 1", "1 0 0.89", "0 1 90"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "90 here is radians, not degrees: 90 radians wraps the circle many times and lands where the sine is about 0.89. The right angle is pi/2 radians. Named misconception: <b>sin takes degrees</b>."}, "2": {"step": 3, "text": "sin(0) is 0 and cos(0) is 1: at angle zero the point sits at (1, 0), so the cosine — the x-coordinate — is the 1. Named misconception: <b>sin and cos are swapped at zero</b>."}, "3": {"step": 3, "text": "sin returns a value between -1 and 1, never its argument. sin(90 radians) is about 0.894, rounded here to 0.89. Named misconception: <b>sin returns its argument</b>."}}, "steps": [{"line": 4, "vars": {"a": ["double", "0"]}, "out": "", "note": "sin(0) is 0."}, {"line": 5, "vars": {"a": ["double", "0"], "b": ["double", "1"]}, "out": "", "note": "cos(0) is 1."}, {"line": 6, "vars": {"a": ["double", "0"], "b": ["double", "1"], "c": ["double", "0.89"]}, "out": "", "note": "sin(90 radians) is about 0.894; times 100, rounded, divided by 100 gives 0.89."}, {"line": 7, "vars": {"a": ["double", "0"], "b": ["double", "1"], "c": ["double", "0.89"]}, "out": "0 1 0.89", "note": "It prints <b>0 1 0.89</b>."}], "hints": ["Line to watch: round(sin(90) * 100) / 100 — 90 what?", "Boxes that move: a, b, c. c is built from sin's return, scaled and rounded.", "The rule: <cmath> trigonometry speaks radians. Convert degrees with pi/180 first."], "modify": {"prompt": "The third call changes to cos(90), rounded the same way. What prints now?", "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\nint main() {\n    double a = sin(0);\n    double b = cos(0);\n<mark>    double c = round(cos(90) * 100) / 100;</mark>\n    cout << a << \" \" << b << \" \" << c << endl;\n    return 0;\n}", "options": ["0 1 -0.45", "0 1 0", "0 1 0.45", "0 1 90"], "correct": 0, "explain": "cos(90 radians) is about -0.448, rounded to -0.45. In degrees cos(90) would be 0; in radians it is not: <b>0 1 -0.45</b>."}}
+      {"concept": "cmath functions", "topic": "Math library functions", "version": 1, "title": "sin speaks radians, not degrees", "goal": "<b>sin</b> and <b>cos</b> take angles in <b>radians</b>. sin(90) is the sine of 90 radians — about 0.89 — not the sine of a right angle. The right angle in radians is pi/2, about 1.57.", "stories": {"health": "A clinic app prints sin(0), cos(0), and sin(90) rounded to two decimals.", "psych": "A study app prints sin(0), cos(0), and sin(90) rounded to two decimals.", "business": "A stock app prints sin(0), cos(0), and sin(90) rounded to two decimals.", "arts": "A rehearsal app prints sin(0), cos(0), and sin(90) rounded to two decimals."}, "code": ["#include <iostream>", "#include <cmath>", "using namespace std;", "int main() {", "    double a = sin(0);", "    double b = cos(0);", "    double c = round(sin(90) * 100) / 100;", "    cout << a << \" \" << b << \" \" << c << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["0 1 0.89", "0 1 1", "1 0 0.89", "0 1 90"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "90 here is radians, not degrees: 90 radians wraps the circle many times and lands where the sine is about 0.89. The right angle is pi/2 radians. Named misconception: <b>sin takes degrees</b>."}, "2": {"step": 3, "text": "sin(0) is 0 and cos(0) is 1: at angle zero the point sits at (1, 0), so the cosine — the x-coordinate — is the 1. Named misconception: <b>sin and cos are swapped at zero</b>."}, "3": {"step": 3, "text": "sin returns a value between -1 and 1, never its argument. sin(90 radians) is about 0.894, rounded here to 0.89. Named misconception: <b>sin returns its argument</b>."}}, "steps": [{"line": 4, "vars": {"a": ["double", "0"]}, "out": "", "note": "sin(0) is 0."}, {"line": 5, "vars": {"a": ["double", "0"], "b": ["double", "1"]}, "out": "", "note": "cos(0) is 1."}, {"line": 6, "vars": {"a": ["double", "0"], "b": ["double", "1"], "c": ["double", "0.89"]}, "out": "", "note": "sin(90 radians) is about 0.894; times 100, rounded, divided by 100 gives 0.89."}, {"line": 7, "vars": {"a": ["double", "0"], "b": ["double", "1"], "c": ["double", "0.89"]}, "out": "0 1 0.89", "note": "It prints <b>0 1 0.89</b>."}], "hints": ["Line to watch: round(sin(90) * 100) / 100 — 90 what?", "Boxes that move: a, b, c. c is built from sin's return, scaled and rounded.", "The rule: <cmath> trigonometry speaks radians. Convert degrees with pi/180 first."], "modify": {"prompt": "The third call changes to cos(90), rounded the same way. What prints now?", "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\nint main() {\n    double a = sin(0);\n    double b = cos(0);\n<mark>    double c = round(cos(90) * 100) / 100;</mark>\n    cout << a << \" \" << b << \" \" << c << endl;\n    return 0;\n}", "options": ["0 1 -0.45", "0 1 0", "0 1 0.45", "0 1 90"], "correct": 0, "explain": "cos(90 radians) is about -0.448, rounded to -0.45. In degrees cos(90) would be 0; in radians it is not: <b>0 1 -0.45</b>."}},
+      {"concept": "Memoization", "topic": "Recursion", "version": 1, "title": "A cache hit skips the recompute", "goal": "Memoization stores a finished answer so a repeat call can <b>return it at once</b>. The <b>calls</b> counter only moves on a miss, so it counts real computations, not requests.", "stories": {"health": "A clinic app squares a dose factor of 4 twice and 5 once, printing each result and how many times it truly computed.", "psych": "A study app squares a scale factor of 4 twice and 5 once, printing each result and how many times it truly computed.", "business": "A pricing app squares a tier factor of 4 twice and 5 once, printing each result and how many times it truly computed.", "arts": "A stage app squares a lighting factor of 4 twice and 5 once, printing each result and how many times it truly computed."}, "code": ["#include <iostream>", "using namespace std;", "int calls = 0;", "int cache[10];", "bool done[10] = {};", "int square(int n) {", "    if (done[n]) return cache[n];", "    calls++;", "    cache[n] = n * n;", "    done[n] = true;", "    return cache[n];", "}", "", "int main() {", "    cout << square(4) << \" \" << square(4) << \" \" << square(5) << \" \" << calls << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["16 16 25 2", "16 16 25 3", "16 16 25 0", "16 0 25 2"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "Three requests arrive, but the second square(4) finds done[4] true and returns cache[4] before calls++ can run. Only two computations happen. Named misconception: <b>every call recomputes</b>."}, "2": {"step": 2, "text": "calls starts at 0, but each miss runs calls++: square(4) and square(5) are misses, so calls reaches 2. Named misconception: <b>the counter counts hits only</b>."}, "3": {"step": 3, "text": "A hit returns the stored 16, not a blank. done[4] being true means cache[4] holds the finished answer. Named misconception: <b>a cache hit returns nothing useful</b>."}}, "steps": [{"line": 13, "vars": {"calls": ["int", "0"], "done[4]": ["bool", "false"]}, "out": "", "note": "main asks for square(4) first. Nothing is cached yet: every done box is false.", "frames": [{"name": "main", "vars": {}}]}, {"line": 8, "vars": {"n": ["int", "4"], "calls": ["int", "1"], "cache[4]": ["int", "16"], "done[4]": ["bool", "true"]}, "out": "", "note": "First call is a <b>miss</b>: calls moves to 1, cache[4] stores 16, and done[4] flips to true.", "frames": [{"name": "main", "vars": {}}, {"name": "square", "vars": {"n": ["int", "4"]}}]}, {"line": 6, "vars": {"n": ["int", "4"], "calls": ["int", "1"], "cache[4]": ["int", "16"], "done[4]": ["bool", "true"]}, "out": "16 ", "note": "<b>The parting step.</b> The second square(4) is a <b>hit</b>: done[4] is true, so it returns 16 immediately. calls stays 1 — no recompute.", "frames": [{"name": "main", "vars": {}}, {"name": "square", "vars": {"n": ["int", "4"]}}]}, {"line": 8, "vars": {"n": ["int", "5"], "calls": ["int", "2"], "cache[5]": ["int", "25"], "done[5]": ["bool", "true"]}, "out": "16 16 ", "note": "square(5) is a new input, so it misses: calls moves to 2 and cache[5] stores 25.", "frames": [{"name": "main", "vars": {}}, {"name": "square", "vars": {"n": ["int", "5"]}}]}, {"line": 14, "vars": {"calls": ["int", "2"], "cache[4]": ["int", "16"], "cache[5]": ["int", "25"]}, "out": "16 16 25 2", "note": "Three answers print, but only two computations ran: <b>16 16 25 2</b>."}], "hints": ["Line to watch: if (done[n]) return cache[n]; — it sits before calls++, so a hit never reaches the counter.", "Boxes that move: calls moves on square(4) and square(5), but not on the repeated square(4).", "The rule: a hit returns the stored answer and skips the work; only a miss computes, stores, and counts."], "modify": {"prompt": "The print line changes to ask for square(3) three times. What prints now?", "code": "#include <iostream>\nusing namespace std;\nint calls = 0;\nint cache[10];\nbool done[10] = {};\nint square(int n) {\n    if (done[n]) return cache[n];\n    calls++;\n    cache[n] = n * n;\n    done[n] = true;\n    return cache[n];\n}\n\nint main() {\n<mark>    cout << square(3) << \" \" << square(3) << \" \" << square(3) << \" \" << calls << endl;</mark>\n    return 0;\n}", "options": ["9 9 9 1", "9 9 9 3", "9 9 9 0", "9 0 0 1"], "correct": 0, "explain": "The first square(3) computes and stores 9; the next two are hits, so calls stays 1: <b>9 9 9 1</b>."}},
+      {"concept": "Memoization", "topic": "Recursion", "version": 1, "title": "The sentinel is -1, so a stored 0 still counts", "goal": "A cache needs a way to say <b>empty</b> that cannot be confused with a real answer. Here <b>-1</b> means empty, so a stored <b>0</b> is a genuine hit, not a blank.", "stories": {"health": "A clinic app counts down to a zero baseline, caches each step, then asks for the baseline again and prints the compute count.", "psych": "A study app counts down to a zero baseline, caches each step, then asks for the baseline again and prints the compute count.", "business": "A stock app counts down to a zero balance, caches each step, then asks for zero again and prints the compute count.", "arts": "A rehearsal app counts down to a zero cue, caches each step, then asks for the cue again and prints the compute count."}, "code": ["#include <iostream>", "using namespace std;", "int calls = 0;", "int cache[5] = {-1, -1, -1, -1, -1};", "int down(int n) {", "    if (cache[n] != -1) return cache[n];", "    calls++;", "    if (n == 0) cache[n] = 0;", "    else cache[n] = down(n - 1);", "    return cache[n];", "}", "", "int main() {", "    cout << down(2) << \" \" << down(0) << \" \" << calls << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["0 0 3", "0 0 4", "0 0 2", "-1 -1 3"], "correct": 0, "diagnoses": {"1": {"step": 4, "text": "down(0) the second time finds cache[0] holding 0. The test is cache[n] != -1, and 0 is not -1, so it is a hit and calls stays 3. Named misconception: <b>zero means empty</b>."}, "2": {"step": 2, "text": "Three misses run: down(2), down(1) and down(0) each pass the sentinel test and run calls++. Named misconception: <b>only the outermost call counts</b>."}, "3": {"step": 3, "text": "-1 is only the empty marker. down(0) overwrites cache[0] with the real answer 0, and that 0 unwinds into cache[1] and cache[2]. Named misconception: <b>the sentinel is the answer</b>."}}, "steps": [{"line": 12, "vars": {"calls": ["int", "0"], "cache[0]": ["int", "-1"], "cache[2]": ["int", "-1"]}, "out": "", "note": "Every cache box starts at -1: the sentinel for <b>empty</b>. main asks for down(2).", "frames": [{"name": "main", "vars": {}}]}, {"line": 8, "vars": {"n": ["int", "2"], "calls": ["int", "1"], "cache[2]": ["int", "-1"]}, "out": "", "note": "down(2) misses (cache[2] is -1), calls moves to 1, and it waits on down(1).", "frames": [{"name": "main", "vars": {}}, {"name": "down", "vars": {"n": ["int", "2"]}}]}, {"line": 7, "vars": {"n": ["int", "0"], "calls": ["int", "3"], "cache[0]": ["int", "0"]}, "out": "", "note": "down(1) also missed, then down(0) missed and stored the real answer: cache[0] becomes <b>0</b>. calls is now 3.", "frames": [{"name": "main", "vars": {}}, {"name": "down", "vars": {"n": ["int", "2"]}}, {"name": "down", "vars": {"n": ["int", "1"]}}, {"name": "down", "vars": {"n": ["int", "0"]}}]}, {"line": 9, "vars": {"calls": ["int", "3"], "cache[0]": ["int", "0"], "cache[1]": ["int", "0"], "cache[2]": ["int", "0"]}, "out": "0 ", "note": "The 0 unwinds: cache[1] and cache[2] each store 0. down(2) prints 0."}, {"line": 5, "vars": {"n": ["int", "0"], "calls": ["int", "3"], "cache[0]": ["int", "0"]}, "out": "0 ", "note": "<b>The parting step.</b> down(0) again: cache[0] is 0, and 0 != -1, so this is a hit. A stored zero is an answer, not an empty box.", "frames": [{"name": "main", "vars": {}}, {"name": "down", "vars": {"n": ["int", "0"]}}]}, {"line": 13, "vars": {"calls": ["int", "3"]}, "out": "0 0 3", "note": "Both answers are 0 and only three computations ran: <b>0 0 3</b>."}], "hints": ["Line to watch: if (cache[n] != -1) — ask what value means empty, and whether 0 could be a real answer.", "Boxes that move: cache[0] moves from -1 to 0; after that, calls never moves again.", "The rule: pick a sentinel outside the range of real answers, or a stored answer will look empty."], "modify": {"prompt": "The print line changes to down(3) then down(0). What prints now?", "code": "#include <iostream>\nusing namespace std;\nint calls = 0;\nint cache[5] = {-1, -1, -1, -1, -1};\nint down(int n) {\n    if (cache[n] != -1) return cache[n];\n    calls++;\n    if (n == 0) cache[n] = 0;\n    else cache[n] = down(n - 1);\n    return cache[n];\n}\n\nint main() {\n<mark>    cout << down(3) << \" \" << down(0) << \" \" << calls << endl;</mark>\n    return 0;\n}", "options": ["0 0 4", "0 0 5", "0 0 3", "-1 -1 4"], "correct": 0, "explain": "down(3) misses through 3, 2, 1 and 0: four computations, all storing 0. down(0) then hits the stored 0: <b>0 0 4</b>."}},
+      {"concept": "Memoization", "topic": "Recursion", "version": 1, "title": "Memoized fib: each n is computed once", "goal": "Plain recursive fib recomputes the same smaller values again and again. With a cache, each <b>n</b> is computed <b>once</b> and every repeat is a hit, so the call count collapses.", "stories": {"health": "A clinic app computes the sixth term of a growth sequence with a cached fib and prints it with the compute count.", "psych": "A study app computes the sixth term of a growth sequence with a cached fib and prints it with the compute count.", "business": "A forecast app computes the sixth term of a growth sequence with a cached fib and prints it with the compute count.", "arts": "A choreography app computes the sixth term of a growth sequence with a cached fib and prints it with the compute count."}, "code": ["#include <iostream>", "using namespace std;", "int calls = 0;", "int cache[11] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};", "int fib(int n) {", "    if (cache[n] != -1) return cache[n];", "    calls++;", "    if (n < 2) cache[n] = n;", "    else cache[n] = fib(n - 1) + fib(n - 2);", "    return cache[n];", "}", "", "int main() {", "    cout << fib(6) << \" \" << calls << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["8 7", "8 25", "8 6", "13 7"], "correct": 0, "diagnoses": {"1": {"step": 4, "text": "25 is the naive fib(6) call count with no cache. Here cache hits return before calls++, so only the seven distinct values 0 to 6 are computed. Named misconception: <b>the cache changes nothing</b>."}, "2": {"step": 3, "text": "Count the distinct inputs that miss: 6, 5, 4, 3, 2, 1 and 0 — seven, including both base cases. Named misconception: <b>base cases are free</b>."}, "3": {"step": 5, "text": "fib(6) is 8: the sequence runs 0, 1, 1, 2, 3, 5, 8. 13 is fib(7), one step too far. Named misconception: <b>fib starts at 1, 1 for n = 0</b>."}}, "steps": [{"line": 12, "vars": {"calls": ["int", "0"], "cache[6]": ["int", "-1"]}, "out": "", "note": "main asks for fib(6). The cache is all sentinel -1: nothing computed yet.", "frames": [{"name": "main", "vars": {}}]}, {"line": 8, "vars": {"n": ["int", "6"], "calls": ["int", "1"], "cache[6]": ["int", "-1"]}, "out": "", "note": "fib(6) misses and waits on fib(5) + fib(4). Each smaller call will miss once, down to the base cases.", "frames": [{"name": "main", "vars": {}}, {"name": "fib", "vars": {"n": ["int", "6"]}}]}, {"line": 7, "vars": {"n": ["int", "0"], "calls": ["int", "7"], "cache[0]": ["int", "0"], "cache[1]": ["int", "1"]}, "out": "", "note": "The descent computes fib(1) = 1 and fib(0) = 0. By now every n from 0 to 6 has missed exactly once: calls is 7.", "frames": [{"name": "main", "vars": {}}, {"name": "fib", "vars": {"n": ["int", "6"]}}, {"name": "fib", "vars": {"n": ["int", "5"]}}, {"name": "fib", "vars": {"n": ["int", "4"]}}, {"name": "fib", "vars": {"n": ["int", "3"]}}, {"name": "fib", "vars": {"n": ["int", "2"]}}, {"name": "fib", "vars": {"n": ["int", "1"]}}]}, {"line": 5, "vars": {"n": ["int", "4"], "calls": ["int", "7"], "cache[4]": ["int", "3"]}, "out": "", "note": "<b>The parting step.</b> When fib(6) later needs fib(4) again, cache[4] already holds 3: a hit, returned at once. No subtree is recomputed.", "frames": [{"name": "main", "vars": {}}, {"name": "fib", "vars": {"n": ["int", "6"]}}, {"name": "fib", "vars": {"n": ["int", "4"]}}]}, {"line": 9, "vars": {"calls": ["int", "7"], "cache[5]": ["int", "5"], "cache[6]": ["int", "8"]}, "out": "8 ", "note": "The values unwind into the cache: fib(5) = 5, then fib(6) = 5 + 3 = 8."}, {"line": 13, "vars": {"calls": ["int", "7"], "cache[6]": ["int", "8"]}, "out": "8 7", "note": "It prints fib(6) and the seven real computations: <b>8 7</b>."}], "hints": ["Line to watch: calls++ sits after the cache test, so only misses are counted. How many distinct n values are there?", "Boxes that move: each cache box moves once, from -1 to its fib value. Repeat requests move nothing.", "The rule: top-down memoization turns repeated subproblems into hits; work grows with distinct inputs, not with the call tree."], "modify": {"prompt": "The print line changes to fib(7). What prints now?", "code": "#include <iostream>\nusing namespace std;\nint calls = 0;\nint cache[11] = {-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1};\nint fib(int n) {\n    if (cache[n] != -1) return cache[n];\n    calls++;\n    if (n < 2) cache[n] = n;\n    else cache[n] = fib(n - 1) + fib(n - 2);\n    return cache[n];\n}\n\nint main() {\n<mark>    cout << fib(7) << \" \" << calls << endl;</mark>\n    return 0;\n}", "options": ["13 8", "13 41", "8 8", "13 7"], "correct": 0, "explain": "fib(7) is 13, and the distinct inputs 0 to 7 each compute once: <b>13 8</b>."}},
+      {"concept": "Memoization", "topic": "Recursion", "version": 1, "title": "A cache key that forgets an input returns the wrong answer", "goal": "This cache is keyed by <b>a only</b>, but the answer depends on <b>a and b</b>. A key must include <b>every input the result depends on</b>, or a hit can hand back another question's answer.", "stories": {"health": "A clinic app adds a base dose and a supplement, caching by the base alone, then prints three totals.", "psych": "A study app adds a base score and a bonus, caching by the base alone, then prints three totals.", "business": "A pricing app adds a base price and a fee, caching by the base alone, then prints three totals.", "arts": "A stage app adds a base count and an extra, caching by the base alone, then prints three totals."}, "code": ["#include <iostream>", "using namespace std;", "int cache[10];", "bool done[10] = {};", "int add(int a, int b) {", "    if (done[a]) return cache[a];", "    cache[a] = a + b;", "    done[a] = true;", "    return cache[a];", "}", "", "int main() {", "    cout << add(2, 3) << \" \" << add(2, 10) << \" \" << add(3, 10) << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["5 5 13", "5 12 13", "5 12 5", "5 5 5"], "correct": 0, "diagnoses": {"1": {"step": 2, "text": "12 would need the cache to notice b changed from 3 to 10. It cannot: the key is a alone, done[2] is already true, and cache[2] still holds 5. Named misconception: <b>the cache key includes every input</b>."}, "2": {"step": 3, "text": "add(3, 10) has a new key, a = 3, so it misses and truly computes 3 + 10 = 13. Named misconception: <b>one hit poisons every later call</b>."}, "3": {"step": 3, "text": "Only calls sharing the same a collide. a = 3 is a different key from a = 2, so add(3, 10) computes 13. Named misconception: <b>the cache holds one answer for everything</b>."}}, "steps": [{"line": 11, "vars": {"done[2]": ["bool", "false"], "done[3]": ["bool", "false"]}, "out": "", "note": "main asks for add(2, 3) first. No key is filled yet.", "frames": [{"name": "main", "vars": {}}]}, {"line": 6, "vars": {"a": ["int", "2"], "b": ["int", "3"], "cache[2]": ["int", "5"], "done[2]": ["bool", "true"]}, "out": "5 ", "note": "add(2, 3) misses, stores 5 under key <b>a = 2</b>, and marks done[2]. Note what the key leaves out: b.", "frames": [{"name": "main", "vars": {}}, {"name": "add", "vars": {"a": ["int", "2"], "b": ["int", "3"]}}]}, {"line": 5, "vars": {"a": ["int", "2"], "b": ["int", "10"], "cache[2]": ["int", "5"], "done[2]": ["bool", "true"]}, "out": "5 ", "note": "<b>The parting step.</b> add(2, 10) should be 12, but done[2] is true, so it returns cache[2] = 5. The changed b is never looked at.", "frames": [{"name": "main", "vars": {}}, {"name": "add", "vars": {"a": ["int", "2"], "b": ["int", "10"]}}]}, {"line": 6, "vars": {"a": ["int", "3"], "b": ["int", "10"], "cache[3]": ["int", "13"], "done[3]": ["bool", "true"]}, "out": "5 5 ", "note": "add(3, 10) has a fresh key, a = 3, so it misses and computes 13 honestly.", "frames": [{"name": "main", "vars": {}}, {"name": "add", "vars": {"a": ["int", "3"], "b": ["int", "10"]}}]}, {"line": 12, "vars": {"cache[2]": ["int", "5"], "cache[3]": ["int", "13"]}, "out": "5 5 13", "note": "It prints the stored 5 twice, then 13: <b>5 5 13</b>. The middle answer is wrong, and the key is why."}], "hints": ["Line to watch: if (done[a]) — which parameters appear in the key, and which one is missing?", "Boxes that move: cache[2] is written once and then only read, even though b changed.", "The rule: the cache key must capture everything the answer depends on; a partial key makes wrong hits."], "modify": {"prompt": "The print line changes to add(4, 1) then add(4, 100). What prints now?", "code": "#include <iostream>\nusing namespace std;\nint cache[10];\nbool done[10] = {};\nint add(int a, int b) {\n    if (done[a]) return cache[a];\n    cache[a] = a + b;\n    done[a] = true;\n    return cache[a];\n}\n\nint main() {\n<mark>    cout << add(4, 1) << \" \" << add(4, 100) << endl;</mark>\n    return 0;\n}", "options": ["5 5", "5 104", "104 104", "5 100"], "correct": 0, "explain": "add(4, 1) stores 5 under key a = 4; add(4, 100) hits that key and returns 5 without seeing the new b: <b>5 5</b>."}},
+      {"concept": "Memoization", "topic": "Recursion", "version": 1, "title": "A stale cache survives until you invalidate it", "goal": "A cached answer is a snapshot of the inputs <b>at compute time</b>. When <b>rate</b> changes, the cache does not know: it keeps serving the old answer until someone <b>invalidates</b> it by resetting the sentinel.", "stories": {"health": "A clinic app prices 10 sessions at a rate, the rate rises, and it prints the price before and after clearing its cache.", "psych": "A study app prices 10 sessions at a rate, the rate rises, and it prints the price before and after clearing its cache.", "business": "A pricing app totals 10 units at a rate, the rate rises, and it prints the total before and after clearing its cache.", "arts": "A theatre app totals 10 seats at a rate, the rate rises, and it prints the total before and after clearing its cache."}, "code": ["#include <iostream>", "using namespace std;", "int rate = 2;", "int cache = -1;", "int price(int n) {", "    if (cache != -1) return cache;", "    cache = n * rate;", "    return cache;", "}", "", "int main() {", "    cout << price(10) << \" \";", "    rate = 3;", "    cout << price(10) << \" \";", "    cache = -1;", "    cout << price(10) << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["20 20 30", "20 30 30", "20 20 20", "20 30 20"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "rate is now 3, but price(10) finds cache holding 20 and returns it before the multiplication can run. Nothing told the cache that rate changed. Named misconception: <b>the cache tracks its inputs</b>."}, "2": {"step": 4, "text": "cache = -1 is the invalidation: the next price(10) misses, recomputes 10 * 3, and stores 30. Named misconception: <b>clearing the cache changes nothing</b>."}, "3": {"step": 4, "text": "The order is stale first, fresh after clearing: 20, then the stale 20, then 30. Named misconception: <b>the fresh answer comes before the stale one</b>."}}, "steps": [{"line": 11, "vars": {"rate": ["int", "2"], "cache": ["int", "-1"]}, "out": "", "note": "main asks for price(10) with rate 2 and an empty cache (sentinel -1).", "frames": [{"name": "main", "vars": {}}]}, {"line": 6, "vars": {"n": ["int", "10"], "rate": ["int", "2"], "cache": ["int", "20"]}, "out": "20 ", "note": "A miss: cache stores 10 * 2 = 20, and 20 prints.", "frames": [{"name": "main", "vars": {}}, {"name": "price", "vars": {"n": ["int", "10"]}}]}, {"line": 12, "vars": {"rate": ["int", "3"], "cache": ["int", "20"]}, "out": "20 ", "note": "rate changes to 3. The cache box still holds 20: changing an input does not touch the stored answer."}, {"line": 5, "vars": {"n": ["int", "10"], "rate": ["int", "3"], "cache": ["int", "20"]}, "out": "20 20 ", "note": "<b>The parting step.</b> price(10) again: cache is not -1, so it returns the stale 20. The new rate is never read.", "frames": [{"name": "main", "vars": {}}, {"name": "price", "vars": {"n": ["int", "10"]}}]}, {"line": 14, "vars": {"rate": ["int", "3"], "cache": ["int", "-1"]}, "out": "20 20 ", "note": "cache = -1 <b>invalidates</b> the stored answer: the box is empty again."}, {"line": 6, "vars": {"n": ["int", "10"], "rate": ["int", "3"], "cache": ["int", "30"]}, "out": "20 20 30", "note": "Now price(10) misses and recomputes with the current rate: 10 * 3 = 30. It prints <b>20 20 30</b>.", "frames": [{"name": "main", "vars": {}}, {"name": "price", "vars": {"n": ["int", "10"]}}]}], "hints": ["Line to watch: rate = 3; — does any line also touch cache? What would have to happen for the new rate to matter?", "Boxes that move: rate moves alone; cache only moves when it is computed or reset to -1.", "The rule: when an input a cached answer depends on changes, invalidate the cache or the old answer keeps being served."], "modify": {"prompt": "The rate change becomes rate = 5 instead of 3. What prints now?", "code": "#include <iostream>\nusing namespace std;\nint rate = 2;\nint cache = -1;\nint price(int n) {\n    if (cache != -1) return cache;\n    cache = n * rate;\n    return cache;\n}\n\nint main() {\n    cout << price(10) << \" \";\n<mark>    rate = 5;</mark>\n    cout << price(10) << \" \";\n    cache = -1;\n    cout << price(10) << endl;\n    return 0;\n}", "options": ["20 20 50", "20 50 50", "20 20 20", "50 50 50"], "correct": 0, "explain": "The first price is 20, the second is the stale 20, and after invalidation the recompute uses rate 5: 10 * 5 = 50. <b>20 20 50</b>."}},
+      {"concept": "Memoization", "topic": "Recursion", "version": 1, "title": "Bottom-up: fill small answers before the ones that need them", "goal": "Bottom-up dynamic programming fills a table in <b>dependency order</b>: the loop climbs from small i to large, so when dp[i] is computed, <b>dp[i - 1]</b> and <b>dp[i - 2]</b> are already filled. No recursion, no repeated work.", "stories": {"health": "A clinic app builds a recovery table from two seed values, each entry the sum of the previous two, and prints the last four.", "psych": "A study app builds a progress table from two seed values, each entry the sum of the previous two, and prints the last four.", "business": "A forecast app builds a growth table from two seed values, each entry the sum of the previous two, and prints the last four.", "arts": "A choreography app builds a count table from two seed values, each entry the sum of the previous two, and prints the last four."}, "code": ["#include <iostream>", "using namespace std;", "", "int main() {", "    int dp[6];", "    dp[0] = 0;", "    dp[1] = 1;", "    for (int i = 2; i < 6; i++) {", "        dp[i] = dp[i - 1] + dp[i - 2];", "    }", "    cout << dp[2] << \" \" << dp[3] << \" \" << dp[4] << \" \" << dp[5] << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["1 2 3 5", "1 2 4 7", "0 1 1 2", "2 3 5 8"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "dp[4] is dp[3] + dp[2] = 2 + 1 = 3, not 4. Each entry adds the two boxes directly before it, both already filled. Named misconception: <b>each entry doubles the last</b>."}, "2": {"step": 4, "text": "The print starts at dp[2], not dp[0]. The seeds 0 and 1 are inputs to the table, not part of the output. Named misconception: <b>the seeds print too</b>."}, "3": {"step": 4, "text": "2 3 5 8 is the table shifted one place: dp[3] to dp[6]. The loop stops at i < 6, so dp[5] = 5 is the last box filled and printed. Named misconception: <b>the loop fills one box past the end</b>."}}, "steps": [{"line": 5, "vars": {"dp[0]": ["int", "0"], "dp[1]": ["int", "1"]}, "out": "", "note": "The seeds are planted first: dp[0] = 0 and dp[1] = 1. Every later box depends on smaller boxes."}, {"line": 8, "vars": {"i": ["int", "2"], "dp[0]": ["int", "0"], "dp[1]": ["int", "1"], "dp[2]": ["int", "1"]}, "out": "", "note": "i = 2: dp[2] = dp[1] + dp[0] = 1 + 0 = 1. Both inputs were already filled."}, {"line": 8, "vars": {"i": ["int", "3"], "dp[2]": ["int", "1"], "dp[3]": ["int", "2"]}, "out": "", "note": "i = 3: dp[3] = dp[2] + dp[1] = 1 + 1 = 2. The table fills left to right, smallest first."}, {"line": 8, "vars": {"i": ["int", "4"], "dp[3]": ["int", "2"], "dp[4]": ["int", "3"]}, "out": "", "note": "<b>The parting step.</b> i = 4 reads dp[3] and dp[2] — boxes filled in earlier passes. Run the loop backwards and these would still be unfilled garbage."}, {"line": 8, "vars": {"i": ["int", "5"], "dp[4]": ["int", "3"], "dp[5]": ["int", "5"]}, "out": "", "note": "i = 5: dp[5] = dp[4] + dp[3] = 3 + 2 = 5. Then i becomes 6 and the loop ends."}, {"line": 10, "vars": {"dp[2]": ["int", "1"], "dp[3]": ["int", "2"], "dp[4]": ["int", "3"], "dp[5]": ["int", "5"]}, "out": "1 2 3 5", "note": "It prints dp[2] through dp[5]: <b>1 2 3 5</b>."}], "hints": ["Line to watch: for (int i = 2; i < 6; i++) — the direction of the loop is the whole design. Why start at 2 and climb?", "Boxes that move: one new dp box per pass, always reading the two boxes just before it.", "The rule: bottom-up fills in dependency order, so every value is ready before anything needs it."], "modify": {"prompt": "The second seed changes: dp[1] = 2 instead of 1. What prints now?", "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int dp[6];\n    dp[0] = 0;\n<mark>    dp[1] = 2;</mark>\n    for (int i = 2; i < 6; i++) {\n        dp[i] = dp[i - 1] + dp[i - 2];\n    }\n    cout << dp[2] << \" \" << dp[3] << \" \" << dp[4] << \" \" << dp[5] << endl;\n    return 0;\n}", "options": ["2 4 6 10", "2 3 5 8", "1 2 3 5", "2 4 8 16"], "correct": 0, "explain": "The table rebuilds from the new seed: dp[2] = 2 + 0 = 2, dp[3] = 2 + 2 = 4, dp[4] = 4 + 2 = 6, dp[5] = 6 + 4 = 10. <b>2 4 6 10</b>."}},
     ];
 
     /* ---------------- State (persisted in this browser — see persistence block at the end) ---------------- */
@@ -42722,6 +42814,309 @@ function mountDataPanel(){
  renderDataPanel();setTimeout(renderDataPanel,900);
 }
 function mount(){mountShowcase();mountDataPanel();}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+})();
+</script>
+
+  <!-- TraceFirst Dec 29 2026 staged additions: seeded demo class instructor
+       tools + system accessibility preferences panel. Additive; synthetic
+       demo data lives only under tracefirst-demo-class-v1 and accessibility
+       choices only under tracefirst-a11y-v1. Neither overwrites real
+       progress (tracefirst-progress-v1); the accessibility panel syncs the
+       existing Background / Reduce motion / Larger text controls instead of
+       replacing them. -->
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);}
+
+/* ---------- Accessibility: system preferences, first load, override ---------- */
+var AKEY="tracefirst-a11y-v1";
+function mq(q){try{return !!(window.matchMedia&&window.matchMedia(q).matches);}catch(e){return false;}}
+function systemPrefs(){return{dark:mq("(prefers-color-scheme: dark)"),reduced:mq("(prefers-reduced-motion: reduce)"),contrast:mq("(prefers-contrast: more)"),forced:mq("(forced-colors: active)")};}
+var a11y=(window.__tfA11y&&typeof window.__tfA11y==="object")?window.__tfA11y:null;
+if(!a11y){try{a11y=JSON.parse(localStorage.getItem(AKEY)||"null");}catch(e){a11y=null;}}
+if(!a11y||a11y.v!==1)a11y={v:1,mode:"system",firstVisit:false,keptExisting:true,dark:false,reduced:false,large:false,contrast:false,forced:false};
+a11y.system=systemPrefs();
+var syncing=false;
+function saveA11y(){try{var copy={v:1,mode:a11y.mode,firstVisit:!!a11y.firstVisit,keptExisting:!!a11y.keptExisting,dark:!!a11y.dark,reduced:!!a11y.reduced,large:!!a11y.large,contrast:!!a11y.contrast,forced:!!a11y.forced};localStorage.setItem(AKEY,JSON.stringify(copy));}catch(e){}}
+function pressed(el){return !!el&&el.getAttribute("aria-pressed")==="true";}
+function syncExistingControls(){
+ /* Drive the existing controls so their saved preferences agree with what
+    is on screen. Skipped while keptExisting: a returning user's own
+    Background / motion / text choices are never overridden. */
+ if(a11y.keptExisting)return;
+ syncing=true;
+ try{
+  var mt=$("motion-toggle");if(mt&&pressed(mt)!==!!a11y.reduced)mt.click();
+  var tt=$("textsize-toggle");if(tt&&pressed(tt)!==!!a11y.large)tt.click();
+  var want=a11y.dark?"black":"white";
+  var btns=document.querySelectorAll(".bg-btn[data-bg-choice]");
+  for(var i=0;i<btns.length;i++){if(btns[i].getAttribute("data-bg-choice")===want&&!pressed(btns[i]))btns[i].click();}
+ }catch(e){}
+ syncing=false;
+}
+function applyA11y(){
+ var root=document.documentElement,on=a11y.mode!=="off";
+ root.classList.toggle("tf-a11y-reduced",on&&!!a11y.reduced);
+ root.classList.toggle("tf-a11y-large",on&&!!a11y.large);
+ root.classList.toggle("tf-a11y-contrast",on&&!!a11y.contrast);
+ root.classList.toggle("tf-a11y-forced",on&&!!a11y.forced);
+ if(on&&a11y.reduced)root.setAttribute("data-motion","reduced");
+ if(on&&a11y.large)root.setAttribute("data-textsize","large");
+ syncExistingControls();
+ renderA11y();
+}
+function a11yNames(s){var n=[];if(s.dark)n.push("dark colour scheme");if(s.reduced)n.push("reduced motion");if(s.contrast)n.push("more contrast");if(s.forced)n.push("forced colours");return n;}
+function renderA11y(){
+ var st=$("tfa11y-status");if(!st)return;
+ var sys=a11yNames(a11y.system);
+ var applied=[];
+ if(a11y.mode!=="off"){if(a11y.dark)applied.push("dark background");if(a11y.reduced)applied.push("reduced motion");if(a11y.large)applied.push("larger text");if(a11y.contrast)applied.push("higher contrast");if(a11y.forced)applied.push("forced-colours support");}
+ var msg="Your system asks for: "+(sys.length?sys.join(", "):"no special settings")+". ";
+ if(a11y.mode==="off")msg+="Accessibility settings from this panel are off.";
+ else if(a11y.keptExisting)msg+="You already had TraceFirst display preferences, so those were kept"+(applied.length?"; this panel added "+applied.join(", "):"")+".";
+ else msg+=(a11y.mode==="system"?"Applied from your system on first load: ":"Your saved override: ")+(applied.length?applied.join(", "):"standard display")+".";
+ msg+=" Overrides are saved on this device and win over the system setting.";
+ st.textContent=msg;
+ [["tfa11y-reduced",a11y.reduced],["tfa11y-large",a11y.large],["tfa11y-contrast",a11y.contrast],["tfa11y-dark",a11y.dark]].forEach(function(p){
+  var b=$(p[0]);if(b)b.setAttribute("aria-pressed",(a11y.mode!=="off"&&p[1])?"true":"false");
+ });
+}
+function wireExistingControls(){
+ /* If the user changes the existing Display controls directly, record that
+    as the override so this panel never fights them on the next load. */
+ function note(){
+  if(syncing)return;
+  setTimeout(function(){
+   if(syncing)return;
+   var mt=$("motion-toggle"),tt=$("textsize-toggle");
+   var black=document.querySelector('.bg-btn[data-bg-choice="black"]');
+   var green=document.querySelector('.bg-btn[data-bg-choice="green"]');
+   a11y.reduced=pressed(mt);a11y.large=pressed(tt);a11y.dark=pressed(black)||pressed(green);
+   if(a11y.mode==="off"&&(a11y.reduced||a11y.large||a11y.dark))a11y.mode="custom";
+   else if(a11y.mode!=="off")a11y.mode="custom";
+   a11y.keptExisting=false;saveA11y();applyA11yClassesOnly();renderA11y();
+  },0);
+ }
+ var mt=$("motion-toggle");if(mt)mt.addEventListener("click",note);
+ var tt=$("textsize-toggle");if(tt)tt.addEventListener("click",note);
+ var btns=document.querySelectorAll(".bg-btn[data-bg-choice]");
+ for(var i=0;i<btns.length;i++)btns[i].addEventListener("click",note);
+}
+function applyA11yClassesOnly(){
+ var root=document.documentElement,on=a11y.mode!=="off";
+ root.classList.toggle("tf-a11y-reduced",on&&!!a11y.reduced);
+ root.classList.toggle("tf-a11y-large",on&&!!a11y.large);
+ root.classList.toggle("tf-a11y-contrast",on&&!!a11y.contrast);
+ root.classList.toggle("tf-a11y-forced",on&&!!a11y.forced);
+}
+
+/* ---------- Seeded demo class (synthetic instructor data) ---------- */
+var DEMO_KEY="tracefirst-demo-class-v1";
+var MISCONCEPTIONS=["off-by-one loop bound","assignment confused with comparison","integer division truncates","return value ignored","cache key forgets an input","sentinel treated as a real answer","stale cached answer trusted","pointer confused with the value it points to","array index past the end","scope: the inner box shadows the outer","recursion with no reachable base case","string compared by address, not content"];
+function misconceptionFor(title,n){
+ var t=String(title||"").toLowerCase();
+ if(/cache|memo|sentinel|stale/.test(t))return /sentinel/.test(t)?MISCONCEPTIONS[5]:(/stale/.test(t)?MISCONCEPTIONS[6]:MISCONCEPTIONS[4]);
+ if(/loop|for|while/.test(t))return MISCONCEPTIONS[0];
+ if(/pointer|address/.test(t))return MISCONCEPTIONS[7];
+ if(/array|vector|index/.test(t))return MISCONCEPTIONS[8];
+ if(/recursion|fib|base case/.test(t))return MISCONCEPTIONS[10];
+ if(/string|char/.test(t))return MISCONCEPTIONS[11];
+ if(/scope|shadow/.test(t))return MISCONCEPTIONS[9];
+ if(/return|sqrt|pow|function/.test(t))return MISCONCEPTIONS[3];
+ if(/divid|mod|remainder/.test(t))return MISCONCEPTIONS[2];
+ if(/equal|compar|==/.test(t))return MISCONCEPTIONS[1];
+ return MISCONCEPTIONS[Math.abs(n)%MISCONCEPTIONS.length];
+}
+function exercisePool(){
+ var seen={},pool=[];
+ var rows=document.querySelectorAll(".ex-row-title");
+ for(var i=0;i<rows.length;i++){
+  var btn=rows[i].closest?rows[i].closest("button"):null;
+  var label=btn?btn.getAttribute("aria-label")||"":"";
+  var m=label.match(/Exercise\s+(\d+)/);
+  var title=rows[i].textContent.trim();
+  if(m&&title&&!seen[m[1]]){seen[m[1]]=true;pool.push({n:+m[1],title:title.slice(0,120)});}
+ }
+ if(pool.length>=20)return pool.sort(function(a,b){return a.n-b.n;});
+ return [
+  {n:246,title:"A cache hit skips the recompute · Memoization"},
+  {n:247,title:"The sentinel is -1, so a stored 0 still counts · Memoization"},
+  {n:248,title:"Memoized fib: each n is computed once · Memoization"},
+  {n:249,title:"A cache key that forgets an input · Memoization"},
+  {n:250,title:"A stale cache survives until you invalidate it · Memoization"},
+  {n:251,title:"Bottom-up: fill small answers first · Memoization"}
+ ];
+}
+function hashSeed(str){
+ var h=2166136261>>>0;
+ for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
+ return h>>>0;
+}
+function mulberry32(a){
+ return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+}
+function generateDemo(seed,count,prediction){
+ var rng=mulberry32(hashSeed(seed));
+ var pool=exercisePool();
+ var students=[];
+ for(var s=0;s<count;s++){
+  var ability=0.35+rng()*0.55;
+  var order=pool.slice();
+  for(var i=order.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var tmp=order[i];order[i]=order[j];order[j]=tmp;}
+  var picks=order.slice(0,Math.min(16,order.length)).sort(function(a,b){return a.n-b.n;});
+  var attempts=picks.map(function(ex){
+   var difficulty=0.3+((hashSeed("ex"+ex.n)%100)/100)*0.55;
+   var p=Math.max(0.05,Math.min(0.97,ability-difficulty+0.55));
+   var correct=rng()<p;
+   var hints=correct?(rng()<0.3?1:0):1+Math.floor(rng()*3);
+   return{exercise:ex.n,title:ex.title,correct:correct,hints:hints,misconception:correct?"":(rng()<0.7?misconceptionFor(ex.title,ex.n):MISCONCEPTIONS[Math.floor(rng()*MISCONCEPTIONS.length)])};
+  });
+  students.push({id:"Demo-"+(s+1<10?"0":"")+(s+1),attempts:attempts});
+ }
+ return{v:1,synthetic:true,seed:seed,prediction:prediction||"",students:students};
+}
+function loadDemo(){try{var d=JSON.parse(localStorage.getItem(DEMO_KEY)||"null");return(d&&d.synthetic&&Array.isArray(d.students))?d:null;}catch(e){return null;}}
+function demoStats(d){
+ var total=0,right=0,hints=0,mis={},byEx={};
+ d.students.forEach(function(s){s.attempts.forEach(function(a){
+  total++;hints+=a.hints||0;if(a.correct)right++;
+  if(a.misconception)mis[a.misconception]=(mis[a.misconception]||0)+1;
+  var k=a.exercise;if(!byEx[k])byEx[k]={n:a.exercise,title:a.title,total:0,right:0};
+  byEx[k].total++;if(a.correct)byEx[k].right++;
+ });});
+ var misList=Object.keys(mis).map(function(k){return{name:k,count:mis[k]};}).sort(function(a,b){return b.count-a.count||a.name.localeCompare(b.name);});
+ var struggling=Object.keys(byEx).map(function(k){return byEx[k];}).filter(function(e){return e.total>=3;})
+  .sort(function(a,b){return(a.right/a.total)-(b.right/b.total)||b.total-a.total||a.n-b.n;}).slice(0,5);
+ return{total:total,right:right,hints:hints,misList:misList,struggling:struggling};
+}
+function pct(r,t){return t?Math.round(100*r/t)+"%":"—";}
+function renderDemo(){
+ var box=$("tfdemo-stage");if(!box)return;
+ var d=loadDemo();
+ var has=!!d;
+ ["tfdemo-csv","tfdemo-json","tfdemo-clear"].forEach(function(id){var b=$(id);if(b)b.disabled=!has;});
+ if(!d){box.innerHTML='<p style="font-size:.92rem;color:var(--ink-soft);">No demo class yet. Predict first, then generate one: the same seed always rebuilds the same synthetic class.</p>';return;}
+ var s=demoStats(d);
+ var html='<h4 style="margin-top:14px;">Synthetic demo class — seed '+esc(d.seed)+'</h4>';
+ html+='<p style="font-size:.92rem;color:var(--ink-soft);"><b>Synthetic demo data only.</b> '+d.students.length+' invented students, '+s.total+' attempts, '+pct(s.right,s.total)+' correct on first prediction, '+(s.total?(s.hints/s.total).toFixed(1):"0")+' hints per attempt. Nothing here touches real progress on this device.</p>';
+ if(d.prediction){
+  var top=s.misList.length?s.misList[0].name:"(none)";
+  html+='<p role="status">Your prediction: <b>'+esc(d.prediction)+'</b>. The tally says: <b>'+esc(top)+'</b> — '+(d.prediction===top?"your model of the class matched.":"your model of the class diverged; that gap is the lesson.")+'</p>';
+ }
+ html+='<h5 style="margin-top:12px;">Misconception tally</h5>';
+ if(s.misList.length){
+  html+='<table class="ttable"><thead><tr><th>Misconception</th><th>Wrong predictions</th></tr></thead><tbody>';
+  s.misList.forEach(function(m){html+='<tr><td>'+esc(m.name)+'</td><td>'+m.count+'</td></tr>';});
+  html+='</tbody></table>';
+ }else html+='<p>No misconceptions recorded.</p>';
+ html+='<h5 style="margin-top:12px;">Struggling exercises (lowest accuracy, at least 3 attempts)</h5>';
+ if(s.struggling.length){
+  html+='<table class="ttable"><thead><tr><th>Exercise</th><th>Attempts</th><th>Correct</th></tr></thead><tbody>';
+  s.struggling.forEach(function(e){html+='<tr><td>'+e.n+' — '+esc(e.title)+'</td><td>'+e.total+'</td><td>'+e.right+' ('+pct(e.right,e.total)+')</td></tr>';});
+  html+='</tbody></table>';
+ }else html+='<p>Not enough attempts per exercise yet.</p>';
+ html+='<details style="margin-top:12px;"><summary><b>Per-student summary (synthetic)</b></summary>';
+ html+='<table class="ttable"><thead><tr><th>Student</th><th>Attempts</th><th>Correct</th><th>Hints</th></tr></thead><tbody>';
+ d.students.forEach(function(st){
+  var r=st.attempts.filter(function(a){return a.correct;}).length;
+  var h=st.attempts.reduce(function(n,a){return n+(a.hints||0);},0);
+  html+='<tr><td>'+esc(st.id)+'</td><td>'+st.attempts.length+'</td><td>'+r+' ('+pct(r,st.attempts.length)+')</td><td>'+h+'</td></tr>';
+ });
+ html+='</tbody></table></details>';
+ box.innerHTML=html;
+}
+function csvCell(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function mount(){
+ var anchor=$("tfp-section");if(!anchor||$("tfdemo-card"))return;
+ var asec=document.createElement("section");asec.className="card";asec.id="tfa11y-card";asec.style.marginTop="18px";
+ asec.setAttribute("aria-labelledby","tfa11y-h");
+ asec.innerHTML='<span class="concept-tag">Accessibility · your system, your override</span>'
+ +'<h3 id="tfa11y-h" style="font-size:1.15rem;">System accessibility preferences</h3>'
+ +'<p style="font-size:.92rem;color:var(--ink-soft);">On a first visit TraceFirst follows your system: dark colour scheme, reduced motion, more contrast and forced colours. If you already chose display settings here, those are kept. Change anything below and your choice is saved on this device and wins over the system setting. The existing Background, Reduce motion and Larger text controls stay in charge of the same settings.</p>'
+ +'<p class="journal-status" id="tfa11y-status" role="status"></p>'
+ +'<div class="journal-actions">'
+ +'<button class="btn ghost small comfort-btn" type="button" id="tfa11y-reduced" aria-pressed="false"><span class="cdot" aria-hidden="true"></span>Reduce motion</button>'
+ +'<button class="btn ghost small comfort-btn" type="button" id="tfa11y-large" aria-pressed="false"><span class="cdot" aria-hidden="true"></span>Larger text</button>'
+ +'<button class="btn ghost small comfort-btn" type="button" id="tfa11y-contrast" aria-pressed="false"><span class="cdot" aria-hidden="true"></span>Higher contrast</button>'
+ +'<button class="btn ghost small comfort-btn" type="button" id="tfa11y-dark" aria-pressed="false"><span class="cdot" aria-hidden="true"></span>Dark background</button>'
+ +'</div>'
+ +'<div class="journal-actions">'
+ +'<button class="btn ghost small" type="button" id="tfa11y-system">Use system preferences</button>'
+ +'<button class="btn ghost small" type="button" id="tfa11y-off">Turn these off</button>'
+ +'</div>';
+ anchor.parentNode.insertBefore(asec,anchor);
+
+ var sec=document.createElement("section");sec.className="card";sec.id="tfdemo-card";sec.style.marginTop="18px";
+ sec.setAttribute("aria-labelledby","tfdemo-h");
+ var opts=MISCONCEPTIONS.map(function(m){return'<option value="'+esc(m)+'">'+esc(m)+'</option>';}).join("");
+ sec.innerHTML='<span class="concept-tag">Instructor tools · synthetic demo data</span>'
+ +'<h3 id="tfdemo-h" style="font-size:1.15rem;">Seeded demo class</h3>'
+ +'<p style="font-size:.92rem;color:var(--ink-soft);">Rehearse the instructor view without real students. A seed deterministically generates a <b>synthetic</b> class with per-exercise attempts, hints and misconceptions. It is stored only in this browser under its own key and <b>never overwrites real progress</b>. Prediction first: say which misconception you expect to top the tally, then generate and see where your model diverges.</p>'
+ +'<label style="display:block;margin-top:10px;">Your prediction: top misconception<select id="tfdemo-prediction" style="width:100%;padding:8px;margin-top:4px;"><option value="">(no prediction)</option>'+opts+'</select></label>'
+ +'<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;">'
+ +'<label>Seed <input id="tfdemo-seed" value="demo-2026" maxlength="40" style="padding:8px;"></label>'
+ +'<label>Students <input id="tfdemo-count" type="number" min="4" max="30" value="12" style="width:80px;padding:8px;"></label>'
+ +'</div>'
+ +'<div class="journal-actions">'
+ +'<button class="btn" type="button" id="tfdemo-generate">Generate demo class</button>'
+ +'<button class="btn ghost small" type="button" id="tfdemo-csv">Export CSV</button>'
+ +'<button class="btn ghost small" type="button" id="tfdemo-json">Export JSON</button>'
+ +'<button class="btn ghost small" type="button" id="tfdemo-clear">Clear demo</button>'
+ +'<span class="journal-status" id="tfdemo-status" role="status"></span></div>'
+ +'<div id="tfdemo-stage"></div>';
+ anchor.parentNode.insertBefore(sec,anchor);
+
+ [["tfa11y-reduced","reduced"],["tfa11y-large","large"],["tfa11y-contrast","contrast"],["tfa11y-dark","dark"]].forEach(function(p){
+  $(p[0]).addEventListener("click",function(){
+   a11y[p[1]]=!(a11y.mode!=="off"&&a11y[p[1]]);
+   a11y.mode="custom";a11y.keptExisting=false;saveA11y();applyA11y();
+  });
+ });
+ $("tfa11y-system").addEventListener("click",function(){
+  var s=systemPrefs();
+  a11y.mode="system";a11y.keptExisting=false;a11y.dark=s.dark;a11y.reduced=s.reduced;
+  a11y.large=!!(s.contrast||s.forced);a11y.contrast=!!(s.contrast||s.forced);a11y.forced=s.forced;
+  saveA11y();applyA11y();
+ });
+ $("tfa11y-off").addEventListener("click",function(){
+  a11y.mode="off";
+  if(!a11y.keptExisting){a11y.dark=false;a11y.reduced=false;a11y.large=false;}
+  a11y.contrast=false;a11y.forced=false;saveA11y();applyA11y();
+ });
+ wireExistingControls();
+ applyA11y();
+
+ $("tfdemo-generate").addEventListener("click",function(){
+  var seed=($("tfdemo-seed").value||"demo-2026").trim().slice(0,40)||"demo-2026";
+  var count=Math.max(4,Math.min(30,parseInt($("tfdemo-count").value,10)||12));
+  var d=generateDemo(seed,count,$("tfdemo-prediction").value);
+  try{localStorage.setItem(DEMO_KEY,JSON.stringify(d));}catch(e){}
+  $("tfdemo-status").textContent="Synthetic demo class generated from seed "+seed+". Real progress was not touched.";
+  renderDemo();
+ });
+ $("tfdemo-clear").addEventListener("click",function(){
+  try{localStorage.removeItem(DEMO_KEY);}catch(e){}
+  $("tfdemo-status").textContent="Demo class cleared. Real progress was not touched.";
+  renderDemo();
+ });
+ $("tfdemo-json").addEventListener("click",function(){
+  var d=loadDemo();if(!d)return;
+  download("tracefirst-demo-class-"+d.seed+".json",JSON.stringify(d,null,2),"application/json");
+ });
+ $("tfdemo-csv").addEventListener("click",function(){
+  var d=loadDemo();if(!d)return;
+  var lines=[["student","exercise","title","correct","hints","misconception","synthetic","seed"].join(",")];
+  d.students.forEach(function(s){s.attempts.forEach(function(a){
+   lines.push([s.id,a.exercise,a.title,a.correct?"1":"0",a.hints,a.misconception,"synthetic demo",d.seed].map(csvCell).join(","));
+  });});
+  download("tracefirst-demo-class-"+d.seed+".csv",lines.join("\n")+"\n","text/csv");
+ });
+ renderDemo();
+}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
 })();
 </script>
