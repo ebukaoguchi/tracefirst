@@ -100,19 +100,19 @@
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <title>TraceFirst — Predict Before You Run | C++ Prediction Tracer</title>
 <meta name="author" content="Ebuka Philip Oguchi">
-<meta name="description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 251 exercises." />
+<meta name="description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 257 exercises." />
 <link rel="canonical" href="https://tracefirstlab.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="TraceFirst" />
 <meta property="og:title" content="TraceFirst — Predict Before You Run | C++ Prediction Tracer" />
-<meta property="og:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 251 exercises." />
+<meta property="og:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 257 exercises." />
 <meta property="og:url" content="https://tracefirstlab.com/" />
 <meta property="og:image" content="https://tracefirstlab.com/icon-512.png" />
 <meta property="og:image:width" content="512" />
 <meta property="og:image:height" content="512" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="TraceFirst — Predict Before You Run | C++ Prediction Tracer" />
-<meta name="twitter:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 251 exercises." />
+<meta name="twitter:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 257 exercises." />
 <meta name="twitter:image" content="https://tracefirstlab.com/icon-512.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1874,6 +1874,19 @@
         .ex-groups { grid-template-columns: 1fr 1fr; align-items: start; }
         .ex-group[open] { grid-column: 1 / -1; }
       }
+      /* ---------- State machines mode ---------- */
+      .sm-states{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+      .sm-state{border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;background:var(--card)}
+      .sm-state.sm-accept{border-style:double;border-width:4px}
+      .sm-state.sm-current{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-strong)}
+      .sm-acc-label,.sm-cur-label{font-weight:400;font-size:.85em}
+      .sm-tape{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+      .sm-sym{font-family:'IBM Plex Mono',monospace;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:2.2em;text-align:center;background:var(--card)}
+      .sm-sym.sm-done{opacity:.45;text-decoration:line-through}
+      .sm-sym.sm-next{border-color:var(--accent);outline:2px solid var(--accent-soft);font-weight:700}
+      .sm-table{border-collapse:collapse;margin:8px 0}
+      .sm-table th,.sm-table td{border:1px solid var(--line);padding:5px 12px;text-align:left}
+      @media (prefers-reduced-motion: reduce){.sm-sym,.sm-state{transition:none}}
       /* ---------- My traps (inside the Review panel) ---------- */
       .traps-block { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 12px; background: var(--panel-2); }
       .traps-rule { font-size: .88rem; color: var(--ink-soft); margin-top: 4px; }
@@ -2182,6 +2195,10 @@
           Teach-back wall
         </button>
 
+        <button class="mode-btn" type="button" id="mode-statemachine" role="tab" aria-controls="statemachine-mode" aria-selected="false" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 10.5 16 7.5M8 13.5l8 3"/></svg>
+          State Machines
+        </button>
         </div>
         <div class="mode-cluster">
           <span class="mode-cluster-label">Write and author</span>
@@ -2278,6 +2295,7 @@
           <button class="drawer-row" type="button" data-drawer-mode="mutant" aria-current="false"><span class="drawer-row-name">Kill the mutant</span><span class="drawer-hint" data-hint="mutant"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="diag" aria-current="false"><span class="drawer-row-name">Diagnose the wrong prediction</span><span class="drawer-hint" data-hint="diag"></span></button>
           <button class="drawer-row" type="button" data-drawer-mode="teachwall" aria-current="false"><span class="drawer-row-name">Teach-back wall</span><span class="drawer-hint" data-hint="teachwall"></span></button>
+          <button class="drawer-row" type="button" data-drawer-mode="statemachine" aria-current="false"><span class="drawer-row-name">State Machines</span><span class="drawer-hint" data-hint="statemachine"></span></button>
           <div class="drawer-group-label">Write and author</div>
           <button class="drawer-row" type="button" data-drawer-mode="make" aria-current="false"><span class="drawer-row-name">Make</span><span class="drawer-hint" data-hint="make"></span></button>
         </nav>
@@ -2979,7 +2997,7 @@ for (int i = 0; i < 3; i++) {
         <p style="font-size:.93rem;color:var(--ink-soft);margin-top:6px;">A mixed review set is assembled from exercises that are <strong>due</strong>: ones you got wrong before, ones you have not attempted recently, and ones never attempted. Answering here updates the same mastery record as the tracer itself. This all happens in this page, on this device — there are no accounts and no notifications.</p>
         <div class="traps-block" id="mytraps-block">
           <h4 style="font-size:1rem;">My traps</h4>
-          <p class="traps-rule">A trap counts as repaired when you pass its Check the repair follow-up, or get a later exercise with the same trap right.</p>
+          <p class="traps-rule">A trap counts as repaired when you pass its Check the repair follow-up, or get a later exercise with the same trap right. Fourteen days after a repair, a delayed retention probe resurfaces here with a fresh exercise from the same family.</p>
           <div id="mytraps-body"></div>
         </div>
         <div class="traps-block" id="myweek-block">
@@ -4125,6 +4143,43 @@ int main() {
         <p class="foot"><strong>How this mode fits:</strong> the tracer's teach-back line is private to your journal. This wall makes explanations a class object: three wordings of the same rule, judged on what they say. A line that sounds confident and states the rule backwards is the most useful object in the room — vote before the reveal, then say why the winning line wins.</p>
       </div><!-- /teachwall-mode -->
 
+      <div id="statemachine-mode" role="tabpanel" tabindex="0" hidden>
+        <section class="bridge-intro">
+          <h2>State machines: predict the next state.</h2>
+          <p>A state machine remembers <strong>only which state it is in</strong> — not the whole input, not a running value it cannot name. Scanners, protocols and controllers are all built this way. Here you are shown a small machine and its input tape; at each symbol, <strong>predict the next state before it is revealed</strong>. The run ends in <strong>accept</strong> or <strong>reject</strong>. Progress lives only in this browser.</p>
+        </section>
+        <section class="toolbar" id="sm-tools" aria-label="Choose a state machine">
+          <div>
+            <div class="tlabel">Machines — six rounds, in order</div>
+            <div class="exnav" id="sm-nav" aria-label="Choose a state machine round" style="margin:12px 0;"></div>
+          </div>
+          <div class="scorebar" id="sm-scorebar" aria-label="Your state machine progress"></div>
+        </section>
+        <section class="card" id="sm-card" style="margin-top:18px;" aria-labelledby="sm-title">
+          <span class="concept-tag" id="sm-tag"></span>
+          <h2 id="sm-title" style="font-size:1.25rem;"></h2>
+          <p class="ch-prompt" id="sm-task"></p>
+          <h3 style="font-size:.95rem;margin-top:14px;">States <span style="font-weight:400;color:var(--ink-soft);">(double ring = accepting)</span></h3>
+          <div class="sm-states" id="sm-states" role="list" aria-label="States of this machine"></div>
+          <h3 style="font-size:.95rem;margin-top:10px;">Input tape</h3>
+          <div class="sm-tape" id="sm-tape" aria-label="Input symbols, consumed left to right"></div>
+          <details>
+            <summary style="cursor:pointer;font-weight:600;font-size:.92rem;">Transition table — every move this machine can make</summary>
+            <table class="sm-table"><caption class="sr-live">Transition table</caption><thead><tr><th scope="col">From</th><th scope="col">Symbol</th><th scope="col">To</th></tr></thead><tbody id="sm-table-body"></tbody></table>
+          </details>
+          <p class="ch-prompt" id="sm-prompt" style="margin-top:14px;"></p>
+          <div id="sm-options" class="options" role="group" aria-label="Predict the next state"></div>
+          <div class="lockrow" style="margin-top:12px;">
+            <button class="btn" type="button" id="sm-lock" disabled>Lock my prediction</button>
+            <button class="btn" type="button" id="sm-next" hidden>Next symbol</button>
+            <button class="btn ghost small" type="button" id="sm-restart">Restart this machine</button>
+            <button class="btn ghost small" type="button" id="sm-next-round">Next machine</button>
+          </div>
+          <div class="make-msg info" id="sm-msg" role="status" hidden></div>
+        </section>
+        <p class="foot"><strong>How this mode fits:</strong> the tracer steps through code lines and memory boxes. A state machine steps through symbols and states — the same prediction habit, applied to the model underneath scanners, protocols and hardware controllers. If you can call the next state, you understand what the machine remembers and what it has forgotten.</p>
+      </div><!-- /statemachine-mode -->
+
       <div id="make-mode" role="tabpanel" tabindex="0" hidden>
         <section class="make-intro">
           <h2>Make: write and run your own C++</h2>
@@ -4213,12 +4268,12 @@ int main() {
         <div id="instructors-body" hidden>
           <div class="lecture-inst-entry">
             <h4>Lecture mode — run a tracer exercise in front of the class</h4>
-            <p>A single projected screen: pick any of the 251 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
+            <p>A single projected screen: pick any of the 257 exercises, tally the class's predictions as counts, see the live split, then step through with the split pinned beside the trace. It is a facilitator view on this device only — tallies are kept in memory for the session and are never added to any student's record or to the digest below.</p>
             <div class="journal-actions"><button class="btn small" type="button" id="lecture-open-btn-2">Open Lecture mode</button></div>
           </div>
                     <div class="studio" id="inst-studio">
             <h4>Instructor exercise studio</h4>
-            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 251 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
+            <p class="studio-note">Author a tracer exercise in the same C++ subset the Make interpreter runs. The true output is never typed in: it is taken from an actual run of your code, and saving stays blocked until the current code has run cleanly. On save you also get a share code (TFI1:) another instructor can load below. Saved exercises appear in the Prediction Tracer's exercise list under <strong>Instructor-authored</strong>, labelled I1, I2, &hellip; — the 257 built-in exercises keep their numbers. <strong>Instructor-authored attempts never touch the built-in exercises' records, accuracy counts, Start Here route, test-out state, or the digest counts.</strong></p>
             <div class="authored-field">
               <label for="inst-title">Exercise title</label>
               <input class="authored-input" type="text" id="inst-title" maxlength="80" placeholder="e.g. The average that is not an average" autocomplete="off">
@@ -17384,6 +17439,12 @@ int main() {
       {"concept": "Memoization", "topic": "Recursion", "version": 1, "title": "A cache key that forgets an input returns the wrong answer", "goal": "This cache is keyed by <b>a only</b>, but the answer depends on <b>a and b</b>. A key must include <b>every input the result depends on</b>, or a hit can hand back another question's answer.", "stories": {"health": "A clinic app adds a base dose and a supplement, caching by the base alone, then prints three totals.", "psych": "A study app adds a base score and a bonus, caching by the base alone, then prints three totals.", "business": "A pricing app adds a base price and a fee, caching by the base alone, then prints three totals.", "arts": "A stage app adds a base count and an extra, caching by the base alone, then prints three totals."}, "code": ["#include <iostream>", "using namespace std;", "int cache[10];", "bool done[10] = {};", "int add(int a, int b) {", "    if (done[a]) return cache[a];", "    cache[a] = a + b;", "    done[a] = true;", "    return cache[a];", "}", "", "int main() {", "    cout << add(2, 3) << \" \" << add(2, 10) << \" \" << add(3, 10) << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["5 5 13", "5 12 13", "5 12 5", "5 5 5"], "correct": 0, "diagnoses": {"1": {"step": 2, "text": "12 would need the cache to notice b changed from 3 to 10. It cannot: the key is a alone, done[2] is already true, and cache[2] still holds 5. Named misconception: <b>the cache key includes every input</b>."}, "2": {"step": 3, "text": "add(3, 10) has a new key, a = 3, so it misses and truly computes 3 + 10 = 13. Named misconception: <b>one hit poisons every later call</b>."}, "3": {"step": 3, "text": "Only calls sharing the same a collide. a = 3 is a different key from a = 2, so add(3, 10) computes 13. Named misconception: <b>the cache holds one answer for everything</b>."}}, "steps": [{"line": 11, "vars": {"done[2]": ["bool", "false"], "done[3]": ["bool", "false"]}, "out": "", "note": "main asks for add(2, 3) first. No key is filled yet.", "frames": [{"name": "main", "vars": {}}]}, {"line": 6, "vars": {"a": ["int", "2"], "b": ["int", "3"], "cache[2]": ["int", "5"], "done[2]": ["bool", "true"]}, "out": "5 ", "note": "add(2, 3) misses, stores 5 under key <b>a = 2</b>, and marks done[2]. Note what the key leaves out: b.", "frames": [{"name": "main", "vars": {}}, {"name": "add", "vars": {"a": ["int", "2"], "b": ["int", "3"]}}]}, {"line": 5, "vars": {"a": ["int", "2"], "b": ["int", "10"], "cache[2]": ["int", "5"], "done[2]": ["bool", "true"]}, "out": "5 ", "note": "<b>The parting step.</b> add(2, 10) should be 12, but done[2] is true, so it returns cache[2] = 5. The changed b is never looked at.", "frames": [{"name": "main", "vars": {}}, {"name": "add", "vars": {"a": ["int", "2"], "b": ["int", "10"]}}]}, {"line": 6, "vars": {"a": ["int", "3"], "b": ["int", "10"], "cache[3]": ["int", "13"], "done[3]": ["bool", "true"]}, "out": "5 5 ", "note": "add(3, 10) has a fresh key, a = 3, so it misses and computes 13 honestly.", "frames": [{"name": "main", "vars": {}}, {"name": "add", "vars": {"a": ["int", "3"], "b": ["int", "10"]}}]}, {"line": 12, "vars": {"cache[2]": ["int", "5"], "cache[3]": ["int", "13"]}, "out": "5 5 13", "note": "It prints the stored 5 twice, then 13: <b>5 5 13</b>. The middle answer is wrong, and the key is why."}], "hints": ["Line to watch: if (done[a]) — which parameters appear in the key, and which one is missing?", "Boxes that move: cache[2] is written once and then only read, even though b changed.", "The rule: the cache key must capture everything the answer depends on; a partial key makes wrong hits."], "modify": {"prompt": "The print line changes to add(4, 1) then add(4, 100). What prints now?", "code": "#include <iostream>\nusing namespace std;\nint cache[10];\nbool done[10] = {};\nint add(int a, int b) {\n    if (done[a]) return cache[a];\n    cache[a] = a + b;\n    done[a] = true;\n    return cache[a];\n}\n\nint main() {\n<mark>    cout << add(4, 1) << \" \" << add(4, 100) << endl;</mark>\n    return 0;\n}", "options": ["5 5", "5 104", "104 104", "5 100"], "correct": 0, "explain": "add(4, 1) stores 5 under key a = 4; add(4, 100) hits that key and returns 5 without seeing the new b: <b>5 5</b>."}},
       {"concept": "Memoization", "topic": "Recursion", "version": 1, "title": "A stale cache survives until you invalidate it", "goal": "A cached answer is a snapshot of the inputs <b>at compute time</b>. When <b>rate</b> changes, the cache does not know: it keeps serving the old answer until someone <b>invalidates</b> it by resetting the sentinel.", "stories": {"health": "A clinic app prices 10 sessions at a rate, the rate rises, and it prints the price before and after clearing its cache.", "psych": "A study app prices 10 sessions at a rate, the rate rises, and it prints the price before and after clearing its cache.", "business": "A pricing app totals 10 units at a rate, the rate rises, and it prints the total before and after clearing its cache.", "arts": "A theatre app totals 10 seats at a rate, the rate rises, and it prints the total before and after clearing its cache."}, "code": ["#include <iostream>", "using namespace std;", "int rate = 2;", "int cache = -1;", "int price(int n) {", "    if (cache != -1) return cache;", "    cache = n * rate;", "    return cache;", "}", "", "int main() {", "    cout << price(10) << \" \";", "    rate = 3;", "    cout << price(10) << \" \";", "    cache = -1;", "    cout << price(10) << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["20 20 30", "20 30 30", "20 20 20", "20 30 20"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "rate is now 3, but price(10) finds cache holding 20 and returns it before the multiplication can run. Nothing told the cache that rate changed. Named misconception: <b>the cache tracks its inputs</b>."}, "2": {"step": 4, "text": "cache = -1 is the invalidation: the next price(10) misses, recomputes 10 * 3, and stores 30. Named misconception: <b>clearing the cache changes nothing</b>."}, "3": {"step": 4, "text": "The order is stale first, fresh after clearing: 20, then the stale 20, then 30. Named misconception: <b>the fresh answer comes before the stale one</b>."}}, "steps": [{"line": 11, "vars": {"rate": ["int", "2"], "cache": ["int", "-1"]}, "out": "", "note": "main asks for price(10) with rate 2 and an empty cache (sentinel -1).", "frames": [{"name": "main", "vars": {}}]}, {"line": 6, "vars": {"n": ["int", "10"], "rate": ["int", "2"], "cache": ["int", "20"]}, "out": "20 ", "note": "A miss: cache stores 10 * 2 = 20, and 20 prints.", "frames": [{"name": "main", "vars": {}}, {"name": "price", "vars": {"n": ["int", "10"]}}]}, {"line": 12, "vars": {"rate": ["int", "3"], "cache": ["int", "20"]}, "out": "20 ", "note": "rate changes to 3. The cache box still holds 20: changing an input does not touch the stored answer."}, {"line": 5, "vars": {"n": ["int", "10"], "rate": ["int", "3"], "cache": ["int", "20"]}, "out": "20 20 ", "note": "<b>The parting step.</b> price(10) again: cache is not -1, so it returns the stale 20. The new rate is never read.", "frames": [{"name": "main", "vars": {}}, {"name": "price", "vars": {"n": ["int", "10"]}}]}, {"line": 14, "vars": {"rate": ["int", "3"], "cache": ["int", "-1"]}, "out": "20 20 ", "note": "cache = -1 <b>invalidates</b> the stored answer: the box is empty again."}, {"line": 6, "vars": {"n": ["int", "10"], "rate": ["int", "3"], "cache": ["int", "30"]}, "out": "20 20 30", "note": "Now price(10) misses and recomputes with the current rate: 10 * 3 = 30. It prints <b>20 20 30</b>.", "frames": [{"name": "main", "vars": {}}, {"name": "price", "vars": {"n": ["int", "10"]}}]}], "hints": ["Line to watch: rate = 3; — does any line also touch cache? What would have to happen for the new rate to matter?", "Boxes that move: rate moves alone; cache only moves when it is computed or reset to -1.", "The rule: when an input a cached answer depends on changes, invalidate the cache or the old answer keeps being served."], "modify": {"prompt": "The rate change becomes rate = 5 instead of 3. What prints now?", "code": "#include <iostream>\nusing namespace std;\nint rate = 2;\nint cache = -1;\nint price(int n) {\n    if (cache != -1) return cache;\n    cache = n * rate;\n    return cache;\n}\n\nint main() {\n    cout << price(10) << \" \";\n<mark>    rate = 5;</mark>\n    cout << price(10) << \" \";\n    cache = -1;\n    cout << price(10) << endl;\n    return 0;\n}", "options": ["20 20 50", "20 50 50", "20 20 20", "50 50 50"], "correct": 0, "explain": "The first price is 20, the second is the stale 20, and after invalidation the recompute uses rate 5: 10 * 5 = 50. <b>20 20 50</b>."}},
       {"concept": "Memoization", "topic": "Recursion", "version": 1, "title": "Bottom-up: fill small answers before the ones that need them", "goal": "Bottom-up dynamic programming fills a table in <b>dependency order</b>: the loop climbs from small i to large, so when dp[i] is computed, <b>dp[i - 1]</b> and <b>dp[i - 2]</b> are already filled. No recursion, no repeated work.", "stories": {"health": "A clinic app builds a recovery table from two seed values, each entry the sum of the previous two, and prints the last four.", "psych": "A study app builds a progress table from two seed values, each entry the sum of the previous two, and prints the last four.", "business": "A forecast app builds a growth table from two seed values, each entry the sum of the previous two, and prints the last four.", "arts": "A choreography app builds a count table from two seed values, each entry the sum of the previous two, and prints the last four."}, "code": ["#include <iostream>", "using namespace std;", "", "int main() {", "    int dp[6];", "    dp[0] = 0;", "    dp[1] = 1;", "    for (int i = 2; i < 6; i++) {", "        dp[i] = dp[i - 1] + dp[i - 2];", "    }", "    cout << dp[2] << \" \" << dp[3] << \" \" << dp[4] << \" \" << dp[5] << endl;", "    return 0;", "}"], "question": "What will this program print?", "options": ["1 2 3 5", "1 2 4 7", "0 1 1 2", "2 3 5 8"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "dp[4] is dp[3] + dp[2] = 2 + 1 = 3, not 4. Each entry adds the two boxes directly before it, both already filled. Named misconception: <b>each entry doubles the last</b>."}, "2": {"step": 4, "text": "The print starts at dp[2], not dp[0]. The seeds 0 and 1 are inputs to the table, not part of the output. Named misconception: <b>the seeds print too</b>."}, "3": {"step": 4, "text": "2 3 5 8 is the table shifted one place: dp[3] to dp[6]. The loop stops at i < 6, so dp[5] = 5 is the last box filled and printed. Named misconception: <b>the loop fills one box past the end</b>."}}, "steps": [{"line": 5, "vars": {"dp[0]": ["int", "0"], "dp[1]": ["int", "1"]}, "out": "", "note": "The seeds are planted first: dp[0] = 0 and dp[1] = 1. Every later box depends on smaller boxes."}, {"line": 8, "vars": {"i": ["int", "2"], "dp[0]": ["int", "0"], "dp[1]": ["int", "1"], "dp[2]": ["int", "1"]}, "out": "", "note": "i = 2: dp[2] = dp[1] + dp[0] = 1 + 0 = 1. Both inputs were already filled."}, {"line": 8, "vars": {"i": ["int", "3"], "dp[2]": ["int", "1"], "dp[3]": ["int", "2"]}, "out": "", "note": "i = 3: dp[3] = dp[2] + dp[1] = 1 + 1 = 2. The table fills left to right, smallest first."}, {"line": 8, "vars": {"i": ["int", "4"], "dp[3]": ["int", "2"], "dp[4]": ["int", "3"]}, "out": "", "note": "<b>The parting step.</b> i = 4 reads dp[3] and dp[2] — boxes filled in earlier passes. Run the loop backwards and these would still be unfilled garbage."}, {"line": 8, "vars": {"i": ["int", "5"], "dp[4]": ["int", "3"], "dp[5]": ["int", "5"]}, "out": "", "note": "i = 5: dp[5] = dp[4] + dp[3] = 3 + 2 = 5. Then i becomes 6 and the loop ends."}, {"line": 10, "vars": {"dp[2]": ["int", "1"], "dp[3]": ["int", "2"], "dp[4]": ["int", "3"], "dp[5]": ["int", "5"]}, "out": "1 2 3 5", "note": "It prints dp[2] through dp[5]: <b>1 2 3 5</b>."}], "hints": ["Line to watch: for (int i = 2; i < 6; i++) — the direction of the loop is the whole design. Why start at 2 and climb?", "Boxes that move: one new dp box per pass, always reading the two boxes just before it.", "The rule: bottom-up fills in dependency order, so every value is ready before anything needs it."], "modify": {"prompt": "The second seed changes: dp[1] = 2 instead of 1. What prints now?", "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int dp[6];\n    dp[0] = 0;\n<mark>    dp[1] = 2;</mark>\n    for (int i = 2; i < 6; i++) {\n        dp[i] = dp[i - 1] + dp[i - 2];\n    }\n    cout << dp[2] << \" \" << dp[3] << \" \" << dp[4] << \" \" << dp[5] << endl;\n    return 0;\n}", "options": ["2 4 6 10", "2 3 5 8", "1 2 3 5", "2 4 8 16"], "correct": 0, "explain": "The table rebuilds from the new seed: dp[2] = 2 + 0 = 2, dp[3] = 2 + 2 = 4, dp[4] = 4 + 2 = 6, dp[5] = 6 + 4 = 10. <b>2 4 6 10</b>."}},
+      {"concept": "Struct padding", "topic": "Memory layout", "version": 1, "title": "Padding hides between a char and an int", "goal": "The fields add to 5 bytes, but the record is bigger. A field must start at an offset that is a multiple of its <b>alignment</b>, so the compiler inserts <b>padding bytes</b> that belong to no field. <b>sizeof</b> counts them. Exact sizes are the platform's choice — ask the machine with sizeof, never assume.", "stories": {"health": "A clinic record pairs a grade letter with a score and prints the record size.", "psych": "A study record pairs a condition letter with a score and prints the record size.", "business": "A pricing record pairs a tier letter with a score and prints the record size.", "arts": "A stage record pairs a cue letter with a score and prints the record size."}, "code": ["#include <iostream>", "using namespace std;", "", "struct Reading {", "    char grade;", "    int score;", "};", "", "int main() {", "    Reading r;", "    cout << sizeof(r) << endl;", "    return 0;", "}"], "question": "What will this program print? (Sizes are those of a typical 64-bit platform: char 1 byte, int 4, double 8.)", "options": ["8", "5", "4", "12"], "correct": 0, "diagnoses": {"1": {"step": 2, "text": "5 is the sum of the field sizes, 1 + 4. But score is an int with alignment 4, so it cannot start at offset 1: three padding bytes push it to offset 4, and sizeof counts them. Named misconception: <b>sizeof is the sum of the fields</b>."}, "2": {"step": 2, "text": "4 would be the size of the int alone. The char and the three padding bytes before the int are part of the record too. Named misconception: <b>only the biggest field counts</b>."}, "3": {"step": 3, "text": "12 over-pads: the layout is grade at 0, padding at 1-3, score at 4-7. Nothing after score needs rounding here because the record already ends at a multiple of 4. Named misconception: <b>every field is rounded up to 8</b>."}}, "steps": [{"line": 3, "vars": {"r.grade": ["char", "? (offset 0)"]}, "out": "", "note": "The record starts with grade, one byte at offset 0."}, {"line": 5, "vars": {"r.grade": ["char", "? (offset 0)"], "padding": ["padding", "3 bytes (offsets 1-3)"], "r.score": ["int", "? (offsets 4-7)"]}, "out": "", "note": "<b>The parting step.</b> score needs 4-byte alignment, so it starts at offset 4, not offset 1. Offsets 1-3 are padding: real bytes, owned by no field."}, {"line": 10, "vars": {"sizeof(r)": ["size_t", "8"]}, "out": "8", "note": "1 byte of grade + 3 padding + 4 bytes of score = <b>8</b>."}], "hints": ["Line to watch: int score; — at what offset may a 4-byte-aligned field start?", "Boxes that move: a padding box appears between grade and score. Count every box, padding included.", "The rule: sizeof counts fields plus padding; alignment decides where each field may start."], "modify": {"prompt": "A second char field is added after score: char flag; What prints now?", "code": "#include <iostream>\nusing namespace std;\n\nstruct Reading {\n    char grade;\n    int score;\n<mark>    char flag;</mark>\n};\n\nint main() {\n    Reading r;\n    cout << sizeof(r) << endl;\n    return 0;\n}", "options": ["12", "9", "8", "16"], "correct": 0, "explain": "grade 0, padding 1-3, score 4-7, flag 8, then tail padding 9-11 so the size is a multiple of the record's alignment, 4: <b>12</b>."}},
+      {"concept": "Struct padding", "topic": "Memory layout", "version": 1, "title": "Tail padding rounds the record up", "goal": "Even with no gap between fields, the end of the record is padded. A field must start at an offset that is a multiple of its <b>alignment</b>, so the compiler inserts <b>padding bytes</b> that belong to no field. <b>sizeof</b> counts them. Exact sizes are the platform's choice — ask the machine with sizeof, never assume.", "stories": {"health": "A clinic record pairs a score with a grade letter and prints the record size.", "psych": "A study record pairs a score with a condition letter and prints the record size.", "business": "A pricing record pairs a score with a tier letter and prints the record size.", "arts": "A stage record pairs a score with a cue letter and prints the record size."}, "code": ["#include <iostream>", "using namespace std;", "", "struct Reading {", "    int score;", "    char grade;", "};", "", "int main() {", "    Reading r;", "    cout << sizeof(r) << endl;", "    return 0;", "}"], "question": "What will this program print? (Sizes are those of a typical 64-bit platform: char 1 byte, int 4, double 8.)", "options": ["8", "5", "6", "4"], "correct": 0, "diagnoses": {"1": {"step": 2, "text": "5 counts only the fields. After grade at offset 4, three tail-padding bytes round the size up to a multiple of the record's alignment, 4, so an array of these records keeps every score aligned. Named misconception: <b>padding only goes between fields</b>."}, "2": {"step": 2, "text": "6 rounds to an even number, but the record's alignment is 4 (from the int), so the size must be a multiple of 4: 8. Named misconception: <b>sizes round to even</b>."}, "3": {"step": 1, "text": "4 forgets grade entirely. The char is a real field at offset 4; tail padding then takes the record to 8. Named misconception: <b>a trailing char is free</b>."}}, "steps": [{"line": 4, "vars": {"r.score": ["int", "? (offsets 0-3)"]}, "out": "", "note": "score fills offsets 0-3, already aligned."}, {"line": 5, "vars": {"r.score": ["int", "? (offsets 0-3)"], "r.grade": ["char", "? (offset 4)"], "tail padding": ["padding", "3 bytes (offsets 5-7)"]}, "out": "", "note": "<b>The parting step.</b> grade sits at offset 4 with no gap before it — but offsets 5-7 are tail padding, so the next record in an array would start aligned."}, {"line": 10, "vars": {"sizeof(r)": ["size_t", "8"]}, "out": "8", "note": "4 + 1 + 3 tail padding = <b>8</b>, the same size as the other field order here."}], "hints": ["Line to watch: char grade; after the int — what must follow it so an array of records stays aligned?", "Boxes that move: a tail-padding box appears after grade.", "The rule: sizeof is rounded up to a multiple of the struct's alignment, the largest alignment of its fields."], "modify": {"prompt": "The int becomes a double: double score; char grade; What prints now?", "code": "#include <iostream>\nusing namespace std;\n\nstruct Reading {\n<mark>    double score;</mark>\n    char grade;\n};\n\nint main() {\n    Reading r;\n    cout << sizeof(r) << endl;\n    return 0;\n}", "options": ["16", "9", "12", "8"], "correct": 0, "explain": "score fills 0-7, grade sits at 8, and tail padding rounds to a multiple of 8: <b>16</b>."}},
+      {"concept": "Struct padding", "topic": "Memory layout", "version": 1, "title": "A double demands an 8-byte boundary", "goal": "One double in the middle can double the record. A field must start at an offset that is a multiple of its <b>alignment</b>, so the compiler inserts <b>padding bytes</b> that belong to no field. <b>sizeof</b> counts them. Exact sizes are the platform's choice — ask the machine with sizeof, never assume.", "stories": {"health": "A clinic sample pairs a kind letter, a measured value, and a flag, and prints the record size.", "psych": "A study sample pairs a kind letter, a measured value, and a flag, and prints the record size.", "business": "A pricing sample pairs a kind letter, a measured value, and a flag, and prints the record size.", "arts": "A stage sample pairs a kind letter, a measured value, and a flag, and prints the record size."}, "code": ["#include <iostream>", "using namespace std;", "", "struct Sample {", "    char kind;", "    double value;", "    char flag;", "};", "", "int main() {", "    Sample s;", "    cout << sizeof(s) << endl;", "    return 0;", "}"], "question": "What will this program print? (Sizes are those of a typical 64-bit platform: char 1 byte, int 4, double 8.)", "options": ["24", "10", "16", "18"], "correct": 0, "diagnoses": {"1": {"step": 2, "text": "10 is the field sum, 1 + 8 + 1. value needs 8-byte alignment, so seven padding bytes push it to offset 8, and tail padding after flag rounds 17 up to 24. Named misconception: <b>sizeof is the sum of the fields</b>."}, "2": {"step": 3, "text": "16 stops after value and forgets flag plus its tail padding. flag is at offset 16, and the size rounds to a multiple of 8: 24. Named misconception: <b>the record ends at its biggest field</b>."}, "3": {"step": 3, "text": "18 allows the gap before value but rounds the end to an even number. The record's alignment is 8, so 17 rounds to 24, not 18. Named misconception: <b>sizes round to even</b>."}}, "steps": [{"line": 4, "vars": {"s.kind": ["char", "? (offset 0)"]}, "out": "", "note": "kind takes offset 0."}, {"line": 5, "vars": {"s.kind": ["char", "? (offset 0)"], "padding": ["padding", "7 bytes (offsets 1-7)"], "s.value": ["double", "? (offsets 8-15)"]}, "out": "", "note": "<b>The parting step.</b> value is a double with alignment 8: it starts at offset 8, leaving seven padding bytes after kind."}, {"line": 6, "vars": {"s.value": ["double", "? (offsets 8-15)"], "s.flag": ["char", "? (offset 16)"], "tail padding": ["padding", "7 bytes (offsets 17-23)"]}, "out": "", "note": "flag sits at offset 16; tail padding rounds the record to a multiple of 8."}, {"line": 11, "vars": {"sizeof(s)": ["size_t", "24"]}, "out": "24", "note": "1 + 7 padding + 8 + 1 + 7 tail padding = <b>24</b> for ten bytes of fields."}], "hints": ["Line to watch: double value; — which offsets may an 8-byte-aligned field start at?", "Boxes that move: two padding boxes, one before value and one after flag.", "The rule: the largest alignment in the struct sets both the internal gaps and the tail rounding."], "modify": {"prompt": "flag is removed, leaving char kind; double value; What prints now?", "code": "#include <iostream>\nusing namespace std;\n\nstruct Sample {\n    char kind;\n    double value;\n};\n\nint main() {\n    Sample s;\n    cout << sizeof(s) << endl;\n    return 0;\n}", "options": ["16", "9", "24", "12"], "correct": 0, "explain": "kind at 0, seven padding bytes, value at 8-15, and no tail padding needed: <b>16</b>."}},
+      {"concept": "Struct padding", "topic": "Memory layout", "version": 1, "title": "Grouping the small fields shrinks the record", "goal": "Same fields, kinder order, smaller record. A field must start at an offset that is a multiple of its <b>alignment</b>, so the compiler inserts <b>padding bytes</b> that belong to no field. <b>sizeof</b> counts them. Exact sizes are the platform's choice — ask the machine with sizeof, never assume.", "stories": {"health": "A clinic sample stores its measured value first, then two letters, and prints the record size.", "psych": "A study sample stores its measured value first, then two letters, and prints the record size.", "business": "A pricing sample stores its measured value first, then two letters, and prints the record size.", "arts": "A stage sample stores its measured value first, then two letters, and prints the record size."}, "code": ["#include <iostream>", "using namespace std;", "", "struct Sample {", "    double value;", "    char kind;", "    char flag;", "};", "", "int main() {", "    Sample s;", "    cout << sizeof(s) << endl;", "    return 0;", "}"], "question": "What will this program print? (Sizes are those of a typical 64-bit platform: char 1 byte, int 4, double 8.)", "options": ["16", "10", "24", "12"], "correct": 0, "diagnoses": {"1": {"step": 3, "text": "10 is the field sum. kind and flag fill offsets 8 and 9, then six tail-padding bytes round the size to a multiple of 8: 16. Named misconception: <b>sizeof is the sum of the fields</b>."}, "2": {"step": 2, "text": "24 was the size when the chars were split around the double. Grouped together after it, they share one tail gap instead of causing two. Named misconception: <b>field order cannot change the size</b>."}, "3": {"step": 3, "text": "12 rounds 10 up to a multiple of 4, but the double makes the record's alignment 8, so the size must be a multiple of 8: 16. Named misconception: <b>alignment is always 4</b>."}}, "steps": [{"line": 4, "vars": {"s.value": ["double", "? (offsets 0-7)"]}, "out": "", "note": "value starts at offset 0, already on an 8-byte boundary. No gap before it."}, {"line": 6, "vars": {"s.value": ["double", "? (offsets 0-7)"], "s.kind": ["char", "? (offset 8)"], "s.flag": ["char", "? (offset 9)"]}, "out": "", "note": "<b>The parting step.</b> Both chars pack into offsets 8 and 9, right after the double. One shared gap remains instead of two."}, {"line": 11, "vars": {"s.flag": ["char", "? (offset 9)"], "tail padding": ["padding", "6 bytes (offsets 10-15)"], "sizeof(s)": ["size_t", "16"]}, "out": "16", "note": "8 + 1 + 1 + 6 tail padding = <b>16</b> — eight bytes smaller than the split order."}], "hints": ["Line to watch: the field order itself. Which field has the strictest alignment, and where does it sit?", "Boxes that move: only one padding box this time, at the tail.", "The rule: order fields largest-alignment first and group the small ones; padding shrinks."], "modify": {"prompt": "A third char is added after flag: char tag; What prints now?", "code": "#include <iostream>\nusing namespace std;\n\nstruct Sample {\n    double value;\n    char kind;\n    char flag;\n<mark>    char tag;</mark>\n};\n\nint main() {\n    Sample s;\n    cout << sizeof(s) << endl;\n    return 0;\n}", "options": ["16", "17", "24", "11"], "correct": 0, "explain": "tag takes offset 10, inside what was tail padding. The size is still <b>16</b>: the new field was free."}},
+      {"concept": "Struct padding", "topic": "Memory layout", "version": 1, "title": "Two orders, two sizes, same fields", "goal": "Field order is a size decision, not just a style decision. A field must start at an offset that is a multiple of its <b>alignment</b>, so the compiler inserts <b>padding bytes</b> that belong to no field. <b>sizeof</b> counts them. Exact sizes are the platform's choice — ask the machine with sizeof, never assume.", "stories": {"health": "A clinic app defines the same record two ways and prints both sizes.", "psych": "A study app defines the same record two ways and prints both sizes.", "business": "A pricing app defines the same record two ways and prints both sizes.", "arts": "A stage app defines the same record two ways and prints both sizes."}, "code": ["#include <iostream>", "using namespace std;", "", "struct A { char x; int n; char y; };", "struct B { int n; char x; char y; };", "", "int main() {", "    cout << sizeof(A) << \" \" << sizeof(B) << endl;", "    return 0;", "}"], "question": "What will this program print? (Sizes are those of a typical 64-bit platform: char 1 byte, int 4, double 8.)", "options": ["12 8", "6 6", "8 8", "12 12"], "correct": 0, "diagnoses": {"1": {"step": 2, "text": "6 is the field sum for both. A pads after each char (12); B groups the chars and pads once at the tail (8). Named misconception: <b>sizeof is the sum of the fields</b>."}, "2": {"step": 2, "text": "B is indeed 8, but A is not: x at 0, padding 1-3, n at 4-7, y at 8, tail padding 9-11 gives 12. Named misconception: <b>field order cannot change the size</b>."}, "3": {"step": 3, "text": "A is indeed 12, but B groups x and y at offsets 4 and 5 with two tail-padding bytes: 8. Named misconception: <b>every char costs four bytes</b>."}}, "steps": [{"line": 3, "vars": {"A.x": ["char", "offset 0"], "A padding": ["padding", "3 bytes (offsets 1-3)"], "A.n": ["int", "offsets 4-7"], "A.y": ["char", "offset 8"], "A tail": ["padding", "3 bytes (offsets 9-11)"]}, "out": "", "note": "A splits its chars around the int: two gaps, twelve bytes total."}, {"line": 4, "vars": {"B.n": ["int", "offsets 0-3"], "B.x": ["char", "offset 4"], "B.y": ["char", "offset 5"], "B tail": ["padding", "2 bytes (offsets 6-7)"]}, "out": "", "note": "<b>The parting step.</b> B groups its chars after the int: one tail gap, eight bytes total. Same fields, different order, different size."}, {"line": 7, "vars": {"sizeof(A)": ["size_t", "12"], "sizeof(B)": ["size_t", "8"]}, "out": "12 8", "note": "It prints <b>12 8</b>."}], "hints": ["Line to watch: the two struct definitions. Count gaps in each layout.", "Boxes that move: A has two padding boxes; B has one.", "The rule: sort fields by alignment, largest first, to minimise padding."], "modify": {"prompt": "B gains a double at the front: struct B { double d; int n; char x; char y; }; What prints now?", "code": "#include <iostream>\nusing namespace std;\n\nstruct A { char x; int n; char y; };\n<mark>struct B { double d; int n; char x; char y; };</mark>\n\nint main() {\n    cout << sizeof(A) << \" \" << sizeof(B) << endl;\n    return 0;\n}", "options": ["12 16", "12 14", "12 24", "12 32"], "correct": 0, "explain": "B: d at 0-7, n at 8-11, x at 12, y at 13, tail padding 14-15 to a multiple of 8: 16. It prints <b>12 16</b>."}},
+      {"concept": "Struct padding", "topic": "Memory layout", "version": 1, "title": "An array pays the padding on every element", "goal": "Padding is per record, so arrays multiply it. A field must start at an offset that is a multiple of its <b>alignment</b>, so the compiler inserts <b>padding bytes</b> that belong to no field. <b>sizeof</b> counts them. Exact sizes are the platform's choice — ask the machine with sizeof, never assume.", "stories": {"health": "A clinic app stores three samples in an array and prints one record's size and the array's size.", "psych": "A study app stores three samples in an array and prints one record's size and the array's size.", "business": "A pricing app stores three samples in an array and prints one record's size and the array's size.", "arts": "A stage app stores three samples in an array and prints one record's size and the array's size."}, "code": ["#include <iostream>", "using namespace std;", "", "struct Sample {", "    char kind;", "    double value;", "};", "", "int main() {", "    Sample a[3];", "    cout << sizeof(Sample) << \" \" << sizeof(a) << endl;", "    return 0;", "}"], "question": "What will this program print? (Sizes are those of a typical 64-bit platform: char 1 byte, int 4, double 8.)", "options": ["16 48", "9 27", "16 27", "9 48"], "correct": 0, "diagnoses": {"1": {"step": 2, "text": "9 and 27 use the field sum, 1 + 8. Each Sample is really 16 (kind, seven padding, value), and the array holds three whole records: 48. Named misconception: <b>sizeof is the sum of the fields</b>."}, "2": {"step": 3, "text": "One Sample is 16, but the array is three records back to back, padding included in each: 3 x 16 = 48, not 27. Named misconception: <b>padding is paid once per array</b>."}, "3": {"step": 2, "text": "The array total 48 is right, which means one record is 48 / 3 = 16, not the 9-byte field sum. Named misconception: <b>an element can be smaller than its stride</b>."}}, "steps": [{"line": 4, "vars": {"a[0].kind": ["char", "offset 0"], "a[0] padding": ["padding", "7 bytes (offsets 1-7)"], "a[0].value": ["double", "offsets 8-15"]}, "out": "", "note": "One Sample: kind, seven padding bytes, value. Sixteen bytes, of which nine are fields."}, {"line": 9, "vars": {"a[0]": ["Sample", "16 bytes"], "a[1]": ["Sample", "16 bytes"], "a[2]": ["Sample", "16 bytes"]}, "out": "", "note": "<b>The parting step.</b> The array is three whole records, each carrying its own padding, so every value stays 8-byte aligned."}, {"line": 10, "vars": {"sizeof(Sample)": ["size_t", "16"], "sizeof(a)": ["size_t", "48"]}, "out": "16 48", "note": "It prints <b>16 48</b>."}], "hints": ["Line to watch: Sample a[3]; — how many whole records, padding included, does the array hold?", "Boxes that move: three record boxes, each with its own padding box inside.", "The rule: sizeof(array) = count x sizeof(element), and sizeof(element) already includes padding."], "modify": {"prompt": "The array grows to four samples: Sample a[4]; What prints now?", "code": "#include <iostream>\nusing namespace std;\n\nstruct Sample {\n    char kind;\n    double value;\n};\n\nint main() {\n<mark>    Sample a[4];</mark>\n    cout << sizeof(Sample) << \" \" << sizeof(a) << endl;\n    return 0;\n}", "options": ["16 64", "16 36", "9 36", "16 48"], "correct": 0, "explain": "One record is still 16; four records are 4 x 16 = 64. It prints <b>16 64</b>."}}
     ];
 
     /* ---------------- State (persisted in this browser — see persistence block at the end) ---------------- */
@@ -17392,7 +17453,7 @@ int main() {
                modSelected: -1, modDone: false, modCorrect: null,
                pair: false, pairASelected: -1, pairALocked: false,
                pairBSelected: -1, pairBLocked: false, jointSelected: -1, jointLocked: false, rationale: "", muddy: 0,
-               confidence: "", followSel: -1, followLocked: false, followCorrect: null,
+               confidence: "", followSel: -1, followLocked: false, followCorrect: null, followDate: "",
                teachBack: "", lastDuel: "", reSel: -1, reLocked: false, reCorrect: null, reAtStep: -1, bpLine: 0, bpVals: {}, bpLocked: false, bpRight: -1, bpTotal: 0, bpAtStep: -1, nsOn: false, nsPicks: {}, nsRight: 0, nsTotal: 0, watchExpr: "", lockSecs: -1, boxPred: {}, stage2: false, firstSel: -1, firstLocked: false, secondSel: -1, invSel: -1, trapStyle: false, hintsUsed: 0, exVer: 0 };
     }
     var state = {
@@ -17630,7 +17691,9 @@ int main() {
       { name: "Static — state that outlives the call", list: [221, 222, 223, 224, 225, 226] },
       { name: "Operators — overloading", list: [227, 228, 229, 230, 231, 232] },
       { name: "Binary search — the live interval", list: [233, 234, 235, 236, 237, 238] },
-      { name: "Numbers — cmath & numeric functions", list: [239, 240, 241, 242, 243, 244] }
+      { name: "Numbers — cmath & numeric functions", list: [239, 240, 241, 242, 243, 244] },
+      { name: "Recursion — memoization", list: [245, 246, 247, 248, 249, 250] },
+      { name: "Memory — struct padding & alignment", list: [251, 252, 253, 254, 255, 256] }
     ];
     function renderExNav() {
       var box = $("exnav"); box.innerHTML = ""; box.className = "ex-groups";
@@ -19973,6 +20036,9 @@ int main() {
       { key: "sortf", label: "one pass puts one value in its final place — it does not finish the sort", match: /Sorting/,
         code: ["#include <iostream>", "using namespace std;", "", "int main() {", "    int a[3] = {4, 2, 3};", "    int m = 0;", "    if (a[1] < a[m]) m = 1;", "    if (a[2] < a[m]) m = 2;", "    int t = a[0]; a[0] = a[m]; a[m] = t;", "    cout << a[0] << \" \" << a[1] << \" \" << a[2] << endl;", "    return 0;", "}"],
         correct: "2 4 3", wrong: "2 3 4" },
+      { key: "structpad", label: "sizeof counts padding: fields start at aligned offsets and the record rounds up", match: /Struct padding/, hand: true,
+        code: ["#include <iostream>", "using namespace std;", "", "struct S { char c; double d; };", "", "int main() {", "    cout << sizeof(S) << endl;", "    return 0;", "}"],
+        correct: "16", wrong: "9" },
       { key: "structcopy", label: "a struct copy is its own record — assignment and by-value passing copy the fields, never share them", match: /Structs · (assignment copies|passing by value)/, hand: true,
         code: ["#include <iostream>", "using namespace std;", "", "struct Pt { int x; int y; };", "", "int main() {", "    Pt a;", "    a.x = 1;", "    a.y = 2;", "    Pt b;", "    b = a;", "    b.x = 9;", "    cout << a.x << \" \" << b.x << endl;", "    return 0;", "}"],
         correct: "1 9", wrong: "9 9" },
@@ -20090,6 +20156,7 @@ int main() {
           if (s.followSel < 0) return;
           s.followLocked = true;
           s.followCorrect = cands[s.followSel] === fu.correctOut;
+          try { var _fd = new Date(); s.followDate = _fd.getFullYear() + "-" + String(_fd.getMonth() + 1).padStart(2, "0") + "-" + String(_fd.getDate()).padStart(2, "0"); } catch (e) {}
           announce(s.followCorrect ? "Follow-up: repair held." : "Follow-up: the same misconception is still active — " + fu.fam.label + ".");
           renderAll();
           if (typeof tfSave === "function") tfSave();
@@ -30651,6 +30718,164 @@ int main() {
       });
     })();
 
+
+    /* ---------------- State machines: predict the next state ----------------
+       A mode, not tracer exercises: a small machine, an input tape, and at
+       each symbol the student predicts the next state before it is
+       revealed. Ends in accept or reject. Progress is on-device only
+       (tracefirst-statemachine-v1): rounds completed and best score. */
+    var SM_ROUNDS = [
+      { title: "Validating a signed decimal", tag: "State machines · scanners",
+        task: "A number checker reads one character at a time. It accepts only if the whole input is a signed decimal with digits on both sides of the point. Predict the next state at each character.",
+        states: ["Start", "Sign", "Digits", "Point", "Fraction", "Reject"], start: "Start", accept: ["Digits", "Fraction"],
+        input: ["-", "1", "2", ".", "5"],
+        trans: { "Start|-": "Sign", "Sign|1": "Digits", "Digits|2": "Digits", "Digits|.": "Point", "Point|5": "Fraction" },
+        why: ["A leading minus is allowed once, at the very start: Start moves to Sign.", "A digit after the sign begins the whole-number part: Sign moves to Digits.", "Another digit keeps the machine in Digits — the state remembers 'a valid whole part so far', not the value.", "The point is only legal after digits: Digits moves to Point, which still needs a digit after it.", "A digit after the point completes the fraction: Point moves to Fraction, an accepting state."] },
+      { title: "Scanning a block comment", tag: "State machines · scanners",
+        task: "A compiler scanner walks source text. Inside /* ... */ everything is comment until the closing */. The machine accepts if it ends back in ordinary code. Predict the next state at each character.",
+        states: ["Code", "Slash", "Comment", "Star", "Reject"], start: "Code", accept: ["Code"],
+        input: ["a", "/", "*", "x", "*", "/", "b"],
+        trans: { "Code|a": "Code", "Code|/": "Slash", "Slash|*": "Comment", "Comment|x": "Comment", "Comment|*": "Star", "Star|/": "Code", "Code|b": "Code" },
+        why: ["An ordinary letter in code changes nothing: the machine stays in Code.", "A slash might open a comment, so the machine waits in Slash for the next character.", "Slash followed by star opens the comment: Slash moves to Comment.", "Inside a comment, ordinary characters are swallowed: the machine stays in Comment.", "A star inside a comment might close it: Comment moves to Star and waits.", "Star followed by slash closes the comment: back to Code.", "Ordinary code again: the machine stays in Code, an accepting state."] },
+      { title: "A vending machine that takes coins", tag: "State machines · controllers",
+        task: "A drink costs 50 cents. Q is a quarter (25), D is a dime (10). The machine remembers only how much it holds, capped at Paid. Predict the next state at each coin.",
+        states: ["0c", "10c", "25c", "35c", "50c+", "Reject"], start: "0c", accept: ["50c+"],
+        input: ["Q", "D", "Q"],
+        trans: { "0c|Q": "25c", "25c|D": "35c", "35c|Q": "50c+" },
+        why: ["A quarter from empty: 0c moves to 25c.", "A dime adds ten: 25c moves to 35c. The state is the running total, nothing more.", "Another quarter takes the total to 60, past the price: 35c moves to 50c+, the accepting Paid state."] },
+      { title: "Parity: an even number of ones", tag: "State machines · protocols",
+        task: "A parity checker accepts a bit string only if it contains an even number of 1 bits. It remembers one bit of information: even so far, or odd so far. Predict the next state at each bit.",
+        states: ["Even", "Odd"], start: "Even", accept: ["Even"],
+        input: ["1", "0", "1", "1"],
+        trans: { "Even|1": "Odd", "Odd|0": "Odd", "Odd|1": "Even", "Even|1b": "Odd" },
+        seq: ["Odd", "Odd", "Even", "Odd"],
+        why: ["The first 1 makes the count odd: Even flips to Odd.", "A 0 changes no count: the machine stays in Odd.", "The second 1 makes the count even again: Odd flips back to Even.", "The third 1 makes it odd once more: Even flips to Odd, which does not accept."] },
+      { title: "Scanning an identifier", tag: "State machines · scanners",
+        task: "A name must start with a letter; after that, letters, digits and underscores may follow. This input starts with a digit. Predict the next state at each character — Reject swallows everything after it.",
+        states: ["Start", "Name", "Reject"], start: "Start", accept: ["Name"],
+        input: ["1", "a", "_"],
+        trans: { "Start|1": "Reject", "Reject|a": "Reject", "Reject|_": "Reject" },
+        why: ["A digit cannot open a name: Start falls into Reject on the first character.", "Reject is a trap state: once in, every symbol stays in Reject. The later letter cannot rescue the name.", "Still Reject. The whole input is refused, however good the tail looks."] },
+      { title: "A connection handshake", tag: "State machines · protocols",
+        task: "A connection opens with SYN, is answered with ACK, carries DATA, and closes with FIN. Each message moves the connection to a new state. Predict the next state at each message.",
+        states: ["Closed", "SynSent", "Established", "Closing", "Reject"], start: "Closed", accept: ["Closed"],
+        input: ["SYN", "ACK", "DATA", "FIN", "ACK"],
+        trans: { "Closed|SYN": "SynSent", "SynSent|ACK": "Established", "Established|DATA": "Established", "Established|FIN": "Closing", "Closing|ACK": "Closed" },
+        why: ["SYN asks to open: Closed moves to SynSent, waiting for the answer.", "ACK answers the SYN: SynSent moves to Established. Data may flow now.", "DATA inside an established connection changes no state: it stays Established.", "FIN asks to close: Established moves to Closing, waiting for the final acknowledgement.", "The final ACK completes the close: Closing returns to Closed, where the machine accepts a cleanly finished connection."] }
+    ];
+    var SM_KEY = "tracefirst-statemachine-v1";
+    function smLoad() {
+      try { var d = JSON.parse(window.localStorage.getItem(SM_KEY) || "{}"); if (d && typeof d === "object") return { done: d.done || {}, best: d.best || {} }; } catch (e) {}
+      return { done: {}, best: {} };
+    }
+    function smSave(d) { try { window.localStorage.setItem(SM_KEY, JSON.stringify(d)); } catch (e) {} }
+    function smDoneCount() { var d = smLoad(); return SM_ROUNDS.filter(function (_, i) { return d.done[i]; }).length; }
+    var smState = { round: 0, pos: 0, cur: null, sel: "", locked: false, right: 0, finished: false, lastRight: null };
+    function smRound() { return SM_ROUNDS[smState.round]; }
+    function smNextState(r, from, sym, pos) {
+      if (r.seq) return r.seq[pos];
+      return r.trans[from + "|" + sym] || "Reject";
+    }
+    function smStart(round) {
+      smState.round = round; smState.pos = 0; smState.cur = SM_ROUNDS[round].start;
+      smState.sel = ""; smState.locked = false; smState.right = 0; smState.finished = false; smState.lastRight = null;
+      renderStateMachine();
+    }
+    function renderStateMachine() {
+      var r = smRound(); if (!r) return;
+      if (!smState.cur) smState.cur = r.start;
+      var d = smLoad();
+      $("sm-tag").textContent = r.tag;
+      $("sm-title").textContent = "Round " + (smState.round + 1) + " of " + SM_ROUNDS.length + " — " + r.title;
+      $("sm-task").textContent = r.task;
+      $("sm-scorebar").innerHTML = '<span class="metric"><strong>' + smDoneCount() + " / " + SM_ROUNDS.length + '</strong> <span>machines finished</span></span>' +
+        '<span class="metric"><strong>' + smState.right + " / " + r.input.length + '</strong> <span>next states called right this round</span></span>';
+      var nav = $("sm-nav"); nav.innerHTML = "";
+      SM_ROUNDS.forEach(function (rr, i) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "ex-btn";
+        b.setAttribute("aria-current", i === smState.round ? "true" : "false");
+        b.setAttribute("aria-label", "State machine round " + (i + 1) + ": " + rr.title + (d.done[i] ? " (finished)" : ""));
+        b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="ex-row-title">' + esc(rr.title) + '</span><span class="status ' + (d.done[i] ? "good" : "") + '">' + (d.done[i] ? "finished" : "not started") + "</span>";
+        b.addEventListener("click", function () { smStart(i); });
+        nav.appendChild(b);
+      });
+      $("sm-states").innerHTML = r.states.map(function (st) {
+        var cur = st === smState.cur, acc = r.accept.indexOf(st) >= 0;
+        return '<span class="sm-state' + (cur ? " sm-current" : "") + (acc ? " sm-accept" : "") + '"' + (cur ? ' aria-current="true"' : "") + ">" + esc(st) + (acc ? ' <span class="sm-acc-label">(accepting)</span>' : "") + (cur ? ' <span class="sm-cur-label">— you are here</span>' : "") + "</span>";
+      }).join('<span class="sm-arrow" aria-hidden="true">·</span>');
+      $("sm-tape").innerHTML = r.input.map(function (sym, i) {
+        var cls = i < smState.pos ? "sm-done" : (i === smState.pos && !smState.finished ? "sm-next" : "");
+        return '<span class="sm-sym ' + cls + '"' + (i === smState.pos && !smState.finished ? ' aria-current="true"' : "") + ">" + esc(sym) + "</span>";
+      }).join("");
+      var rows = Object.keys(r.trans).filter(function (k) { return !/b$/.test(k); }).map(function (k) {
+        var parts = k.split("|");
+        return "<tr><td>" + esc(parts[0]) + "</td><td>" + esc(parts[1]) + "</td><td>" + esc(r.trans[k]) + "</td></tr>";
+      }).join("");
+      if (r.seq) rows = "<tr><td>Even</td><td>1</td><td>Odd</td></tr><tr><td>Odd</td><td>1</td><td>Even</td></tr><tr><td>Even or Odd</td><td>0</td><td>unchanged</td></tr>";
+      $("sm-table-body").innerHTML = rows;
+      var msg = $("sm-msg"), opts = $("sm-options"), lock = $("sm-lock"), next = $("sm-next");
+      if (smState.finished) {
+        var acc2 = r.accept.indexOf(smState.cur) >= 0;
+        opts.innerHTML = ""; lock.hidden = true; next.hidden = true;
+        msg.hidden = false;
+        msg.className = "make-msg " + (acc2 ? "good" : "info") + " show";
+        msg.innerHTML = "<strong>" + (acc2 ? "Accepted." : "Rejected.") + "</strong> The machine ended in <strong>" + esc(smState.cur) + "</strong>" +
+          (acc2 ? ", an accepting state." : ", which is not an accepting state (" + r.accept.map(esc).join(", ") + ").") +
+          " You called " + smState.right + " of " + r.input.length + " next states right. " +
+          (smState.round < SM_ROUNDS.length - 1 ? "Try the next machine, or run this one again." : "That was the last machine — run any of them again from the list above.");
+        return;
+      }
+      var sym = r.input[smState.pos];
+      $("sm-prompt").innerHTML = "The machine is in <strong>" + esc(smState.cur) + "</strong>. The next symbol is <strong>" + esc(sym) + "</strong>. Which state does it move to?";
+      opts.innerHTML = "";
+      r.states.forEach(function (st) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "opt-btn";
+        b.setAttribute("aria-pressed", smState.sel === st ? "true" : "false");
+        b.disabled = smState.locked;
+        b.innerHTML = "<span>" + esc(st) + "</span>";
+        b.addEventListener("click", function () { if (!smState.locked) { smState.sel = st; renderStateMachine(); } });
+        opts.appendChild(b);
+      });
+      lock.hidden = smState.locked; lock.disabled = !smState.sel;
+      next.hidden = !smState.locked;
+      next.textContent = smState.pos >= r.input.length - 1 ? "Finish: accept or reject?" : "Next symbol";
+      if (smState.locked) {
+        var actual = smNextState(r, smState.cur, sym, smState.pos);
+        msg.hidden = false;
+        msg.className = "make-msg " + (smState.lastRight ? "good" : "info") + " show";
+        msg.innerHTML = (smState.lastRight ? "<strong>Right.</strong> " : "<strong>Not quite.</strong> You predicted <strong>" + esc(smState.sel) + "</strong>; the machine moves to <strong>" + esc(actual) + "</strong>. ") + esc(r.why[smState.pos] || "");
+      } else {
+        msg.hidden = true; msg.innerHTML = "";
+      }
+    }
+    (function wireStateMachine() {
+      var lock = $("sm-lock"), next = $("sm-next"), restart = $("sm-restart"), nextRound = $("sm-next-round");
+      if (!lock) return;
+      lock.addEventListener("click", function () {
+        var r = smRound(); if (!smState.sel || smState.locked || smState.finished) return;
+        var actual = smNextState(r, smState.cur, r.input[smState.pos], smState.pos);
+        smState.locked = true; smState.lastRight = smState.sel === actual;
+        if (smState.lastRight) smState.right++;
+        announce(smState.lastRight ? "Right. The machine moves to " + actual + "." : "Not quite. The machine moves to " + actual + ".");
+        renderStateMachine();
+      });
+      next.addEventListener("click", function () {
+        var r = smRound(); if (!smState.locked) return;
+        smState.cur = smNextState(r, smState.cur, r.input[smState.pos], smState.pos);
+        smState.pos++; smState.sel = ""; smState.locked = false; smState.lastRight = null;
+        if (smState.pos >= r.input.length) {
+          smState.finished = true;
+          var d = smLoad(); d.done[smState.round] = true;
+          if (!(d.best[smState.round] >= smState.right)) d.best[smState.round] = smState.right;
+          smSave(d);
+          announce("Machine finished in " + smState.cur + ": " + (r.accept.indexOf(smState.cur) >= 0 ? "accepted." : "rejected."));
+        }
+        renderStateMachine();
+      });
+      restart.addEventListener("click", function () { smStart(smState.round); });
+      nextRound.addEventListener("click", function () { smStart((smState.round + 1) % SM_ROUNDS.length); });
+    })();
+
     /* ---------------- Mode toggle ---------------- */
     function setMode(mode) {
       stopPlayback();
@@ -30670,8 +30895,9 @@ int main() {
       $("mutant-mode").hidden = mode !== "mutant";
       $("diag-mode").hidden = mode !== "diag";
       $("teachwall-mode").hidden = mode !== "teachwall";
+      $("statemachine-mode").hidden = mode !== "statemachine";
       $("make-mode").hidden = mode !== "make";
-      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","teachwall","make"].forEach(function(m){
+      ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","teachwall","statemachine","make"].forEach(function(m){
         var b = $("mode-" + m);
         b.setAttribute("aria-selected", mode === m ? "true" : "false");
         b.setAttribute("aria-pressed", mode === m ? "true" : "false");
@@ -30692,6 +30918,7 @@ int main() {
       if (mode === "mutant") renderMutant();
       if (mode === "diag") renderWpred();
       if (mode === "teachwall") renderTeachWall();
+      if (mode === "statemachine") renderStateMachine();
       if (mode === "make") renderMake();
       if (typeof renderRoute === "function") { routeLastSig = ""; renderRoute(); }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -30712,12 +30939,13 @@ int main() {
     $("mode-mutant").addEventListener("click", function () { setMode("mutant"); });
     $("mode-diag").addEventListener("click", function () { setMode("diag"); });
     $("mode-teachwall").addEventListener("click", function () { setMode("teachwall"); });
+    $("mode-statemachine").addEventListener("click", function () { setMode("statemachine"); });
     $("mode-make").addEventListener("click", function () { setMode("make"); });
 
 
     /* ---------------- Mode tabs: arrow-key navigation ---------------- */
     (function(){
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","teachwall","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","teachwall","statemachine","make"];
       var tablist = document.getElementById("mode-tablist");
       if (tablist) tablist.addEventListener("keydown", function(e){
         if (!(e.target.classList && e.target.classList.contains("mode-btn"))) return;
@@ -30738,12 +30966,12 @@ int main() {
        and the tab bar is untouched. */
     var MODE_NAMES = {
       bolt: "Bolt's World", tracer: "Prediction Tracer", gym: "Debugging Gym", refactor: "Rewrite Practice",
-      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", teachwall: "Teach-back wall", make: "Make"
+      translator: "Error Translator", challenges: "Challenges", bridge: "Bridge", order: "Order the Lines", match: "Which line printed that?", perr: "Predict the error", owncode: "Trace your own code", spot: "Spot the difference", pinv: "Predict the input", mutant: "Kill the mutant", diag: "Diagnose the wrong prediction", teachwall: "Teach-back wall", statemachine: "State Machines", make: "Make"
     };
     var drawerIsOpen = false;
     var drawerHideTimer = null;
     function currentModeKey() {
-      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","teachwall","make"];
+      var order = ["bolt","tracer","gym","refactor","translator","challenges","bridge","order","match","perr","owncode","spot","pinv","mutant","diag","teachwall","statemachine","make"];
       for (var i = 0; i < order.length; i++) {
         var b = $("mode-" + order[i]);
         if (b && b.getAttribute("aria-selected") === "true") return order[i];
@@ -30765,6 +30993,7 @@ int main() {
         if (mode === "mutant" && typeof mutantDoneCount === "function") return mutantDoneCount() + " / " + MUTANT_ROUNDS.length;
         if (mode === "diag" && typeof diagDoneCount === "function") return diagDoneCount() + " / " + DIAG_ROUNDS.length;
         if (mode === "teachwall" && typeof teachWallDoneCount === "function") return teachWallDoneCount() + " / " + TEACHWALL_PROMPTS.length;
+        if (mode === "statemachine" && typeof smDoneCount === "function") return smDoneCount() + " / " + SM_ROUNDS.length;
         if (mode === "make" && typeof makeDoneCount === "function") return makeDoneCount() + " / " + MAKE_PROMPTS.length;
       } catch (e) {}
       return "";
@@ -30924,6 +31153,7 @@ int main() {
         }
         lines.push("");
       });
+      if (typeof retJournalLines === "function") retJournalLines().forEach(function (l) { lines.push(l); });
       return lines.join("\n");
     }
     var exportBtn = $("export-journal-btn");
@@ -31391,6 +31621,8 @@ int main() {
         if (!L) return;
         var em = L.match(/^Exercise\s*:\s*(\d+)\s*(?:[-–—]\s*(.*))?$/i) || L.match(/^Exercise\s+(\d+)\b\s*(?:[-–—]\s*(.*))?$/i);
         if (em) { var cleanTitle = (em[2]||"").replace(/\s*\(pair\)\s*$/i, "").trim(); cur = { num: parseInt(em[1],10), title: cleanTitle, prediction:null, correct:null, verdict:null, parting:null }; entries++; ensure(cur.num); if (cur.title && !agg[cur.num].title) agg[cur.num].title = cur.title; return; }
+        var rm = L.match(/^Retention probe:\s*(.+?)\s*\|\s*repaired\s+(\d{4}-\d{2}-\d{2})\s*\|\s*probe\s+(\d{4}-\d{2}-\d{2})\s*\|\s*(retained|relapsed)/i);
+        if (rm) { if (!agg.__retention) agg.__retention = { retained: 0, relapsed: 0, byLabel: {} }; var rk = rm[1].trim(); if (!agg.__retention.byLabel[rk]) agg.__retention.byLabel[rk] = { retained: 0, relapsed: 0 }; agg.__retention[rm[4].toLowerCase()]++; agg.__retention.byLabel[rk][rm[4].toLowerCase()]++; return; }
         if (!cur) return;
         var pm = L.match(/^Prediction\s*:\s*(.+)$/i); if (pm) { cur.prediction = pm[1].trim().replace(/\s*\(pair\)\s*$/i, "").trim(); return; }
         var cfm = L.match(/^Confidence\s*:\s*(.+)$/i); if (cfm) { cur.confidence = /^not sure/i.test(cfm[1].trim()) ? "unsure" : (/^sure/i.test(cfm[1].trim()) ? "sure" : ""); return; }
@@ -31443,7 +31675,7 @@ int main() {
       if (!raw.trim()) { countEl.textContent = "Nothing to build from yet — paste a journal or load journal files first."; resultBox.innerHTML = ""; return; }
       var parsed = parseJournals(raw);
       var nums = Object.keys(parsed.agg).map(function(k){return parseInt(k,10);}).filter(function(n){ return parsed.agg[n].attempts > 0; }).sort(function(a,b){return a-b;});
-      if (!nums.length) { countEl.textContent = "Read " + parsed.journalCount + " journal(s), but found no parseable exercise entries. Check that the text includes lines like \u201CExercise: 1 - ...\u201D, \u201CPrediction:\u201D and \u201CVerdict:\u201D."; resultBox.innerHTML = ""; return; }
+      if (!nums.length && !(parsed.agg.__retention && (parsed.agg.__retention.retained + parsed.agg.__retention.relapsed) > 0)) { countEl.textContent = "Read " + parsed.journalCount + " journal(s), but found no parseable exercise entries. Check that the text includes lines like \u201CExercise: 1 - ...\u201D, \u201CPrediction:\u201D and \u201CVerdict:\u201D."; resultBox.innerHTML = ""; return; }
       countEl.textContent = "Read " + parsed.journalCount + " journal" + (parsed.journalCount===1?"":"s") + " — " + parsed.entries + " exercise entries found, " + nums.reduce(function(s,n){return s+parsed.agg[n].attempts;},0) + " with a verdict.";
       function medOf(arr) { if (!arr || !arr.length) return null; var c = arr.slice().sort(function (x, y) { return x - y; }); var m = Math.floor(c.length / 2); return c.length % 2 ? c[m] : Math.round((c[m - 1] + c[m]) / 2); }
       function fmtSecs(v) { if (v === null || v === undefined) return "—"; if (v < 90) return v + "s"; return Math.floor(v / 60) + "m " + (v % 60 ? (v % 60) + "s" : ""); }
@@ -31456,6 +31688,10 @@ int main() {
         html += '<tr' + (a.wrong > 0 ? ' class="hot"' : '') + '><td><strong>' + n + (title ? " — " + esc(title) : "") + '</strong></td><td>' + a.attempts + '</td><td>' + a.wrong + '</td><td>' + fmtSecs(medOf(a.times)) + '</td><td>' + (a.wrong ? (a.cw + " / " + a.uw) : "—") + '</td><td>' + (a.unaidedAtt ? (a.unaidedRight + " / " + a.unaidedAtt) : "—") + '</td><td>' + (a.hintAtt ? (a.hintRight + " / " + a.hintAtt) : "—") + '</td><td>' + (a.stale ? a.stale + " ⚠" : "0") + '</td><td>' + (a.wrong ? esc(mostCommon(a.wrongPred) || "—") : "—") + '</td><td>' + (a.wrong ? esc(mostCommon(a.parting) || "—") : "—") + '</td></tr>';
       });
       html += "</tbody></table></div>";
+      if (parsed.agg.__retention && (parsed.agg.__retention.retained + parsed.agg.__retention.relapsed) > 0) {
+        var rt = parsed.agg.__retention;
+        html += '<p class="digest-summary"><strong>Delayed retention probes:</strong> ' + rt.retained + " retained, " + rt.relapsed + " relapsed, across " + Object.keys(rt.byLabel).length + " trap famil" + (Object.keys(rt.byLabel).length === 1 ? "y" : "ies") + " (" + Object.keys(rt.byLabel).sort().map(function (k) { return esc(k) + ": " + rt.byLabel[k].retained + " retained / " + rt.byLabel[k].relapsed + " relapsed"; }).join("; ") + "). Each probe is a fresh exercise from the family, taken fourteen days after the repair was recorded on the student's device — retained means the repair survived, relapsed means it needs another pass.</p>";
+      }
       // ---- Time on task: rushed (fast, wrong) vs stalled (slow, right) ----
       var timedNums = nums.filter(function (n) { return parsed.agg[n].times && parsed.agg[n].times.length; });
       if (timedNums.length >= 2) {
@@ -36542,6 +36778,7 @@ var PINV_ROUNDS = [
           followSel: (typeof s.followSel === "number" ? s.followSel : -1),
           followLocked: !!s.followLocked,
           followCorrect: (s.followCorrect === true || s.followCorrect === false) ? s.followCorrect : null,
+          followDate: (typeof s.followDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.followDate)) ? s.followDate : "",
           teachBack: (typeof s.teachBack === "string" && s.teachBack.trim()) ? s.teachBack.trim().slice(0, 240) : "",
           lastDuel: (s.lastDuel === "issued" || s.lastDuel === "challenged") ? s.lastDuel : "",
           reSel: (typeof s.reSel === "number" ? s.reSel : -1),
@@ -36797,6 +37034,7 @@ var PINV_ROUNDS = [
           if (typeof sv.followSel === "number") s.followSel = sv.followSel;
           s.followLocked = !!sv.followLocked;
           s.followCorrect = (sv.followCorrect === true || sv.followCorrect === false) ? sv.followCorrect : null;
+          s.followDate = (typeof sv.followDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sv.followDate)) ? sv.followDate : "";
           if (typeof sv.teachBack === "string" && sv.teachBack.trim()) s.teachBack = sv.teachBack.trim().slice(0, 240);
           if (sv.lastDuel === "issued" || sv.lastDuel === "challenged") s.lastDuel = sv.lastDuel;
           if (typeof sv.reSel === "number") s.reSel = sv.reSel;
@@ -38156,7 +38394,7 @@ var PINV_ROUNDS = [
         try { fu = followFor(ex, tfStripTags(d.text)); } catch (e) { fu = null; }
         if (!fu) return;
         var att = (typeof gapState !== "undefined" && gapState && gapState.attempts) ? gapState.attempts[i] : null;
-        out.push({ idx: i, key: fu.fam.key, label: fu.fam.label, diag: tfStripTags(d.text), date: (att && att.date) || "", followCorrect: s.followCorrect === true });
+        out.push({ idx: i, key: fu.fam.key, label: fu.fam.label, diag: tfStripTags(d.text), date: (att && att.date) || "", followCorrect: s.followCorrect === true, followDate: s.followDate || "" });
       });
       return out;
     }
@@ -38167,19 +38405,23 @@ var PINV_ROUNDS = [
       var rows = Object.keys(byKey).map(function (key) {
         var fs = byKey[key];
         var repaired = fs.some(function (f) { return f.followCorrect; });
+        var repairedDate = "";
+        fs.forEach(function (f) { if (f.followCorrect && f.followDate && (!repairedDate || f.followDate < repairedDate)) repairedDate = f.followDate; });
         if (!repaired) {
           repaired = fs.some(function (f) {
             return EXERCISES.some(function (_ex2, j) {
               if (j === f.idx) return false;
               if (tfFamilyKeyForExercise(j) !== key) return false;
               var a = gapState.attempts[j];
-              return !!(a && a.correct === true && a.date && a.date >= (f.date || ""));
+              var ok = !!(a && a.correct === true && a.date && a.date >= (f.date || ""));
+              if (ok && (!repairedDate || a.date < repairedDate)) repairedDate = a.date;
+              return ok;
             });
           });
         }
         var recent = fs[0];
         fs.forEach(function (f) { if ((f.date || "") > (recent.date || "") || ((f.date || "") === (recent.date || "") && f.idx > recent.idx)) recent = f; });
-        return { key: key, label: fs[0].label, count: fs.length, repaired: repaired, recentDate: recent.date || "", recentDiag: recent.diag };
+        return { key: key, label: fs[0].label, count: fs.length, repaired: repaired, repairedDate: repaired ? repairedDate : "", recentDate: recent.date || "", recentDiag: recent.diag };
       });
       rows.sort(function (a, b) {
         if (a.repaired !== b.repaired) return a.repaired ? 1 : -1;
@@ -38205,15 +38447,149 @@ var PINV_ROUNDS = [
       }
       return tfFamilyKeyForExercise(i);
     }
+
+    /* ---------------- Delayed retention probe (inside My traps) ----------------
+       Fourteen days after a trap family is repaired, one fresh exercise
+       from that family resurfaces here and the result is recorded
+       separately as retained or relapsed. Entirely on-device
+       (tracefirst-retention-v1); no accounts, no notifications — the
+       probe appears when the student next opens My traps on or after
+       its due date, and the journal carries the result to the digest.
+       Repair dates come from the follow-up lock date or the later
+       correct attempt's date; a repair that predates date recording is
+       stamped first-seen and its probe is due fourteen days after that
+       stamp, which the panel says plainly rather than backdating. */
+    var RET_KEY = "tracefirst-retention-v1";
+    function retToday() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    function retAddDays(iso, days) {
+      var p = String(iso || "").split("-"); if (p.length !== 3) return retToday();
+      var d = new Date(+p[0], +p[1] - 1, +p[2] + days);
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function retLoad() {
+      try { var d = JSON.parse(window.localStorage.getItem(RET_KEY) || "{}"); if (d && typeof d === "object" && d.byKey) return d; } catch (e) {}
+      return { byKey: {} };
+    }
+    function retSave(d) { try { window.localStorage.setItem(RET_KEY, JSON.stringify(d)); } catch (e) {} }
+    function retProbeFor(key) {
+      for (var j = 0; j < EXERCISES.length; j++) {
+        if (state.ex[j] && state.ex[j].locked) continue;
+        if (tfFamilyKeyForExercise(j) === key) return { ex: j };
+      }
+      for (var i = 0; i < FOLLOWUPS.length; i++) if (FOLLOWUPS[i].key === key) return { fam: FOLLOWUPS[i] };
+      return null;
+    }
+    function retSync(rows) {
+      var d = retLoad(), changed = false, today = retToday();
+      rows.forEach(function (r) {
+        if (!r.repaired) return;
+        var rec = d.byKey[r.key];
+        if (!rec) {
+          rec = { label: r.label, repairedDate: r.repairedDate || today, firstSeen: !r.repairedDate, due: "", probeEx: -1, sel: -1, locked: false, correct: null, probeDate: "" };
+          rec.due = retAddDays(rec.repairedDate, 14);
+          var pr = retProbeFor(r.key);
+          if (pr && typeof pr.ex === "number") rec.probeEx = pr.ex;
+          d.byKey[r.key] = rec; changed = true;
+        } else {
+          rec.label = r.label;
+          if (!rec.locked && r.repairedDate && r.repairedDate < rec.repairedDate) {
+            rec.repairedDate = r.repairedDate; rec.firstSeen = false; rec.due = retAddDays(rec.repairedDate, 14); changed = true;
+          }
+        }
+      });
+      if (changed) retSave(d);
+      return d;
+    }
+    function retHtml(rows) {
+      var d = retSync(rows), today = retToday();
+      var keys = Object.keys(d.byKey);
+      if (!keys.length) return "";
+      var html = '<div class="retention-block"><h5 style="font-size:.95rem;margin:14px 0 4px;">Delayed retention probes</h5>' +
+        '<p class="traps-rule">Fourteen days after a repair, one fresh exercise from the same trap family resurfaces here. The result is recorded as <strong>retained</strong> or <strong>relapsed</strong>, beside the original repair — evidence the repair survived, not just that it fired once. Probes live on this device and appear here when due; nothing is sent anywhere.</p>';
+      keys.sort(function (a, b) { return d.byKey[a].due < d.byKey[b].due ? -1 : 1; });
+      keys.forEach(function (key) {
+        var rec = d.byKey[key];
+        html += '<div class="trap-row retention-row" data-ret-key="' + esc(key) + '"><div class="trap-row-head"><span class="trap-name">' + esc(rec.label) + "</span>";
+        if (rec.locked) {
+          html += '<span class="trap-status ' + (rec.correct ? "repaired" : "active") + '">' + (rec.correct ? "Retained" : "Relapsed") + "</span></div>" +
+            '<p class="trap-diag">Repaired ' + esc(rec.repairedDate) + (rec.firstSeen ? " (first recorded here; the repair itself may be older)" : "") +
+            "; probe taken " + esc(rec.probeDate) + (rec.probeEx >= 0 ? " on Exercise " + (rec.probeEx + 1) : " on the repair follow-up") +
+            ": " + (rec.correct ? "the fresh prediction matched the machine." : "the fresh prediction parted from the machine — the trap is worth another pass.") + "</p>";
+        } else if (today < rec.due) {
+          html += '<span class="trap-status">Probe due ' + esc(rec.due) + "</span></div>" +
+            '<p class="trap-diag">Repaired ' + esc(rec.repairedDate) + (rec.firstSeen ? " (first recorded here; the repair itself may be older, so the fourteen days run from this stamp)" : "") +
+            ". The retention probe resurfaces here on " + esc(rec.due) + ".</p>";
+        } else {
+          var pr = rec.probeEx >= 0 && EXERCISES[rec.probeEx] ? { ex: rec.probeEx } : retProbeFor(key);
+          html += '<span class="trap-status active">Probe due now</span></div>';
+          if (pr && typeof pr.ex === "number") {
+            var ex = EXERCISES[pr.ex];
+            html += '<p class="trap-diag">Repaired ' + esc(rec.repairedDate) + "; due " + esc(rec.due) + ". Fresh exercise from this family — <strong>Exercise " + (pr.ex + 1) + ": " + esc(ex.title) + "</strong>. Predict its output:</p>" +
+              '<div class="fu-code">' + esc(ex.code.join("\n")) + "</div>" +
+              '<div class="options" role="group" aria-label="Retention probe prediction options">' +
+              ex.options.map(function (o, i) {
+                return '<button class="opt-btn" type="button" data-ret-opt="' + i + '" data-ret-for="' + esc(key) + '" aria-pressed="' + (rec.sel === i ? "true" : "false") + '"><span class="key">' + "ABCD"[i] + "</span><span>" + esc(o) + "</span></button>";
+              }).join("") + "</div>";
+          } else if (pr && pr.fam) {
+            var fam = pr.fam;
+            html += '<p class="trap-diag">Repaired ' + esc(rec.repairedDate) + "; due " + esc(rec.due) + ". Every exercise in this family is already attempted, so the probe reuses the repair follow-up program. Predict its output:</p>" +
+              '<div class="fu-code">' + esc(fam.code.join("\n")) + "</div>" +
+              '<div class="options" role="group" aria-label="Retention probe prediction options">' +
+              [fam.correct, fam.wrong].map(function (o, i) {
+                return '<button class="opt-btn" type="button" data-ret-opt="' + i + '" data-ret-for="' + esc(key) + '" aria-pressed="' + (rec.sel === i ? "true" : "false") + '"><span class="key">' + "AB"[i] + "</span><span>" + esc(o) + "</span></button>";
+              }).join("") + "</div>";
+          }
+          html += '<div class="lockrow"><button class="btn small" type="button" data-ret-lock="' + esc(key) + '"' + (rec.sel < 0 ? " disabled" : "") + ">Lock my retention prediction</button></div>";
+        }
+        html += "</div>";
+      });
+      return html + "</div>";
+    }
+    function retWire(box) {
+      box.querySelectorAll("[data-ret-opt]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var d = retLoad(), rec = d.byKey[b.getAttribute("data-ret-for")]; if (!rec || rec.locked) return;
+          rec.sel = parseInt(b.getAttribute("data-ret-opt"), 10); retSave(d);
+          renderMyTraps._sig = ""; renderMyTraps();
+        });
+      });
+      box.querySelectorAll("[data-ret-lock]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var key = b.getAttribute("data-ret-lock");
+          var d = retLoad(), rec = d.byKey[key]; if (!rec || rec.locked || rec.sel < 0) return;
+          var correct = null;
+          if (rec.probeEx >= 0 && EXERCISES[rec.probeEx]) correct = rec.sel === EXERCISES[rec.probeEx].correct;
+          else {
+            var pr = retProbeFor(key);
+            if (pr && typeof pr.ex === "number") { rec.probeEx = pr.ex; correct = rec.sel === EXERCISES[pr.ex].correct; }
+            else if (pr && pr.fam) correct = rec.sel === 0;
+          }
+          if (correct === null) return;
+          rec.locked = true; rec.correct = correct; rec.probeDate = retToday(); retSave(d);
+          announce(correct ? "Retention probe: retained. The repair survived fourteen days." : "Retention probe: relapsed. The trap is worth another pass.");
+          renderMyTraps._sig = ""; renderMyTraps();
+        });
+      });
+    }
+    function retJournalLines() {
+      var d = retLoad(), out = [];
+      Object.keys(d.byKey).sort().forEach(function (key) {
+        var rec = d.byKey[key];
+        if (rec.locked) out.push("Retention probe: " + rec.label + " | repaired " + rec.repairedDate + " | probe " + rec.probeDate + " | " + (rec.correct ? "retained" : "relapsed") + (rec.probeEx >= 0 ? " | Exercise " + (rec.probeEx + 1) : " | repair follow-up"));
+        else out.push("Retention probe pending: " + rec.label + " | repaired " + rec.repairedDate + " | due " + rec.due);
+      });
+      return out;
+    }
     function renderMyTraps() {
       var box = $("mytraps-body"); if (!box) return;
       var rows = tfComputeTraps();
-      var sig = rows.map(function (r) { return r.key + ":" + r.count + ":" + (r.repaired ? 1 : 0) + ":" + r.recentDate; }).join("|");
+      var sig = rows.map(function (r) { return r.key + ":" + r.count + ":" + (r.repaired ? 1 : 0) + ":" + r.recentDate; }).join("|") + "#" + retToday() + "#" + JSON.stringify(retLoad());
       if (sig === renderMyTraps._sig) return;
       renderMyTraps._sig = sig;
       if (!rows.length) {
         box.innerHTML = '<p style="font-size:.92rem;color:var(--ink-soft);margin-top:8px;">No traps have fired yet. A trap fires when a locked prediction parts from the machine and the parting is diagnosed — work through the tracer exercises and your own history will collect here.</p>' +
           '<div class="lockrow"><button class="btn ghost small" type="button" id="mytraps-go">Go to Exercise 1</button></div>';
+        box.innerHTML += retHtml(rows); retWire(box);
         var go = $("mytraps-go");
         if (go) go.addEventListener("click", function () {
           if (typeof stopPlayback === "function") stopPlayback();
@@ -38230,7 +38606,8 @@ var PINV_ROUNDS = [
           '<span style="display:inline-flex;gap:8px;align-items:center;flex:none;"><span class="trap-count">fired on ' + r.count + " exercise" + (r.count === 1 ? "" : "s") + '</span>' +
           '<span class="trap-status ' + (r.repaired ? "repaired" : "active") + '">' + (r.repaired ? "Repaired" : "Still active") + "</span></span></div>" +
           '<p class="trap-diag">Most recent firing: ' + esc(r.recentDiag) + "</p></div>";
-      }).join("");
+      }).join("") + retHtml(rows);
+      retWire(box);
     }
     renderMyTraps();
     setInterval(function () { try { renderMyTraps(); } catch (e) {} }, 1200);
@@ -38388,6 +38765,8 @@ var PINV_ROUNDS = [
       return String(name || "").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\u2212/g, "-").replace(/\s+/g, " ").replace(/\.\s*$/, "").trim();
     }
     var TRAP_NOTES = {
+      "sizeof is the sum of the fields": "Alignment inserts padding bytes that belong to no field, and sizeof counts them. A field starts at an offset that is a multiple of its alignment, and the whole record rounds up to a multiple of its largest alignment. Exact sizes are the platform choice: ask with sizeof and alignof, and order fields largest-alignment first to shrink the gaps.",
+      "field order cannot change the size": "The same fields in a different order can need different padding. Grouping small fields together shares one gap instead of opening several, so order is a size decision as well as a style decision.",
       "operator+ changes the left object": "operator+ is an ordinary function: it changes only what its body assigns to. A body that reads pts and other.pts and returns a new object leaves both operands exactly as they were. Writing back into the left object is operator+= territory, and only if that body does the writing.",
       "the right operand wins": "In a + b the left object is this and the right object is the argument. Both are available inside the call, and the result is whatever the return line builds from them. The right operand does not replace the left, and neither is skipped.",
       "operator+ returns the left object unchanged": "Overloading a symbol does not make it decoration. The return line runs like any function's return: here it constructs a new object from the two operands' members, and that new object is the value of the expression.",
@@ -42190,6 +42569,10 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
           { label: "Vote on three anonymous lines", target: "teachwall-card" },
           { label: "Class code", target: "teachwall-tools" }
         ] },
+        { mode: "statemachine", items: [
+          { label: "Machines \u2014 six rounds, in order", target: "sm-tools" },
+          { label: "Predict the next state", target: "sm-card" }
+        ] },
         { mode: "make", items: [
           { label: "Prompts \u2014 thirty programs to write, in order", target: "make-prompts" },
           { label: "Editor & test bench", target: "make-editor-card" },
@@ -42206,7 +42589,7 @@ function pinvRoundDef() { return PINV_ROUNDS[pinvState.current]; }
       try { reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
 
       function currentMode() {
-        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "pinv", "mutant", "diag", "teachwall", "make"];
+        var order = ["bolt", "tracer", "gym", "refactor", "translator", "challenges", "bridge", "order", "match", "perr", "owncode", "spot", "pinv", "mutant", "diag", "teachwall", "statemachine", "make"];
         for (var i = 0; i < order.length; i++) {
           var b = byId("mode-" + order[i]);
           if (b && b.getAttribute("aria-selected") === "true") return order[i];
