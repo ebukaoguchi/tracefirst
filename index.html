@@ -1931,6 +1931,15 @@
       .teachback-row label span { font-weight: 400; color: var(--ink-soft); }
       .teachback-input { width: 100%; box-sizing: border-box; font: inherit; font-size: .93rem; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); margin-top: 6px; }
       .teachback-note { display: block; font-size: .8rem; color: var(--ink-soft); margin-top: 4px; min-height: 1.1em; }
+      .peer-gloss { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 11px; }
+      .peer-gloss-top { background: var(--panel-2); border: 1px solid var(--line); border-left: 3.5px solid var(--accent); border-radius: 9px; padding: 9px 12px; font-size: .93rem; margin-top: 10px; }
+      .peer-gloss-credit { font-weight: 700; }
+      .peer-gloss-votes { color: var(--ink-soft); font-size: .85rem; }
+      .peer-gloss-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; margin-top: 7px; font-size: .92rem; }
+      .peer-gloss-actions { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+      .san-report { font-family: 'IBM Plex Mono', monospace; font-size: .82rem; line-height: 1.55; background: var(--panel-2); border: 1px solid var(--line); border-left: 3.5px solid var(--rust); border-radius: 9px; padding: 11px 13px; white-space: pre-wrap; margin-top: 12px; }
+      .preview-banner { border: 2px dashed var(--rust); border-radius: 10px; padding: 10px 13px; font-size: .92rem; background: var(--panel-2); }
+      .preview-banner strong.preview-word { color: var(--rust); letter-spacing: .06em; }
       .duel-banner { margin-top: 12px; border: 1.5px solid var(--amber); background: var(--amber-soft); border-radius: 10px; padding: 11px 14px; font-size: .93rem; font-weight: 600; }
       .duel-banner[hidden] { display: none; }
       .duel-note { margin-top: 10px; font-size: .9rem; color: var(--ink-soft); }
@@ -3177,6 +3186,14 @@ for (int i = 0; i < 3; i++) {
           <span class="journal-status" id="assign-csv-note" role="status"></span>
         </div>
         <div id="assign-view" hidden style="margin-top:14px;border:1.5px solid var(--accent);border-radius:12px;padding:16px;" aria-live="polite"></div>
+        <h4 style="margin-top:18px;font-size:.95rem;">Student-view preview</h4>
+        <p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Open any assignment — or a whole catalogue scope, one trap family or one topic — exactly as a student on a class code sees it, before you share it: the same title, due date, exercise list and per-student-numbers notice, with a fresh student&#8217;s empty ticks. The preview is banner-marked, and <strong>nothing inside it can be clicked through or recorded</strong>: every button in it is disabled, it writes nothing to any record, and a seeded assignment&#8217;s numbers are never re-rolled on this device.</p>
+        <div class="journal-actions">
+          <label style="font-size:.92rem;">Preview: <select id="preview-source" aria-label="What to preview" style="font:inherit;font-size:.93rem;padding:7px 9px;border:1.5px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);max-width:100%;"></select></label>
+          <button class="btn" type="button" id="preview-open-btn">Open preview</button>
+          <span class="journal-status" id="preview-status" role="status"></span>
+        </div>
+        <div id="student-preview" hidden style="margin-top:14px;border:1.5px solid var(--rust);border-radius:12px;padding:16px;" aria-label="Student-view preview (non-interactive)"></div>
       </section>
 <section class="card" id="pacing-section" style="margin-top:18px;" aria-labelledby="pacing-h">
         <h3 id="pacing-h">Weekly pacing plan</h3>
@@ -3551,6 +3568,16 @@ for (int i = 0; i < 3; i++) {
             <div class="tlabel" style="margin-top:12px;">Rounds — seven programs that pass their sample</div>
             <div class="exnav" id="rawpnav"></div>
             <div id="rawp-body" style="margin-top:14px;"></div>
+          </div>
+        </details>
+        <details class="ch-collapse rawp-details" id="gymsan-details" style="margin-top:22px;">
+          <summary>Sanitizer rounds <span class="gcount">6 rounds &#9662;</span></summary>
+          <div class="ch-collapse-inner">
+            <p class="ch-section-sub">These programs compile clean — no syntax error, nothing the compiler will catch — and still break the machine&#8217;s rules for memory and arithmetic. Run under a sanitizer, each one is stopped mid-run and named in a report: the diagnostic tool real systems courses use, taught as prediction. <strong>Predict the report before you see it:</strong> which line it names, and which fault class — heap-buffer-overflow, heap-use-after-free, or signed integer overflow. Then pick the fix for the faulty line.</p>
+            <div class="scorebar" id="gymsan-scorebar" aria-label="Your sanitizer rounds progress" style="border-top:none;padding-top:0;"></div>
+            <div class="tlabel" style="margin-top:12px;">Rounds — six programs the compiler accepts and the sanitizer stops</div>
+            <div class="exnav" id="gymsannav"></div>
+            <div id="gymsan-body" style="margin-top:14px;"></div>
           </div>
         </details>
       </div><!-- /gym-mode -->
@@ -20392,7 +20419,7 @@ int main() {
         var confNote = s.confidence === "sure" ? '<p class="confident-note">You marked this prediction “Sure” — a confident miss, and the kind worth a second look: the model felt solid and still parted from the machine.</p>' : "";
         v.innerHTML = '<div class="verdict bad"><h3>Your model and the machine parted company.</h3>' +
           '<div class="vs"><div><span>You predicted</span>' + esc(mine) + '</div><div><span>The program printed</span>' + esc(actual) + "</div></div>" +
-          tfTrapNameHtml(ex, s, d) + "<p>" + d.text + "</p>" + trapNoteHtmlForDiag(d.text) + tfHintVerdictHtml(ex, s) + reHtml + bpHtml + stage2Html + confNote + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + '<button class="btn small ghost jump" id="jump-btn" type="button">Jump to the parting step</button>' +
+          tfTrapNameHtml(ex, s, d) + "<p>" + d.text + "</p>" + trapNoteHtmlForDiag(d.text) + glossHtmlForDiag(d.text) + tfHintVerdictHtml(ex, s) + reHtml + bpHtml + stage2Html + confNote + tfInvVerdictHtml(ex, s) + ratEcho + partialVerdictHtml(ex, s) + '<button class="btn small ghost jump" id="jump-btn" type="button">Jump to the parting step</button>' +
           '<div id="followup-box"></div><p class="suggest-next" id="suggest-next"></p>' + teachBackHtml(s) + "</div>";
         $("jump-btn").addEventListener("click", function () {
           stopPlayback();
@@ -20405,6 +20432,7 @@ int main() {
         renderSuggestNext();
       }
       wireTeachBack();
+      wirePeerGloss();
       renderMuddy();
     }
 
@@ -32368,6 +32396,129 @@ int main() {
     })();
 
 
+    /* ---------------- Student-view preview ----------------
+       An instructor-facing, read-only rendering of exactly what a
+       student sees when they open an assignment: same title, due
+       date (with the same past-due rule), per-student-numbers notice
+       and exercise list as renderAssignView — but with a fresh
+       student's ticks (nothing attempted: the instructor's own record
+       on this device would mislead), a PREVIEW banner, and every
+       control inside it disabled. Sources: any saved assignment, or
+       a catalogue scope — one misconception family (catBuild, the
+       same collection Assign-by-trap uses) or one topic group.
+       The preview writes nothing: it never calls openAssignment or
+       applySeededAssignment (so a seeded assignment's numbers are
+       never re-rolled on this device — the banner says so), it does
+       not touch currentAssignment or any saved record, and a
+       capture-phase click guard on the region swallows any click
+       that is not the Exit button, on top of the disabled controls. */
+    var tfPreview = { active: false, sources: [] };
+    function previewBuildSources() {
+      var srcs = [];
+      assignments.forEach(function (a, i) {
+        srcs.push({ v: "a:" + i, label: "Assignment \u2014 " + a.title + (a.due ? " (due " + a.due + ")" : " (no due date)"), a: a });
+      });
+      try {
+        catBuild().forEach(function (row, i) {
+          srcs.push({ v: "t:" + i, label: "Catalogue scope: trap \u2014 " + row.name + " (" + row.exs.length + (row.exs.length === 1 ? " exercise" : " exercises") + ")",
+            a: { title: "Trap \u2014 " + row.name, due: "", exs: row.exs.map(function (n) { return n - 1; }) } });
+        });
+      } catch (e) {}
+      TOPIC_ORDER.forEach(function (t) {
+        var exs = [];
+        EXERCISES.forEach(function (ex, i) { if (ex.topic === t) exs.push(i); });
+        if (exs.length) srcs.push({ v: "g:" + t, label: "Catalogue scope: topic \u2014 " + t + " (" + exs.length + (exs.length === 1 ? " exercise" : " exercises") + ")",
+          a: { title: "Topic \u2014 " + t, due: "", exs: exs } });
+      });
+      return srcs;
+    }
+    function refreshPreviewSources() {
+      var sel = $("preview-source");
+      if (!sel) return;
+      var prev = sel.value;
+      tfPreview.sources = previewBuildSources();
+      if (!tfPreview.sources.length) {
+        sel.innerHTML = '<option value="">No assignments or scopes available</option>';
+        return;
+      }
+      sel.innerHTML = tfPreview.sources.map(function (s) {
+        return '<option value="' + esc(s.v) + '">' + esc(s.label) + "</option>";
+      }).join("");
+      if (prev && tfPreview.sources.some(function (s) { return s.v === prev; })) sel.value = prev;
+    }
+    function renderStudentPreview(a) {
+      var box = $("student-preview");
+      if (!box || !a) return;
+      tfPreview.active = true;
+      var cc = (typeof classCode !== "undefined") ? tfClassCodeClean(classCode) : "";
+      var today = (typeof todayStr === "function") ? todayStr() : "";
+      var pastDue = !!(a.due && today && a.due < today);
+      var rowsHtml = a.exs.map(function (idx) {
+        return '<li style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:9px 12px;">' +
+          '<span><strong>\u25cb Exercise ' + (idx + 1) + "</strong> \u2014 " + esc(EXERCISES[idx].title) +
+          ' <span style="color:var(--ink-soft);font-size:.88rem;">(not attempted)</span></span>' +
+          '<button class="btn ghost small" type="button" disabled aria-disabled="true">Go to exercise</button></li>';
+      }).join("");
+      box.innerHTML =
+        '<div class="preview-banner"><strong class="preview-word">PREVIEW \u2014 STUDENT VIEW</strong> \u00b7 ' +
+        "Class code on this device: <strong>" + (cc ? esc(cc) : "none set") + "</strong>. " +
+        "A student sees this with their own class code and tag, and with their own ticks \u2014 the ticks below show a new student\u2019s starting state, not this device\u2019s record. " +
+        "Nothing here is recorded: every button in this preview is disabled, and opening it changed no record." +
+        (a.seeded ? " This assignment uses per-student numbers: on a student\u2019s device the supported exercises would carry that student\u2019s own values; the preview never re-rolls numbers on this device." : "") +
+        '<div class="journal-actions" style="margin-top:8px;"><button class="btn ghost small" type="button" id="preview-exit-btn">Exit preview</button></div></div>' +
+        '<h4 style="font-size:1.05rem;margin-top:14px;">' + esc(a.title) + "</h4>" +
+        '<p style="font-size:.93rem;color:var(--ink-soft);margin-top:4px;">Due: ' + (a.due ? esc(a.due) : "no due date") +
+        (pastDue ? ' <strong style="color:var(--rust);">\u00b7 past due</strong>' : "") +
+        " \u00b7 0 of " + a.exs.length + " attempted in this browser\u2019s record.</p>" +
+        (a.seeded ? '<p style="font-size:.93rem;margin-top:6px;border:1.5px dashed var(--accent);border-radius:10px;padding:10px 12px;">This assignment uses <strong>per-student numbers</strong>: supported exercises carry literal values derived from your class code and your tag on this device \u2014 the same trap as your classmates, with different numbers. Open the assignment before you start, and make sure your class code and tag are set, or your numbers will not be personal to you.</p>' : "") +
+        (a.title.indexOf("Exit ticket") === 0 ? '<p style="font-size:.93rem;margin-top:6px;border:1.5px dashed var(--accent);border-radius:10px;padding:10px 12px;">This is an <strong>exit ticket</strong>: work the one exercise below, lock your prediction, then hand your instructor your progress code (TFP1:) from <strong>Office-hours progress code</strong> in these tools. That code is how your prediction gets back \u2014 nothing is sent anywhere by the page itself.</p>' : "") +
+        (a.title.indexOf("Pre-class check") === 0 ? '<p style="font-size:.93rem;margin-top:6px;border:1.5px dashed var(--accent);border-radius:10px;padding:10px 12px;">This is a <strong>pre-class check</strong>: work the one exercise below, lock your prediction, then hand your instructor your progress code (TFP1:) from <strong>Office-hours progress code</strong> in these tools before class. That code is how your prediction gets back \u2014 nothing is sent anywhere by the page itself.</p>' : "") +
+        '<ul style="list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px;">' + rowsHtml + "</ul>";
+      box.hidden = false;
+      box.querySelectorAll("button, a, input, select, textarea").forEach(function (el) {
+        if (el.id === "preview-exit-btn") return;
+        el.disabled = true;
+        el.setAttribute("tabindex", "-1");
+      });
+      var exitBtn = $("preview-exit-btn");
+      if (exitBtn) exitBtn.addEventListener("click", function () {
+        tfPreview.active = false;
+        box.hidden = true;
+        box.innerHTML = "";
+        var st = $("preview-status");
+        if (st) st.textContent = "Preview closed. Nothing was recorded.";
+        announce("Student-view preview closed.");
+      });
+    }
+    (function initStudentPreview() {
+      var btn = $("preview-open-btn"), sel = $("preview-source"), box = $("student-preview");
+      if (!btn || !sel || !box) return;
+      refreshPreviewSources();
+      sel.addEventListener("focus", refreshPreviewSources);
+      box.addEventListener("click", function (e) {
+        if (!tfPreview.active) return;
+        if (e.target && e.target.id === "preview-exit-btn") return;
+        e.preventDefault();
+        e.stopPropagation();
+      }, true);
+      btn.addEventListener("click", function () {
+        refreshPreviewSources();
+        var st = $("preview-status");
+        var found = null;
+        tfPreview.sources.forEach(function (s) { if (s.v === sel.value) found = s; });
+        if (!found) { if (st) st.textContent = "Nothing to preview yet \u2014 create an assignment first, or pick a catalogue scope."; return; }
+        renderStudentPreview(found.a);
+        if (st) st.textContent = "Previewing \u201c" + found.a.title + "\u201d as a student sees it \u2014 banner-marked, all controls disabled, nothing recorded.";
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+        announce("Student-view preview opened: " + found.a.title + ".");
+      });
+    })();
+    /* Keep the preview's source list current as assignments are
+       created or imported: refresh whenever the saved list renders. */
+    renderAssignSaved = (function (prevRenderAssignSaved) {
+      return function () { prevRenderAssignSaved(); refreshPreviewSources(); };
+    })(renderAssignSaved);
+
     /* ---------------- Weekly pacing plan (TFW1:) ----------------
        A semester-length sibling of assignments, in the same tools.
        A plan is { title, weeks: [{ label, due, exs: [0-based] }] }:
@@ -39083,6 +39234,151 @@ var PINV_ROUNDS = [
       } catch (e) { return ""; }
     }
 
+    /* ================= Peer glosses (verdict) =================
+       After a verdict names a trap, a student may state the rule in
+       their own words — one sentence, the peer gloss. Glosses are
+       keyed by the same normalised family name as the concept notes
+       (trapNoteKey) and stored only in this browser under their own
+       localStorage key, the teach-back wall pattern: a separate store,
+       loaded and saved whole, nothing uploaded. No name is asked for,
+       stored, or shown — a gloss is anonymous by construction.
+       Classmates on this device rate a gloss clear or unclear (one
+       vote per gloss per device; clicking the same vote again
+       withdraws it; a student cannot rate their own gloss). The
+       top-rated gloss — more clear than unclear, at least one clear
+       vote, ties broken by the higher clear count then the earlier
+       pin — is shown beside the authored concept note in the verdict,
+       credited only as "a classmate". */
+    var GLOSS_KEY = "tracefirst-peergloss-v1";
+    var peerGloss = null;
+    function glossLoad() {
+      if (peerGloss) return peerGloss;
+      peerGloss = { byTrap: {}, votes: {}, mine: {}, seq: 0 };
+      try {
+        var raw = window.localStorage.getItem(GLOSS_KEY);
+        if (raw) {
+          var d = JSON.parse(raw);
+          if (d && typeof d === "object") {
+            if (d.byTrap && typeof d.byTrap === "object") {
+              Object.keys(d.byTrap).forEach(function (k) {
+                if (Array.isArray(d.byTrap[k])) peerGloss.byTrap[k] = d.byTrap[k].filter(function (gl) {
+                  return gl && typeof gl.id === "string" && typeof gl.text === "string" &&
+                    typeof gl.clear === "number" && typeof gl.unclear === "number";
+                }).slice(0, 100);
+              });
+            }
+            if (d.votes && typeof d.votes === "object") peerGloss.votes = d.votes;
+            if (d.mine && typeof d.mine === "object") peerGloss.mine = d.mine;
+            if (typeof d.seq === "number") peerGloss.seq = d.seq;
+          }
+        }
+      } catch (e) {}
+      return peerGloss;
+    }
+    function glossSave() {
+      try { window.localStorage.setItem(GLOSS_KEY, JSON.stringify(glossLoad())); } catch (e) {}
+    }
+    function glossTrapName(diagText) {
+      try {
+        var t = String(diagText || "").replace(/<[^>]+>/g, "").replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&quot;/g, '"').replace(/&#39;|&rsquo;/g, "\u2019").replace(/&amp;/g, "&");
+        var i = t.indexOf("Named misconception:");
+        if (i === -1) return null;
+        var rest = t.slice(i + "Named misconception:".length).replace(/^\s+/, "");
+        var dot = rest.indexOf(".");
+        if (dot === -1) return null;
+        var name = rest.slice(0, dot).replace(/\s+/g, " ").trim();
+        if (rest.charAt(dot + 1) === "\u201D") name += "\u201D";
+        return name || null;
+      } catch (e) { return null; }
+    }
+    function glossListFor(key) {
+      var g = glossLoad();
+      if (!Array.isArray(g.byTrap[key])) g.byTrap[key] = [];
+      return g.byTrap[key];
+    }
+    function glossTopFor(key) {
+      var list = glossListFor(key), best = null;
+      list.forEach(function (gl) {
+        if (!(gl.clear >= 1 && gl.clear > gl.unclear)) return;
+        if (!best || (gl.clear - gl.unclear) > (best.clear - best.unclear) ||
+            ((gl.clear - gl.unclear) === (best.clear - best.unclear) && gl.clear > best.clear)) best = gl;
+      });
+      return best;
+    }
+    function glossHtmlForDiag(diagText) {
+      var name = glossTrapName(diagText);
+      if (!name) return "";
+      var key = trapNoteKey(name);
+      var g = glossLoad();
+      var list = glossListFor(key);
+      var top = glossTopFor(key);
+      var html = '<div class="peer-gloss" id="peer-gloss-box">';
+      if (top) {
+        html += '<div class="peer-gloss-top"><span class="peer-gloss-credit">A classmate\u2019s gloss:</span> <i>\u201C' + esc(top.text) + '\u201D</i> ' +
+          '<span class="peer-gloss-votes">— rated clear by ' + top.clear + ' classmate' + (top.clear === 1 ? "" : "s") +
+          (top.unclear ? ", unclear by " + top.unclear : "") + '</span></div>';
+      }
+      html += '<div class="teachback-row" style="border-top:none;padding-top:0;margin-top:' + (top ? "10" : "2") + 'px;">' +
+        '<label for="gloss-input">Peer gloss <span>(optional — state this trap\u2019s rule in one sentence, in your own words; classmates see it with no name attached)</span></label>' +
+        '<input class="teachback-input" type="text" id="gloss-input" maxlength="160" autocomplete="off" placeholder="In one sentence: the report names the line where\u2026">' +
+        '<div class="journal-actions" style="margin-top:7px;"><button class="btn small" type="button" id="gloss-save-btn">Pin my gloss for classmates</button>' +
+        '<span class="teachback-note" id="gloss-note" role="status"></span></div></div>';
+      if (list.length) {
+        html += '<div style="margin-top:10px;"><strong style="font-size:.9rem;">Glosses classmates pinned for this trap</strong>' +
+          list.map(function (gl) {
+            var mine = g.mine[key] === gl.id;
+            var myVote = g.votes[gl.id] || 0;
+            return '<div class="peer-gloss-row"><span><i>\u201C' + esc(gl.text) + '\u201D</i>' +
+              (mine ? ' <span class="peer-gloss-votes">(yours — classmates rate it; you cannot rate your own)</span>' : "") + '</span>' +
+              '<span class="peer-gloss-actions"><span class="peer-gloss-votes">' + gl.clear + ' clear \u00b7 ' + gl.unclear + ' unclear</span>' +
+              (mine ? "" :
+                '<button class="btn ghost small" type="button" data-gloss-vote="1" data-gloss-id="' + esc(gl.id) + '"' + (myVote === 1 ? ' aria-pressed="true"' : "") + '>Clear</button>' +
+                '<button class="btn ghost small" type="button" data-gloss-vote="-1" data-gloss-id="' + esc(gl.id) + '"' + (myVote === -1 ? ' aria-pressed="true"' : "") + '>Unclear</button>') +
+              '</span></div>';
+          }).join("") + '</div>';
+      }
+      html += '</div>';
+      return html;
+    }
+    function wirePeerGloss() {
+      var box = $("peer-gloss-box");
+      if (!box) return;
+      var ex = EXERCISES[state.current], s = state.ex[state.current];
+      if (!ex || !s || s.correct || !ex.diagnoses || !ex.diagnoses[s.selected]) return;
+      var name = glossTrapName(ex.diagnoses[s.selected].text);
+      if (!name) return;
+      var key = trapNoteKey(name);
+      var saveBtn = $("gloss-save-btn");
+      if (saveBtn) saveBtn.addEventListener("click", function () {
+        var inp = $("gloss-input"), note = $("gloss-note");
+        var text = (inp ? inp.value : "").replace(/\s+/g, " ").trim();
+        if (!text) { if (note) note.textContent = "Write the gloss first — one sentence is enough."; return; }
+        var g = glossLoad();
+        if (g.mine[key]) { if (note) note.textContent = "You already pinned a gloss for this trap on this device — it is in the list below."; return; }
+        var id = key + "#" + (++g.seq);
+        glossListFor(key).push({ id: id, text: text.slice(0, 160), clear: 0, unclear: 0 });
+        g.mine[key] = id;
+        glossSave();
+        renderInvestigate();
+        announce("Your gloss was pinned for this trap — shown with no name attached.");
+      });
+      box.querySelectorAll("[data-gloss-vote]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var id = b.getAttribute("data-gloss-id"), v = parseInt(b.getAttribute("data-gloss-vote"), 10);
+          var g = glossLoad(), list = glossListFor(key), gl = null;
+          list.forEach(function (x) { if (x.id === id) gl = x; });
+          if (!gl) return;
+          var prev = g.votes[id] || 0;
+          if (prev === 1) gl.clear = Math.max(0, gl.clear - 1);
+          if (prev === -1) gl.unclear = Math.max(0, gl.unclear - 1);
+          if (prev === v) delete g.votes[id];
+          else { if (v === 1) gl.clear++; else gl.unclear++; g.votes[id] = v; }
+          glossSave();
+          renderInvestigate();
+        });
+      });
+    }
+
     /* ================= Misconception catalogue (instructor) =================
        One panel inside Session & instructor tools (see #catalogue-section).
        The catalogue itself is derived at render from the tracer diagnoses:
@@ -39984,6 +40280,228 @@ var PINV_ROUNDS = [
       if (fixInp) fixInp.addEventListener("input", function () { s.fixEdit = fixInp.value; });
     }
     renderRawp();
+    /* ================= Sanitizer rounds (Gym section) =================
+       Six programs that compile clean and still break the machine's
+       rules: three fault classes a sanitizer names — heap-buffer-
+       overflow and heap-use-after-free (AddressSanitizer) and signed
+       integer overflow (UndefinedBehaviorSanitizer). Flow: predict
+       the report (which line it names, and which fault class) -> the
+       simplified report is revealed -> pick the fix for the faulty
+       line from three candidate edits, exactly one of which removes
+       the fault without changing the program's job. The reports are
+       simplified teaching versions of the real tools' output: same
+       fault names, same line, same sizes, prose trimmed. Only
+       completed rounds persist, additively, as gymsan {done, first}
+       in the progress store (the rawp pattern); unfinished rounds
+       restart. */
+    var SAN_CLASSES = [
+      { id: "heap", label: "heap-buffer-overflow", tool: "AddressSanitizer" },
+      { id: "uaf", label: "heap-use-after-free", tool: "AddressSanitizer" },
+      { id: "overflow", label: "signed integer overflow", tool: "UndefinedBehaviorSanitizer" }
+    ];
+    var GYM_SAN_ROUNDS = [
+      { title: "One slot too far", file: "scores.cpp", fault: "heap",
+        story: "This program makes room for five scores on the heap, fills them with 0, 10, 20, 30, 40, and prints the last one. The compiler accepts every line. The sanitizer stops the run — on a write.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int* scores = new int[5];", "    for (int i = 0; i <= 5; i++) {", "        scores[i] = i * 10;", "    }", "    cout << scores[4] << endl;", "    delete[] scores;", "    return 0;", "}"],
+        reportLine: 6,
+        report: "==ERROR: AddressSanitizer: heap-buffer-overflow\nWRITE of size 4\n    #0 main scores.cpp:6\n0 bytes after the 20-byte region allocated at scores.cpp:4",
+        explain: "The region holds five ints — indexes 0 to 4. The loop test i <= 5 lets i reach 5, and the write on line 6 lands one slot past the end. The report names the line that touches memory (the write), not the line that let it happen (the loop test) — the first lesson of reading a sanitizer report.",
+        fixLine: 5,
+        fixes: [
+          { text: "for (int i = 0; i < 5; i++) {", correct: true, why: "The loop now stops at i = 4, the last index the region actually holds. Every write lands inside the 20 bytes." },
+          { text: "for (int i = 1; i <= 5; i++) {", correct: false, why: "Starting later does not lower the top end: i still reaches 5 on the last pass, and the same write lands past the end — the report would be identical, and index 0 would never be filled." },
+          { text: "for (int i = 0; i <= 5; i += 2) {", correct: false, why: "Stepping by 2 visits 0, 2, 4 and stops before 5, so the overflow never happens — but scores[1] and scores[3] are never written, so the loop no longer fills the array it promised to fill. Hiding a fault is not fixing it." }
+        ] },
+      { title: "The sum that reads past the end", file: "sum.cpp", fault: "heap",
+        story: "This program stores four values on the heap and adds them up. It compiles clean, and on a lucky day it even prints a plausible total — the read that goes wrong picks up whatever happens to sit next to the region. The sanitizer is not lucky, and does not guess.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int* a = new int[4];", "    a[0] = 3; a[1] = 5; a[2] = 7; a[3] = 9;", "    int total = 0;", "    for (int i = 0; i <= 4; i++) {", "        total += a[i];", "    }", "    cout << total << endl;", "    delete[] a;", "    return 0;", "}"],
+        reportLine: 8,
+        report: "==ERROR: AddressSanitizer: heap-buffer-overflow\nREAD of size 4\n    #0 main sum.cpp:8\n0 bytes after the 16-byte region allocated at sum.cpp:4",
+        explain: "Four ints are indexes 0 to 3. The loop test i <= 4 admits one pass too many, and the read on line 8 — total += a[i] with i = 4 — is the access the report names. A read past the end is the same class of fault as a write past the end; only the direction differs.",
+        fixLine: 7,
+        fixes: [
+          { text: "for (int i = 0; i < 4; i++) {", correct: true, why: "The loop now makes exactly four passes, indexes 0 to 3 — every value in the region, and nothing outside it." },
+          { text: "for (int i = 1; i <= 4; i++) {", correct: false, why: "i still reaches 4, so the same out-of-bounds read happens — and a[0] is never added, so even the passes that stay in bounds give a wrong total." },
+          { text: "for (int i = 0; i <= 4; i++) {   // and change line 8 to: total += a[i - 1];", correct: false, why: "Shifting the index moves the fault instead of removing it: the first pass reads a[-1], one slot before the region — the same report, mirrored." }
+        ] },
+      { title: "Printed after the funeral", file: "best.cpp", fault: "uaf",
+        story: "This program stores a best score in a heap box, frees the box, and then prints it. Every line is legal C++. The box, however, is gone before the print reads it — and freed memory does not promise to keep its old value, or to stay un-reused.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int* best = new int;", "    *best = 98;", "    delete best;", "    cout << *best << endl;", "    return 0;", "}"],
+        reportLine: 7,
+        report: "==ERROR: AddressSanitizer: heap-use-after-free\nREAD of size 4\n    #0 main best.cpp:7\nfreed by: delete, at best.cpp:6",
+        explain: "delete on line 6 returns the box to the heap. Line 7 then reads through a pointer whose box no longer belongs to the program. The report names the read (line 7) and, unlike an overflow report, also names the free (line 6): a use-after-free always has those two moments, and the fix must separate them.",
+        fixLine: 6,
+        fixes: [
+          { text: "Move line 6 (delete best;) to after the cout line, so the box is freed only when nothing reads it again.", correct: true, why: "The print now reads a live box, and the delete still runs — the free is delayed, not dropped. Order is the whole fix." },
+          { text: "Add best = nullptr; after line 6, leaving the rest as it is.", correct: false, why: "The print then dereferences nullptr: the use-after-free becomes a null dereference — a different crash, not a fix. Nulling a pointer does not resurrect its box." },
+          { text: "Delete line 6 entirely — never free the box.", correct: false, why: "The print works, but the fault is traded, not fixed: the box is never returned, which is a memory leak. A fix must keep the free and move it, not abandon it." }
+        ] },
+      { title: "Two names, one box", file: "alias.cpp", fault: "uaf",
+        story: "Two pointers name the same heap box. One of them frees it; the other writes to it afterwards. Aliasing is what makes this fault easy to write and easy to miss in review: the line that frees and the line that writes name different variables, and both look innocent alone.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int* p = new int;", "    *p = 5;", "    int* q = p;", "    delete p;", "    *q = 7;", "    cout << *q << endl;", "    return 0;", "}"],
+        reportLine: 8,
+        report: "==ERROR: AddressSanitizer: heap-use-after-free\nWRITE of size 4\n    #0 main alias.cpp:8\nfreed by: delete, at alias.cpp:7",
+        explain: "q is not a second box: line 6 copies the address, so p and q name one box. delete p frees that box, and the write through q on line 8 lands in freed memory. Freeing through one name retires every name for that box.",
+        fixLine: 7,
+        fixes: [
+          { text: "Move line 7 (delete p;) to the end of main, after the cout line.", correct: true, why: "Both names finish their work while the box is alive, and the box is still freed exactly once, at the end." },
+          { text: "Change line 7 to delete q; instead of delete p;.", correct: false, why: "q names the same box, so it is freed at exactly the same moment — and line 8 still writes to it. The report would name the same line and the same free." },
+          { text: "Add p = nullptr; after line 7, leaving the rest as it is.", correct: false, why: "Nulling p does nothing to q, which still holds the old address. Every name for a freed box dangles, not just the one that was nulled." }
+        ] },
+      { title: "The factorial that outgrew its box", file: "factorial.cpp", fault: "overflow",
+        story: "This program computes 13! by repeated multiplication. The arithmetic is right and the loop is right — the box is wrong. 12! is 479001600, which fits in an int; 13! is 6227020800, which does not, and a signed int that overflows has no defined answer at all.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int total = 1;", "    for (int i = 1; i <= 13; i++) {", "        total = total * i;", "    }", "    cout << total << endl;", "    return 0;", "}"],
+        reportLine: 6,
+        report: "factorial.cpp:6:15: runtime error: signed integer overflow:\n479001600 * 13 cannot be represented in type 'int'",
+        explain: "UndefinedBehaviorSanitizer watches the arithmetic itself, not memory. The multiplication on line 6 is fine twelve times and impossible on the thirteenth: 479001600 * 13 exceeds the largest int, 2147483647. Without the sanitizer the program would print whatever the overflow wraps or optimises to — the standard promises nothing.",
+        fixLine: 4,
+        fixes: [
+          { text: "long long total = 1;", correct: true, why: "Every multiplication now runs in long long, whose range swallows 13! (6227020800) with room to spare. The type is the fix." },
+          { text: "unsigned int total = 1;", correct: false, why: "Unsigned arithmetic wraps silently instead of overflowing: the program would print 1932053504 — a wrong answer with no report and no warning. Silencing the tool is not fixing the sum." },
+          { text: "int total = 0;", correct: false, why: "A product that starts at 0 stays 0 forever, and the box is still an int. Two faults where there was one." }
+        ] },
+      { title: "The deposit that broke the bank", file: "bank.cpp", fault: "overflow",
+        story: "A balance of two billion, a deposit of five hundred million, and one addition. Each value fits in an int on its own; their sum does not. This is the overflow shape that survives code review, because no single line looks extreme.",
+        code: ["#include <iostream>", "using namespace std;", "int main() {", "    int balance = 2000000000;", "    int deposit = 500000000;", "    int total = balance + deposit;", "    cout << total << endl;", "    return 0;", "}"],
+        reportLine: 6,
+        report: "bank.cpp:6:9: runtime error: signed integer overflow:\n2000000000 + 500000000 cannot be represented in type 'int'",
+        explain: "The report names the addition on line 6 and shows the two operands: 2500000000 is larger than the largest int, 2147483647. Note what the fix has to respect — the overflow happens inside the addition itself, before any assignment can widen the result.",
+        fixLine: 6,
+        fixes: [
+          { text: "long long total = (long long)balance + deposit;", correct: true, why: "The cast widens balance before the addition runs, so the sum is computed in long long and 2500000000 is represented exactly." },
+          { text: "long long total = balance + deposit;", correct: false, why: "This is the trap inside the fix: the addition still runs in int — both operands are int — and overflows before the widened assignment ever sees the result. A wider destination does not widen the arithmetic." },
+          { text: "int total = deposit + balance;", correct: false, why: "Addition does not care about order: the same two values meet in the same int arithmetic and overflow in the same place." }
+        ] }
+    ];
+    var gymsanDone = GYM_SAN_ROUNDS.map(function () { return false; });
+    var gymsanFirst = GYM_SAN_ROUNDS.map(function () { return false; });
+    function gymsanFresh() { return { line: -1, cls: "", locked: false, fixPick: -1, fixMsg: "", fixAttempts: 0 }; }
+    var gymsanState = { current: 0, rounds: GYM_SAN_ROUNDS.map(gymsanFresh) };
+    function gymsanClass(id) { for (var i = 0; i < SAN_CLASSES.length; i++) if (SAN_CLASSES[i].id === id) return SAN_CLASSES[i]; return null; }
+    function renderGymSan() {
+      var nav = $("gymsannav"), body = $("gymsan-body"), score = $("gymsan-scorebar");
+      if (!nav || !body) return;
+      var doneN = gymsanDone.filter(Boolean).length;
+      var firstN = gymsanFirst.filter(Boolean).length;
+      if (score) score.innerHTML = '<div class="metric"><span>Rounds completed</span> <strong>' + doneN + " of " + GYM_SAN_ROUNDS.length + '</strong></div>' +
+        '<div class="metric"><span>Reports predicted exactly (line and class, first lock)</span> <strong>' + firstN + " of " + GYM_SAN_ROUNDS.length + "</strong></div>";
+      nav.innerHTML = ""; nav.className = "chip-row";
+      GYM_SAN_ROUNDS.forEach(function (r, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip-btn";
+        b.setAttribute("aria-current", gymsanState.current === i ? "true" : "false");
+        b.setAttribute("aria-label", "Sanitizer round " + (i + 1) + ": " + r.title + (gymsanDone[i] ? " (complete)" : ""));
+        b.title = r.title;
+        b.innerHTML = '<span class="chip-label">S' + (i + 1) + "</span>" + (gymsanDone[i] ? '<span class="chip-check" aria-hidden="true">\u2713</span>' : "");
+        b.addEventListener("click", function () { gymsanState.current = i; renderGymSan(); });
+        nav.appendChild(b);
+      });
+      var hint = document.createElement("span"); hint.className = "chip-hint";
+      hint.textContent = "Round S" + (gymsanState.current + 1) + " \u00b7 " + GYM_SAN_ROUNDS[gymsanState.current].title;
+      nav.appendChild(hint);
+      var idx = gymsanState.current, r = GYM_SAN_ROUNDS[idx], s = gymsanState.rounds[idx];
+      var cls = gymsanClass(r.fault), done = gymsanDone[idx];
+      var html = '<section class="card" style="margin-top:0;" aria-label="Sanitizer round ' + (idx + 1) + ": " + esc(r.title) + '">';
+      html += '<span class="concept-tag">Sanitizer rounds \u00b7 Round S' + (idx + 1) + " of " + GYM_SAN_ROUNDS.length + " \u00b7 " + esc(cls.tool) + "</span>";
+      html += '<h3 style="font-size:1.15rem;margin-top:4px;">' + esc(r.title) + "</h3>";
+      html += '<p class="story">' + esc(r.story) + "</p>";
+      html += '<div class="codebox"><div class="codehead"><span>' + esc(r.file) + " \u2014 compiled with -fsanitize=address,undefined" + (s.locked ? "" : " \u00b7 click the line the report will name") + '</span><span>C++</span></div><div id="gymsan-code" role="group" aria-label="Program. Each line is a button until the prediction locks: activate a line to predict the report names it.">' +
+        r.code.map(function (line, i) {
+          var ln = i + 1, c = "gline", flag = "";
+          if (s.locked && ln === r.reportLine) { c += " found-ok"; flag = cls.label + " \u2713"; }
+          else if (s.locked && ln === s.line) { c += " false-hit"; flag = "your pick"; }
+          else if (!s.locked && s.line === ln) c += " pending";
+          return '<button type="button" class="' + c + '" data-gymsan-line="' + ln + '"' + (s.locked ? " disabled" : "") + ' aria-label="Line ' + ln + (s.locked && ln === r.reportLine ? ": the line the report names" : ": predict the report names this line") + '"><span class="ln">' + ln + '</span><span>' + (esc(line) || " ") + "</span>" + (flag ? '<span class="flag">' + flag + "</span>" : "") + "</button>";
+        }).join("") + "</div></div>";
+      if (done) {
+        html += '<div class="feedback show good" style="margin-top:12px;"><strong>Round complete.</strong> The report named line ' + r.reportLine + " \u2014 " + esc(cls.label) + " (" + esc(cls.tool) + ") \u2014 and you picked the fix for line " + r.fixLine + "." + (gymsanFirst[idx] ? " Your prediction was exact on the first lock: line and class both right." : "") + "</div>";
+        html += '<div class="san-report" aria-label="The sanitizer report">' + esc(r.report) + "</div>";
+        html += '<p style="font-size:.93rem;margin-top:8px;">' + esc(r.explain) + "</p>";
+        html += '<div class="lockrow"><button class="btn ghost small" type="button" id="gymsan-restart">Try this round again</button></div>';
+        body.innerHTML = html;
+        $("gymsan-restart").addEventListener("click", function () { gymsanState.rounds[idx] = gymsanFresh(); renderGymSan(); });
+        return;
+      }
+      // Stage 1: predict the report
+      html += '<div style="margin-top:14px;"><span class="rawp-stage-tag">Step 1 \u00b7 Predict the report</span>';
+      html += '<p style="font-size:.94rem;margin-top:4px;">The program above compiles clean. Run under the sanitizers, it is stopped and a report is printed. <strong>Click the line the report will name</strong> (in the listing above), then <strong>pick the fault class</strong>:</p>';
+      html += '<div class="rawp-opts" role="group" aria-label="Fault classes" style="margin-top:8px;">' + SAN_CLASSES.map(function (c) {
+        return '<button class="opt-btn" type="button" data-gymsan-cls="' + c.id + '" aria-pressed="' + (s.cls === c.id ? "true" : "false") + '"' + (s.locked ? " disabled" : "") + '><span class="key">' + esc(c.tool) + '</span><span class="mono">' + esc(c.label) + "</span></button>";
+      }).join("") + "</div>";
+      if (!s.locked) html += '<div class="lockrow"><button class="btn small" type="button" id="gymsan-lock" ' + (s.line < 0 || !s.cls ? "disabled" : "") + ">Lock my prediction &amp; show the report</button></div>";
+      html += "</div>";
+      // Reveal + Stage 2: pick the fix
+      if (s.locked) {
+        var lineOk = s.line === r.reportLine, clsOk = s.cls === r.fault;
+        html += '<div class="feedback show ' + (lineOk && clsOk ? "good" : "bad") + '" style="margin-top:12px;">' +
+          "You predicted line <b>" + s.line + "</b> and <b>" + esc(gymsanClass(s.cls).label) + "</b>. The report names line <b>" + r.reportLine + "</b> \u2014 <b>" + esc(cls.label) + "</b>: " +
+          (lineOk && clsOk ? "an exact prediction, line and class." : (lineOk ? "the line is right; the class is not." : (clsOk ? "the class is right; the line is not \u2014 a report names the access, not the cause." : "neither the line nor the class \u2014 read the report against the listing."))) + "</div>";
+        html += '<div class="san-report" aria-label="The sanitizer report">' + esc(r.report) + "</div>";
+        html += '<p style="font-size:.93rem;margin-top:8px;">' + esc(r.explain) + "</p>";
+        html += '<div style="margin-top:14px;"><span class="rawp-stage-tag">Step 2 \u00b7 Pick the fix</span>';
+        html += '<p style="font-size:.94rem;margin-top:4px;">Three candidate edits for line ' + r.fixLine + " are offered. Exactly one removes the fault <em>without</em> changing the program\u2019s job or trading the fault for another one. Which is it?</p>";
+        html += '<div class="rawp-opts" role="group" aria-label="Candidate fixes" style="margin-top:8px;">' + r.fixes.map(function (f, fi) {
+          return '<button class="opt-btn" type="button" data-gymsan-fix="' + fi + '" aria-pressed="' + (s.fixPick === fi ? "true" : "false") + '"><span class="key">' + "ABC".charAt(fi) + '</span><span class="mono">' + esc(f.text) + "</span></button>";
+        }).join("") + "</div>";
+        html += '<div class="lockrow"><button class="btn" type="button" id="gymsan-check" ' + (s.fixPick < 0 ? "disabled" : "") + '>Check my fix</button>' + (s.fixAttempts ? '<span class="locknote">Attempts so far: ' + s.fixAttempts + "</span>" : "") + "</div>";
+        if (s.fixMsg) html += '<div class="feedback show bad" style="margin-top:10px;">' + s.fixMsg + "</div>";
+        html += "</div>";
+      }
+      html += "</section>";
+      body.innerHTML = html;
+      body.querySelectorAll("[data-gymsan-line]").forEach(function (b) {
+        b.addEventListener("click", function () { s.line = parseInt(b.getAttribute("data-gymsan-line"), 10); renderGymSan(); });
+      });
+      body.querySelectorAll("[data-gymsan-cls]").forEach(function (b) {
+        b.addEventListener("click", function () { s.cls = b.getAttribute("data-gymsan-cls"); renderGymSan(); });
+      });
+      var lockBtn = $("gymsan-lock");
+      if (lockBtn) lockBtn.addEventListener("click", function () {
+        if (s.line < 0 || !s.cls) return;
+        s.locked = true;
+        if (s.line === r.reportLine && s.cls === r.fault && !gymsanDone[idx]) gymsanFirst[idx] = true;
+        renderGymSan();
+        announce("The report is revealed for sanitizer round " + (idx + 1) + ".");
+      });
+      body.querySelectorAll("[data-gymsan-fix]").forEach(function (b) {
+        b.addEventListener("click", function () { s.fixPick = parseInt(b.getAttribute("data-gymsan-fix"), 10); s.fixMsg = ""; renderGymSan(); });
+      });
+      var checkBtn = $("gymsan-check");
+      if (checkBtn) checkBtn.addEventListener("click", function () {
+        if (s.fixPick < 0) return;
+        var f = r.fixes[s.fixPick];
+        s.fixAttempts++;
+        if (f.correct) {
+          gymsanDone[idx] = true;
+          if (typeof tfSave === "function") tfSave();
+          announce("Fix accepted. Sanitizer round " + (idx + 1) + " complete.");
+        } else {
+          s.fixMsg = "<strong>That edit does not fix it.</strong> " + esc(f.why);
+        }
+        renderGymSan();
+      });
+    }
+    renderGymSan();
+    /* Additive persistence for the sanitizer rounds, the rawp pattern:
+       wrap tfCollect to carry gymsan {done, first}, restore once here
+       from tfLoad (the original hydrate ran earlier in this script). */
+    (function gymsanRestore() {
+      try {
+        var d = (typeof tfLoad === "function") ? tfLoad() : null;
+        if (!d || !d.gymsan) return;
+        if (Array.isArray(d.gymsan.done)) d.gymsan.done.forEach(function (v, i) { if (i < gymsanDone.length) gymsanDone[i] = !!v; });
+        if (Array.isArray(d.gymsan.first)) d.gymsan.first.forEach(function (v, i) { if (i < gymsanFirst.length) gymsanFirst[i] = !!v; });
+        renderGymSan();
+      } catch (e) {}
+    })();
+    (function gymsanWrapCollect() {
+      var prevCollect = tfCollect;
+      tfCollect = function () {
+        var d = prevCollect();
+        try { d.gymsan = { done: gymsanDone.slice(), first: gymsanFirst.slice() }; } catch (e) {}
+        return d;
+      };
+    })();
     /* ================= Peer review in Make (TFR1:) =================
        Share codes follow the verified TFA1: pattern exactly: base64url of
        URI-escaped JSON, whitespace-token extraction on decode, alphabet
