@@ -100,19 +100,19 @@
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <title>TraceFirst — Predict Before You Run | C++ Prediction Tracer</title>
 <meta name="author" content="Ebuka Philip Oguchi">
-<meta name="description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 257 exercises." />
+<meta name="description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 263 exercises." />
 <link rel="canonical" href="https://tracefirstlab.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="TraceFirst" />
 <meta property="og:title" content="TraceFirst — Predict Before You Run | C++ Prediction Tracer" />
-<meta property="og:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 257 exercises." />
+<meta property="og:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 263 exercises." />
 <meta property="og:url" content="https://tracefirstlab.com/" />
 <meta property="og:image" content="https://tracefirstlab.com/og-image.png" />
 <meta property="og:image:width" content="512" />
 <meta property="og:image:height" content="512" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="TraceFirst — Predict Before You Run | C++ Prediction Tracer" />
-<meta name="twitter:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 257 exercises." />
+<meta name="twitter:description" content="TraceFirst is a prediction-first C++ learning platform: predict a program's output before it runs, trace memory step by step, and learn from where your model diverges. 263 exercises." />
 <meta name="twitter:image" content="https://tracefirstlab.com/og-image.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -210,6 +210,22 @@
       .primm .phase.active .dot { background: var(--amber); }
       .primm .phase.done .dot { background: var(--accent); }
 
+      /* ---------- Thread interleaving rounds (Tracer pack, 2027-01-01) ---------- */
+      .ti-state { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+      .ti-cell { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 128px; background: var(--panel-2); }
+      .ti-cell .ti-name { font-size: .78rem; font-weight: 600; letter-spacing: .02em; color: var(--ink-soft); text-transform: uppercase; }
+      .ti-cell .ti-val { font-family: "IBM Plex Mono", monospace; font-size: 1.35rem; font-weight: 600; margin-top: 2px; }
+      .ti-cell.ti-shared { border-color: var(--accent); }
+      .ti-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .ti-pick label { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-family: "IBM Plex Mono", monospace; font-size: .95rem; cursor: pointer; }
+      .ti-pick label.ti-on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+      .ti-pick input { accent-color: var(--accent); }
+      .ti-sched { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .ti-log { margin-top: 12px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: .92rem; max-height: 260px; overflow-y: auto; }
+      .ti-log div { padding: 3px 0; border-bottom: 1px dashed var(--line); }
+      .ti-log div:last-child { border-bottom: none; }
+      .ti-log .ti-wait { color: var(--rust); }
+      .ti-next { font-size: .9rem; color: var(--ink-soft); margin-top: 8px; }
       /* ---------- Toolbar: skins + exercises ---------- */
       .toolbar {
         margin-top: 26px; background: var(--panel); border: 1px solid var(--line);
@@ -3457,6 +3473,16 @@ for (int i = 0; i < 3; i++) {
 
       
 
+        <details class="ch-collapse rawp-details" id="thread-details" style="margin-top:22px;">
+          <summary>Thread interleaving rounds <span class="gcount">6 exercises &#9662;</span></summary>
+          <div class="ch-collapse-inner">
+            <p class="ch-section-sub">Two threads increment one shared counter, and the operating system — not the code — decides whose steps land when. An increment is three steps (load, add, store), and another thread can slip into the gap. <strong>Predict the set of possible final values first:</strong> every value some interleaving can produce, and no others. Then lock the prediction, pick a schedule, and step through it one machine step at a time, watching the shared counter and each thread&#8217;s private register. These six exercises bring TraceFirst to <strong>263 exercises</strong>.</p>
+            <div class="scorebar" id="thread-scorebar" aria-label="Your thread interleaving progress" style="border-top:none;padding-top:0;"></div>
+            <div class="tlabel" style="margin-top:12px;">Exercises — six shared-counter races</div>
+            <div class="exnav" id="threadnav"></div>
+            <div id="thread-body" style="margin-top:14px;"></div>
+          </div>
+        </details>
       </div><!-- /tracer-mode -->
 
       <div id="gym-mode" role="tabpanel" tabindex="0" hidden>
@@ -40502,6 +40528,333 @@ var PINV_ROUNDS = [
         return d;
       };
     })();
+    /* ================= Thread interleaving rounds (Tracer pack) =================
+       Six exercises on one shared counter incremented by two threads.
+       An ordinary increment is three machine steps (load, add, store)
+       and the scheduler may switch threads between any two of them, so
+       the final value is a SET, not a number. Flow: predict the set of
+       possible final values -> lock it -> choose a schedule -> step
+       through it one machine step at a time, watching the shared cell
+       and each thread's private register -> verdict: the stepped final
+       value against the predicted set, then the true set, computed by
+       exhaustive interleaving search over the same step model the
+       stepper runs (tiPossible below), never asserted by hand.
+       Variants: plain steps at 1/2/3 increments per thread; one thread
+       atomic (the race survives — the other thread's gap remains);
+       both atomic; and increments under a shared lock (a blocked
+       acquire shows as a wait step). Only completed exercises persist,
+       additively, as threadx {done, first} in the progress store (the
+       gymsan pattern); unfinished rounds restart. These six exercises
+       are counted in the platform total: 257 tracer exercises + 6 =
+       263. */
+    var THREAD_ROUNDS = [
+      { title: "Two threads, one counter", aIncs: 1, bIncs: 1, aMode: "steps", bMode: "steps", lock: false,
+        story: "Two threads each increment the same counter once, starting from 0. If the increments were indivisible, the answer would always be 2. They are not: each increment loads the counter into a private register, adds there, and stores back — and the other thread can run in between.",
+        code: ["#include <thread>", "#include <iostream>", "int counter = 0;", "void increment() {", "    int tmp = counter;   // load", "    tmp = tmp + 1;       // add (in the register)", "    counter = tmp;       // store", "}", "int main() {", "    std::thread a(increment);", "    std::thread b(increment);", "    a.join(); b.join();", "    std::cout << counter << std::endl;   // ???", "}"],
+        explain: "Run one thread to completion, then the other, and the counter ends at 2. But if both threads load 0 before either stores, both compute 1 and both store 1: two increments ran, the counter moved once. One increment is lost, and no line of code is wrong — the gap between load and store is where it went.",
+        schedules: [
+          { name: "Serial: A finishes, then B", tokens: "AAABBB", note: "No interleaving at all: B loads only after A has stored." },
+          { name: "Both load before either stores", tokens: "ABAABB", note: "A loads 0, B loads 0, then both add and store in turn." },
+          { name: "A loads, B runs to completion, A stores", tokens: "ABBBAA", note: "A holds a stale 0 in its register while B finishes." }
+        ] },
+      { title: "Two increments each", aIncs: 2, bIncs: 2, aMode: "steps", bMode: "steps", lock: false,
+        story: "Each thread now increments the counter twice, still as load, add, store. Four increments are issued. The question is how many of them the counter can end up having counted — every collision between a load and the matching store, with another store in between, erases one.",
+        code: ["#include <thread>", "#include <iostream>", "int counter = 0;", "void incrementTwice() {", "    for (int i = 0; i < 2; i++) {", "        int tmp = counter;   // load", "        tmp = tmp + 1;       // add (in the register)", "        counter = tmp;       // store", "    }", "}", "int main() {", "    std::thread a(incrementTwice);", "    std::thread b(incrementTwice);", "    a.join(); b.join();", "    std::cout << counter << std::endl;   // ???", "}"],
+        explain: "Serial execution counts all four increments: 4, and collisions waste increments from there — the reachable finals are 2, 3 and 4. A final of 1 is impossible: the last store belongs to a second increment, its load runs after that thread's first store has landed, and no store ever writes 0, so the last load sees at least 1 and the last store writes at least 2.",
+        schedules: [
+          { name: "Serial: A finishes, then B", tokens: "AAAAAABBBBBB", note: "All four increments land: 4." },
+          { name: "Every pair collides", tokens: "ABAABBABAABB", note: "In each round of increments, both threads load before either stores." },
+          { name: "First pair collides, second runs clean", tokens: "ABAABBAAABBB", note: "One increment is lost early; the second pair runs serially." }
+        ] },
+      { title: "Three increments each", aIncs: 3, bIncs: 3, aMode: "steps", bMode: "steps", lock: false,
+        story: "Three increments per thread, six issued in total, same three-step shape. The set of reachable finals widens — but it still does not reach down to 1. Working out why the bottom of the set stops where it does — and why it stops one lower than a first guess suggests — is the exercise.",
+        code: ["#include <thread>", "#include <iostream>", "int counter = 0;", "void incrementThrice() {", "    for (int i = 0; i < 3; i++) {", "        int tmp = counter;   // load", "        tmp = tmp + 1;       // add (in the register)", "        counter = tmp;       // store", "    }", "}", "int main() {", "    std::thread a(incrementThrice);", "    std::thread b(incrementThrice);", "    a.join(); b.join();", "    std::cout << counter << std::endl;   // ???", "}"],
+        explain: "The reachable finals are 2, 3, 4, 5 and 6. The floor is 2, not 3 — and the reason is a rewind: a thread that loaded 0 early can store its 1 very late, dragging the counter back down to 1 after it had climbed. The last writer's third load can therefore see 1, and its store lands 2. But 1 is unreachable: the last store always comes from a third increment, that load happens after the writer's own two earlier stores have landed, and no store ever writes 0 — so the last load sees at least 1, and the last store writes at least 2.",
+        schedules: [
+          { name: "Serial: A finishes, then B", tokens: "AAAAAAAAABBBBBBBBB", note: "All six increments land: 6." },
+          { name: "Every pair collides", tokens: "ABAABBABAABBABAABB", note: "Each of the three rounds loses one increment." },
+          { name: "Two pairs collide, one runs clean", tokens: "ABAABBABAABBAAABBB", note: "Four increments survive." }
+        ] },
+      { title: "Only one thread is atomic", aIncs: 1, bIncs: 1, aMode: "atomic", bMode: "steps", lock: false,
+        story: "Thread A's increment is now a single atomic operation — load, add and store fused, with no gap. Thread B still increments the ordinary three-step way. It is tempting to call the race fixed. Predict the set before you believe that.",
+        code: ["#include <thread>", "#include <atomic>", "#include <iostream>", "std::atomic<int> counter{0};", "void incrementA() {", "    counter.fetch_add(1);   // one indivisible step", "}", "void incrementB() {", "    int tmp = counter;   // load", "    tmp = tmp + 1;       // add (in the register)", "    counter = tmp;       // store", "}", "int main() {", "    std::thread a(incrementA);", "    std::thread b(incrementB);", "    a.join(); b.join();", "    std::cout << counter << std::endl;   // ???", "}"],
+        explain: "The race survives. A's atomic step has no gap, but B's load-to-store gap is still open: if B loads 0 and A's increment lands before B stores, B stores its stale 1 over A's work, and A's increment is the one that is lost. Atomicity has to cover every writer to protect the counter; one careful thread cannot make the other thread's gap safe.",
+        schedules: [
+          { name: "A lands inside B's gap", tokens: "BABB", note: "B loads 0, A's atomic increment runs, B adds and stores its stale copy." },
+          { name: "Serial: B finishes, then A", tokens: "BBBA", note: "B completes before A starts: both increments count." },
+          { name: "Serial: A first, then B", tokens: "ABBB", note: "A completes before B loads: both increments count." }
+        ] },
+      { title: "Every increment atomic", aIncs: 1, bIncs: 1, aMode: "atomic", bMode: "atomic", lock: false,
+        story: "Both threads now increment atomically: each increment is one indivisible step, with no register and no gap. The schedule still decides the order the threads run in — the question is whether order can still change the answer.",
+        code: ["#include <thread>", "#include <atomic>", "#include <iostream>", "std::atomic<int> counter{0};", "void increment() {", "    counter.fetch_add(1);   // one indivisible step", "}", "int main() {", "    std::thread a(increment);", "    std::thread b(increment);", "    a.join(); b.join();", "    std::cout << counter << std::endl;   // ???", "}"],
+        explain: "With no gap in either increment, there is nothing for the other thread to slip into. Whichever order the two atomic steps run in, each adds exactly one to whatever the counter holds when it lands, so the only reachable final is 2. The set has collapsed to a single value — that is what fixing a race looks like.",
+        schedules: [
+          { name: "A, then B", tokens: "AB", note: "Two indivisible steps, in this order." },
+          { name: "B, then A", tokens: "BA", note: "The other order. Compare the finals." }
+        ] },
+      { title: "The locked counter", aIncs: 2, bIncs: 2, aMode: "steps", bMode: "steps", lock: true,
+        story: "The increments keep their three steps, but each one now runs under a shared lock: a thread acquires the lock, loads, adds, stores, and releases. A thread that arrives while the other holds the lock waits outside the increment entirely. Each thread increments twice.",
+        code: ["#include <thread>", "#include <mutex>", "#include <iostream>", "int counter = 0;", "std::mutex m;", "void incrementTwice() {", "    for (int i = 0; i < 2; i++) {", "        std::lock_guard<std::mutex> hold(m);   // acquire", "        int tmp = counter;   // load", "        tmp = tmp + 1;       // add (in the register)", "        counter = tmp;       // store", "    }   // release, as hold goes out of scope", "}", "int main() {", "    std::thread a(incrementTwice);", "    std::thread b(incrementTwice);", "    a.join(); b.join();", "    std::cout << counter << std::endl;   // ???", "}"],
+        explain: "The lock closes the gap the race lived in: while one thread is between load and store, the other cannot load at all — it waits at the acquire. Schedules still differ (who goes first, who waits, for how long), but every store is built on the newest counter, so all four increments always land and the only reachable final is 4. The cost is real too: a waiting thread does nothing, which is the trade a lock makes.",
+        schedules: [
+          { name: "Serial: A finishes, then B", tokens: "AAAAAAAAAABBBBBBBBBB", note: "No contention: each acquire finds the lock free." },
+          { name: "B arrives while A holds the lock", tokens: "ABAAAABBBBBAAAAABBBBB", note: "B's first step is a wait: A holds the lock, so B cannot even load." },
+          { name: "Taking turns, one increment at a time", tokens: "AAAAABBBBBAAAAABBBBB", note: "The lock passes back and forth between increments." }
+        ] }
+    ];
+    /* THREAD MODEL (pure): step semantics + exhaustive interleaving search.
+       The UI stepper and the possible-set oracle share tiApplyPure, so the
+       set a student is graded against is exactly the set the model can
+       reach — verified again outside the page by the build tests. */
+    function tiOps(round, t) {
+      var n = (t === "A") ? round.aIncs : round.bIncs;
+      var mode = (t === "A") ? round.aMode : round.bMode;
+      var ops = [], k;
+      for (k = 0; k < n; k++) {
+        if (mode === "atomic") { ops.push({ op: "atomic", inc: k + 1 }); }
+        else if (round.lock) {
+          ops.push({ op: "acquire", inc: k + 1 }, { op: "load", inc: k + 1 }, { op: "add", inc: k + 1 }, { op: "store", inc: k + 1 }, { op: "release", inc: k + 1 });
+        } else {
+          ops.push({ op: "load", inc: k + 1 }, { op: "add", inc: k + 1 }, { op: "store", inc: k + 1 });
+        }
+      }
+      return ops;
+    }
+    function tiSimFresh() { return { counter: 0, regA: -1, regB: -1, ldA: -1, ldB: -1, pcA: 0, pcB: 0, lock: "" }; }
+    function tiApplyPure(round, st, t) {
+      var ops = tiOps(round, t);
+      var pc = (t === "A") ? st.pcA : st.pcB;
+      if (pc >= ops.length) return null;
+      var o = ops[pc];
+      var ns = { counter: st.counter, regA: st.regA, regB: st.regB, ldA: st.ldA, ldB: st.ldB, pcA: st.pcA, pcB: st.pcB, lock: st.lock };
+      var other = (t === "A") ? "B" : "A";
+      var reg = (t === "A") ? ns.regA : ns.regB;
+      var ld = (t === "A") ? ns.ldA : ns.ldB;
+      var note = "", wait = false;
+      function setReg(v) { if (t === "A") ns.regA = v; else ns.regB = v; }
+      function setLd(v) { if (t === "A") ns.ldA = v; else ns.ldB = v; }
+      if (o.op === "acquire") {
+        if (ns.lock && ns.lock !== t) {
+          return { st: st, wait: true, note: "Thread " + t + " tries to take the lock, but Thread " + ns.lock + " holds it — " + t + " waits outside the increment. Nothing changes." };
+        }
+        ns.lock = t;
+        note = "Thread " + t + " — acquire (increment " + o.inc + "): takes the lock. Until " + t + " releases it, Thread " + other + " cannot load, add or store.";
+      } else if (o.op === "release") {
+        ns.lock = "";
+        note = "Thread " + t + " — release (increment " + o.inc + "): gives the lock back. A waiting thread may now enter.";
+      } else if (o.op === "load") {
+        setReg(ns.counter); setLd(ns.counter);
+        note = "Thread " + t + " — load (increment " + o.inc + "): copies counter (" + ns.counter + ") into its private register tmp" + t + ". The shared counter is unchanged.";
+      } else if (o.op === "add") {
+        setReg(reg + 1);
+        note = "Thread " + t + " — add (increment " + o.inc + "): tmp" + t + " becomes " + (reg + 1) + ". This happens in " + t + "'s own register; the shared counter still holds " + ns.counter + ".";
+      } else if (o.op === "store") {
+        var lost = (ns.counter !== ld);
+        ns.counter = reg;
+        note = "Thread " + t + " — store (increment " + o.inc + "): writes tmp" + t + " (" + reg + ") into counter. counter is now " + ns.counter + "." +
+          (lost ? " But " + t + " loaded " + ld + " and the counter has moved since — this store overwrites a newer value, and an increment is lost." : "");
+      } else if (o.op === "atomic") {
+        ns.counter = ns.counter + 1;
+        note = "Thread " + t + " — atomic increment " + o.inc + ": load, add and store happen as one indivisible step. counter is now " + ns.counter + ". No thread can slip inside it, because there is no inside.";
+      }
+      if (t === "A") ns.pcA = pc + 1; else ns.pcB = pc + 1;
+      return { st: ns, wait: wait, note: note };
+    }
+    function tiPossible(round) {
+      var opsA = tiOps(round, "A"), opsB = tiOps(round, "B");
+      var seen = {}, finals = {};
+      function key(s) { return [s.pcA, s.pcB, s.counter, s.regA, s.regB, s.ldA, s.ldB, s.lock].join(","); }
+      function dfs(s) {
+        if (s.pcA >= opsA.length && s.pcB >= opsB.length) { finals[s.counter] = true; return; }
+        var k = key(s); if (seen[k]) return; seen[k] = true;
+        var ra = tiApplyPure(round, s, "A"); if (ra && !ra.wait) dfs(ra.st);
+        var rb = tiApplyPure(round, s, "B"); if (rb && !rb.wait) dfs(rb.st);
+      }
+      dfs(tiSimFresh());
+      return Object.keys(finals).map(function (x) { return parseInt(x, 10); }).sort(function (a, b) { return a - b; });
+    }
+    function tiRunSchedule(round, tokens) {
+      var st = tiSimFresh(), i, r;
+      for (i = 0; i < tokens.length; i++) {
+        r = tiApplyPure(round, st, tokens.charAt(i));
+        if (!r) return null;
+        st = r.st;
+      }
+      return st;
+    }
+    /* /THREAD MODEL */
+    var tiDone = THREAD_ROUNDS.map(function () { return false; });
+    var tiFirst = THREAD_ROUNDS.map(function () { return false; });
+    function tiFresh() { return { picked: {}, locked: false, exactAtLock: false, sched: -1, pos: 0, sim: tiSimFresh(), log: [], finished: false, finalVal: null }; }
+    var tiState = { current: 0, rounds: THREAD_ROUNDS.map(tiFresh) };
+    function tiSetStr(set) { return "{" + set.join(", ") + "}"; }
+    function tiPickedSet(s) { var out = []; for (var v in s.picked) if (s.picked[v]) out.push(parseInt(v, 10)); return out.sort(function (a, b) { return a - b; }); }
+    function tiSetEq(a, b) { if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+    function renderThread() {
+      var nav = $("threadnav"), body = $("thread-body"), score = $("thread-scorebar");
+      if (!nav || !body || !score) return;
+      var doneN = tiDone.filter(Boolean).length;
+      var firstN = tiFirst.filter(Boolean).length;
+      score.innerHTML = '<span class="metric"><strong>' + doneN + " / " + THREAD_ROUNDS.length + '</strong> <span>thread exercises complete</span></span>' +
+        '<span class="metric"><strong>' + firstN + '</strong> <span>exact set on the first completed run</span></span>' +
+        '<span class="metric"><strong>' + (EXERCISES.length + THREAD_ROUNDS.length) + '</strong> <span>exercises in TraceFirst</span></span>';
+      nav.innerHTML = "";
+      nav.className = "chip-row";
+      THREAD_ROUNDS.forEach(function (r, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip-btn";
+        b.setAttribute("aria-current", tiState.current === i ? "true" : "false");
+        b.setAttribute("aria-label", "Thread exercise " + (i + 1) + ": " + r.title + (tiDone[i] ? " (complete)" : ""));
+        b.title = r.title;
+        b.innerHTML = '<span class="chip-label">T' + (i + 1) + "</span>" + (tiDone[i] ? '<span class="chip-check" aria-hidden="true">✓</span>' : "");
+        b.addEventListener("click", function () { tiState.current = i; renderThread(); });
+        nav.appendChild(b);
+      });
+      var hint = document.createElement("span"); hint.className = "chip-hint";
+      hint.textContent = "Exercise T" + (tiState.current + 1) + " · " + THREAD_ROUNDS[tiState.current].title;
+      nav.appendChild(hint);
+      var idx = tiState.current, r = THREAD_ROUNDS[idx], s = tiState.rounds[idx];
+      var total = r.aIncs + r.bIncs;
+      var html = "";
+      html += '<span class="concept-tag">Thread interleaving · Exercise T' + (idx + 1) + " of " + THREAD_ROUNDS.length + " · Concurrency</span>";
+      html += '<h3 style="margin-top:8px;">' + esc(r.title) + "</h3>";
+      html += '<p style="font-size:.95rem;margin-top:6px;">' + r.story + "</p>";
+      html += '<div class="codebox"><div class="codehead"><span>counter.cpp — two threads, one shared counter</span><span>C++</span></div><pre aria-label="Program code">' +
+        r.code.map(function (line) { return esc(line) || " "; }).join("\n") + "</pre></div>";
+      /* Stage 1: predict the set */
+      html += '<h4 style="margin-top:16px;font-size:.95rem;">1 · Predict: which final values can <span style="font-family:\'IBM Plex Mono\',monospace;">counter</span> have?</h4>';
+      html += '<p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Tick <strong>every</strong> value that some interleaving of the two threads&#8217; steps can leave in the counter when both threads have finished — and no value that no interleaving can produce. The stepping controls stay locked until the set is locked.</p>';
+      html += '<div class="ti-pick" role="group" aria-label="Possible final values">';
+      for (var v = 0; v <= total; v++) {
+        html += '<label class="' + (s.picked[v] ? "ti-on" : "") + '"><input type="checkbox" data-ti-val="' + v + '"' + (s.picked[v] ? " checked" : "") + (s.locked ? " disabled" : "") + "> " + v + "</label>";
+      }
+      html += "</div>";
+      if (!s.locked) {
+        html += '<div class="lockrow"><button class="btn" type="button" id="ti-lock">Lock this set</button><span class="locknote" id="ti-locknote">Pick at least one value.</span></div>';
+      } else {
+        html += '<div class="feedback show" style="margin-top:12px;background:var(--panel-2);color:var(--ink);"><strong>Prediction locked:</strong> possible finals ' + esc(tiSetStr(tiPickedSet(s))) + ". Now run schedules against it.</div>";
+      }
+      /* Stage 2: schedules + stepping */
+      html += '<h4 style="margin-top:16px;font-size:.95rem;">2 · Step a schedule</h4>';
+      if (!s.locked) {
+        html += '<p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Schedules open once the prediction is locked.</p>';
+      } else {
+        html += '<div class="ti-sched" role="group" aria-label="Schedules">';
+        r.schedules.forEach(function (sc, si) {
+          html += '<button class="btn ghost small" type="button" data-ti-sched="' + si + '"' + (s.sched === si ? ' aria-pressed="true"' : "") + ">" + esc(sc.name) + "</button>";
+        });
+        html += "</div>";
+        if (s.sched >= 0) {
+          var sc2 = r.schedules[s.sched];
+          html += '<p class="ti-next">' + esc(sc2.note) + "</p>";
+          html += '<div class="ti-state" aria-label="Machine state">' +
+            '<div class="ti-cell ti-shared"><div class="ti-name">shared counter</div><div class="ti-val">' + s.sim.counter + "</div></div>" +
+            '<div class="ti-cell"><div class="ti-name">Thread A register tmpA</div><div class="ti-val">' + (s.sim.regA < 0 ? "—" : s.sim.regA) + "</div></div>" +
+            '<div class="ti-cell"><div class="ti-name">Thread B register tmpB</div><div class="ti-val">' + (s.sim.regB < 0 ? "—" : s.sim.regB) + "</div></div>" +
+            (r.lock ? '<div class="ti-cell"><div class="ti-name">lock held by</div><div class="ti-val">' + (s.sim.lock ? "Thread " + s.sim.lock : "no one") + "</div></div>" : "") +
+            "</div>";
+          if (!s.finished) {
+            html += '<div class="lockrow"><button class="btn" type="button" id="ti-step">Step</button><button class="btn ghost" type="button" id="ti-run">Run to the end</button><span class="locknote">Step ' + s.pos + " of " + sc2.tokens.length + " in this schedule.</span></div>";
+          }
+          if (s.log.length) {
+            html += '<div class="ti-log" aria-label="Step log">' + s.log.map(function (entry) { return '<div' + (entry.wait ? ' class="ti-wait"' : "") + ">" + esc(entry.note) + "</div>"; }).join("") + "</div>";
+          }
+          if (s.finished) {
+            var possible = tiPossible(r);
+            var picked = tiPickedSet(s);
+            var inSet = !!s.picked[s.finalVal];
+            var exact = tiSetEq(picked, possible);
+            html += '<div class="feedback show ' + (exact ? "good" : "bad") + '" role="status"><strong>Schedule finished: counter = ' + s.finalVal + ".</strong> " +
+              (inSet ? "That value was in your predicted set " + esc(tiSetStr(picked)) + ". " : "That value was <strong>not</strong> in your predicted set " + esc(tiSetStr(picked)) + " — a schedule you ran produced a final your set said was impossible. ") +
+              "The full set of reachable finals is <strong>" + esc(tiSetStr(possible)) + "</strong>: " +
+              (exact ? "your predicted set was exact — every reachable value, and no unreachable ones." : "your set " + (picked.length < possible.length ? "missed " : "added ") + "values the search does not agree with.") +
+              "</div>";
+            html += '<p style="font-size:.93rem;margin-top:10px;">' + r.explain + "</p>";
+            html += '<div class="lockrow"><button class="btn ghost small" type="button" id="ti-restart">Try this exercise again</button></div>';
+          }
+        } else {
+          html += '<p style="font-size:.92rem;color:var(--ink-soft);margin-top:4px;">Pick a schedule to step through. Each schedule is one order the operating system could choose; your predicted set has to cover all of them.</p>';
+        }
+      }
+      body.innerHTML = html;
+      /* Wire controls */
+      var boxes = body.querySelectorAll("input[data-ti-val]");
+      Array.prototype.forEach.call(boxes, function (box) {
+        box.addEventListener("change", function () {
+          var val = parseInt(box.getAttribute("data-ti-val"), 10);
+          tiState.rounds[idx].picked[val] = box.checked;
+          renderThread();
+        });
+      });
+      var lockBtn = $("ti-lock");
+      if (lockBtn) lockBtn.addEventListener("click", function () {
+        var st = tiState.rounds[idx];
+        if (!tiPickedSet(st).length) { var n = $("ti-locknote"); if (n) n.textContent = "Pick at least one value first."; return; }
+        st.locked = true;
+        st.exactAtLock = tiSetEq(tiPickedSet(st), tiPossible(THREAD_ROUNDS[idx]));
+        renderThread();
+      });
+      Array.prototype.forEach.call(body.querySelectorAll("button[data-ti-sched]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var st = tiState.rounds[idx];
+          st.sched = parseInt(btn.getAttribute("data-ti-sched"), 10);
+          st.pos = 0; st.sim = tiSimFresh(); st.log = []; st.finished = false; st.finalVal = null;
+          renderThread();
+        });
+      });
+      function tiDoStep() {
+        var st = tiState.rounds[idx], rr = THREAD_ROUNDS[idx];
+        if (st.sched < 0 || st.finished) return;
+        var tokens = rr.schedules[st.sched].tokens;
+        if (st.pos >= tokens.length) return;
+        var res = tiApplyPure(rr, st.sim, tokens.charAt(st.pos));
+        if (!res) return;
+        st.sim = res.st; st.pos++;
+        st.log.push({ note: res.note, wait: !!res.wait });
+        var opsA = tiOps(rr, "A"), opsB = tiOps(rr, "B");
+        if (st.sim.pcA >= opsA.length && st.sim.pcB >= opsB.length) {
+          st.finished = true; st.finalVal = st.sim.counter;
+          if (!tiDone[idx]) {
+            tiDone[idx] = true;
+            if (st.exactAtLock) tiFirst[idx] = true;
+            if (typeof tfSave === "function") tfSave();
+          }
+        }
+        renderThread();
+      }
+      var stepBtn = $("ti-step");
+      if (stepBtn) stepBtn.addEventListener("click", tiDoStep);
+      var runBtn = $("ti-run");
+      if (runBtn) runBtn.addEventListener("click", function () {
+        var guard = 0;
+        while (!tiState.rounds[idx].finished && guard < 600) { tiDoStep(); guard++; }
+      });
+      var restartBtn = $("ti-restart");
+      if (restartBtn) restartBtn.addEventListener("click", function () { tiState.rounds[idx] = tiFresh(); renderThread(); });
+    }
+    renderThread();
+    /* Additive persistence for the thread interleaving rounds, the gymsan
+       pattern: wrap tfCollect to carry threadx {done, first}, restore
+       once here from tfLoad (the original hydrate ran earlier). */
+    (function tiRestore() {
+      try {
+        var d = (typeof tfLoad === "function") ? tfLoad() : null;
+        if (!d || !d.threadx) return;
+        if (Array.isArray(d.threadx.done)) d.threadx.done.forEach(function (v, i) { if (i < tiDone.length) tiDone[i] = !!v; });
+        if (Array.isArray(d.threadx.first)) d.threadx.first.forEach(function (v, i) { if (i < tiFirst.length) tiFirst[i] = !!v; });
+        renderThread();
+      } catch (e) {}
+    })();
+    (function tiWrapCollect() {
+      var prevCollect = tfCollect;
+      tfCollect = function () {
+        var d = prevCollect();
+        try { d.threadx = { done: tiDone.slice(), first: tiFirst.slice() }; } catch (e) {}
+        return d;
+      };
+    })();
+
     /* ================= Peer review in Make (TFR1:) =================
        Share codes follow the verified TFA1: pattern exactly: base64url of
        URI-escaped JSON, whitespace-token extraction on decode, alphabet
